@@ -1,0 +1,310 @@
+# PredictAM: Contract Interface Spec
+
+Version 0.1 | 10 October 2026 | Parents: PRD v0.3, Technical Requirements v0.3, Backend Schema v0.1 | Repo path: `docs/CONTRACT_INTERFACE_SPEC.md`
+
+Owner: smart contract developer. This document is a proposal written so the contract developer, the backend and the frontend can agree on names, events, roles and rules before code exists. The contract developer has the final say on Solidity details. Where this spec and the contract developer disagree, change this file first.
+
+Marked **[Proposed]** means a suggestion to confirm. **[Decision needed]** means the team must choose, and the section says who. **[Verify]** means it depends on Arc or Circle behaviour nobody has tested yet.
+
+## 1. How to read this
+
+1. Section 2 lists the contracts and what ships when.
+2. Section 3 gives roles and who can do what.
+3. Sections 4 to 7 give each contract: functions, events and rules.
+4. Section 8 maps events to what the indexer writes in the database.
+5. Section 9 lists rules that must hold even if the app is bypassed, to be fuzz tested.
+6. Section 10 is test and deployment requirements.
+7. Section 11 is the list of decisions and questions, with an owner each.
+
+Naming matches the database where possible. The status names are the ones in the schema's `forecast_status` type, and the payout names are the schema's `payout_kind`.
+
+## 2. Contracts and phasing
+
+| Contract | Purpose | Ships |
+| --- | --- | --- |
+| ForecastRegistry | Anchors each approved question: hash, IPFS CID, times, creator. Holds the status of the question onchain | Step 1: minimal, non-upgradeable, mainnet |
+| ResolutionManager | Records the proposed result, the dispute window, an appeal flag and the final result | Step 2, testnet then mainnet |
+| QuestionEscrow | Holds sponsor USDC per question and releases it in stages | Step 2, testnet first, mainnet only after review and counsel sign-off |
+| ParticipationRoots | Stores Merkle roots of participation batches | Step 3, optional for the pilot **[Decision needed: D5 in the Implementation Plan]** |
+| ReputationCheckpoints | Stores Merkle roots of reputation snapshots by epoch | Step 3, optional for the pilot |
+| CreatorRegistry | Onchain list of verified creators | Not needed for the pilot. The database is the source of truth **[Proposed]** |
+| PAMutility | Points | Not onchain for the pilot (D4). If it ever ships it has no transfer, approve or allowance function |
+
+Simplification **[Proposed]**: the README lists seven contracts. For the pilot, only ForecastRegistry, ResolutionManager and QuestionEscrow carry anything that needs a chain. The rest are either optional or live in the database. This cuts audit surface and build time. ForecastFactory is folded into ForecastRegistry (the registry creates the record).
+
+### 2.1 Upgradeability
+
+- Step 1 registry: **non-upgradeable**, minimal, immutable code, so reviewers can read it in minutes. Admin can only grant roles and pause anchoring.
+- Steps 2 and 3: choose between UUPS proxies behind a multisig with a timelock, or immutable v2 contracts plus a documented migration. **[Decision needed: contract dev with the team before step 2]**. If the registry stays immutable, a later registry v2 must keep ids unique across versions, so the schema's `onchain_id` should be a (registry address, id) pair if more than one registry ever exists.
+
+### 2.2 Arc facts to verify before writing code **[Verify]**
+
+- USDC handling: Arc uses USDC for gas. Confirm whether the ERC-20 interface at the USDC address uses 6 decimals, and what the native balance uses. All escrow math uses the ERC-20 token's decimals.
+- Finality and confirmation depth the indexer should wait for.
+- Foundry, OpenZeppelin and UUPS compatibility.
+- Explorer verification requirements.
+- Whether `block.timestamp` has any unusual behaviour.
+
+## 3. Roles
+
+Use OpenZeppelin `AccessControl` with these roles. Admin is a multisig, never a single key.
+
+| Role | Held by | Powers |
+| --- | --- | --- |
+| DEFAULT_ADMIN | Multisig | Grant and revoke roles, unpause, set escrow split parameters for future escrows |
+| MODERATOR | Backend service key behind the moderation flow | Not used onchain in step 1 (moderation is offchain, the relayer posts the result) |
+| RELAYER | Backend relayer key | Anchor questions, post results on behalf of the oracle operator, flag disputes, post roots. Cannot move escrow funds |
+| ORACLE | Oracle operator addresses | Propose a result. Never the question's creator |
+| PAUSER | Multisig or a separate guardian | Pause registry anchoring, result posting and new escrows. Cannot unpause |
+| ESCROW_OPERATOR | Backend service key | Mark an escrow question opened and resolved. Cannot choose payees or amounts |
+
+Rule **[Proposed]**: no role can pay itself. Payee addresses are fixed at escrow creation.
+
+## 4. ForecastRegistry
+
+Purpose: a permanent record that a specific question text, rules and sources existed at a specific time, created by a specific creator, with closing and result dates that can never change.
+
+### 4.1 Storage per question
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| id | uint256 | Assigned by the contract, sequential from 1 **[Proposed]**. The backend stores it in `forecasts.onchain_id` |
+| contentHash | bytes32 | keccak256 of the canonical JSON (RFC 8785) |
+| contentCid | string | IPFS CID of the canonical JSON |
+| creator | address | The creator's wallet |
+| closesAt | uint64 | Unix seconds |
+| resolveBy | uint64 | Unix seconds, must be after closesAt |
+| openedAt | uint64 | Block timestamp when anchored |
+| status | enum | Open, Closed, ResolutionProposed, Disputed, Resolved, Invalid, Cancelled. These map to the schema's `open`, `closed`, `resolution_proposed`, `disputed`, `resolved`, `invalid`, `cancelled` |
+
+Draft, submitted, under review and rejected exist only in the database. A question is not onchain until a moderator approves it.
+
+`Closed` is derived: the registry does not need a transaction at closing time. Use `block.timestamp >= closesAt` in views. Stored status moves only when something happens onchain.
+
+### 4.2 Functions
+
+| Function | Caller | What it does | Reverts if |
+| --- | --- | --- | --- |
+| `anchor(bytes32 contentHash, string contentCid, address creator, uint64 closesAt, uint64 resolveBy) returns (uint256 id)` | RELAYER | Creates the record with status Open, emits `ForecastAnchored` | Paused, hash is zero, hash already used, creator is zero address, `closesAt <= block.timestamp`, `resolveBy <= closesAt` |
+| `cancel(uint256 id)` | RELAYER | Sets status Cancelled. Only before any forecast could have been recorded in a batch, and only while Open | Unknown id, status not Open, a participation root already includes this question **[Decision needed]** |
+| `markStatus(uint256 id, Status next)` | Only ResolutionManager | Moves the status along allowed transitions | Caller is not the ResolutionManager, transition not allowed |
+| `get(uint256 id) view returns (Forecast memory)` | Anyone | Returns the stored record | |
+| `idByHash(bytes32 contentHash) view returns (uint256)` | Anyone | Lookup for the backend and for third parties verifying a hash | |
+| `pause()` / `unpause()` | PAUSER / DEFAULT_ADMIN | Stops `anchor` and `cancel` | |
+
+Nothing in the registry can edit the hash, CID, creator or dates after `anchor`. There is no `update` function.
+
+### 4.3 Events
+
+| Event | Arguments |
+| --- | --- |
+| `ForecastAnchored` | `id (indexed), contentHash (indexed), creator (indexed), contentCid, closesAt, resolveBy, openedAt` |
+| `ForecastCancelled` | `id (indexed)` |
+| `ForecastStatusChanged` | `id (indexed), from, to` |
+| `Paused` / `Unpaused` | standard |
+
+### 4.4 Step 1 minimal registry (mainnet, this week)
+
+For the microgrant deploy, ship only: `anchor`, `get`, `idByHash`, `pause`, `unpause`, the two roles (admin, relayer), and the events above. Leave out `cancel` and `markStatus` until step 2 and make the contract's status handled in ResolutionManager later. **[Decision needed: if the step 1 registry is immutable and has no `markStatus`, how does ResolutionManager update it later?]** Two options: (a) the registry stores only anchors, and ResolutionManager keeps its own status per id, or (b) step 1 includes a `setResolutionManager(address)` function callable once by admin. Option (a) is simpler and keeps step 1 truly minimal. **[Proposed: (a)]**. With (a), the registry has no status field and the section 4.1 status row applies from step 2 onward.
+
+## 5. ResolutionManager
+
+Purpose: records who proposed a result, when, with what evidence hash, the dispute window, any appeal flag, and the final result. Resolution is by admin oracle only in the pilot. SelfAttest is Phase 2 and the contract must refuse it.
+
+### 5.1 Storage per question
+
+| Field | Type |
+| --- | --- |
+| proposedOutcome | enum None, Yes, No, Invalid |
+| proposer | address |
+| evidenceHash | bytes32 (keccak256 of the evidence JSON, pinned to IPFS) |
+| evidenceCid | string |
+| proposedAt | uint64 |
+| disputeEndsAt | uint64 |
+| disputed | bool |
+| finalOutcome | enum None, Yes, No, Invalid |
+| finalAt | uint64 |
+
+### 5.2 Functions
+
+| Function | Caller | What it does | Reverts if |
+| --- | --- | --- | --- |
+| `proposeResult(uint256 id, Outcome outcome, bytes32 evidenceHash, string evidenceCid)` | ORACLE, or RELAYER acting for a named operator (see below) | Stores the proposal, sets `disputeEndsAt = now + disputeWindow`, emits `ResultProposed` | Question unknown, now is before `closesAt`, a result already proposed, proposer equals the question's creator, outcome is None, paused |
+| `flagDispute(uint256 id)` | RELAYER | Sets `disputed = true` if inside the window. The backend has already checked that the person took part and wrote a reason of 20 characters or more. Emits `DisputeFlagged` | Not proposed, window ended, already disputed |
+| `decideAppeal(uint256 id, Outcome finalOutcome, bytes32 reasonHash)` | DEFAULT_ADMIN (multisig) | Sets the final result for a disputed question. Emits `AppealDecided` | Not disputed, finalOutcome is None |
+| `finalize(uint256 id)` | Anyone | If not disputed and `now >= disputeEndsAt`, sets `finalOutcome = proposedOutcome`, emits `ResultFinalized`, and informs the escrow | Window not ended, disputed and undecided, already final |
+| `get(uint256 id) view returns (Resolution memory)` | Anyone | | |
+| `setDisputeWindow(uint64 seconds)` | DEFAULT_ADMIN | Changes the window for future proposals only | Outside 1 hour to 14 days |
+
+`disputeWindow` default is 48 hours. A proposal records its own `disputeEndsAt`, so changing the setting never changes a window already running.
+
+Relayer acting for an operator: because users and operators should not need gas, the relayer may submit `proposeResult` after the API has authenticated an operator. In that case the call includes the operator's address and an EIP-712 signature from that operator over `(id, outcome, evidenceHash, nonce, deadline)`, and the contract checks the signature and that the signer holds ORACLE. This keeps the creator check meaningful and gives an onchain record of who decided. **[Proposed]**
+
+Missed deadlines: if no result is proposed by `resolveBy + 72 hours`, anyone can call `escalate(id)` which emits `ResultOverdue(id)`. It changes no money by itself. It is a signal for admins, matching the PRD's 72 hour escalation placeholder.
+
+### 5.3 Events
+
+| Event | Arguments |
+| --- | --- |
+| `ResultProposed` | `id (indexed), outcome, proposer (indexed), evidenceHash, evidenceCid, proposedAt, disputeEndsAt` |
+| `DisputeFlagged` | `id (indexed)` |
+| `AppealDecided` | `id (indexed), finalOutcome, reasonHash` |
+| `ResultFinalized` | `id (indexed), finalOutcome, finalAt` |
+| `ResultOverdue` | `id (indexed)` |
+
+## 6. QuestionEscrow
+
+Purpose: holds a sponsor's USDC for one question and pays it out for service delivered. Payments depend on delivery and timing, never on which way the question resolves (Yes or No). This is the contract that carries real money and gets the strictest review.
+
+### 6.1 Money flow and names
+
+Names match the schema's `payout_kind`: `creator_first`, `creator_second`, `oracle`, `treasury`, `gas_pool`, `refund`.
+
+Pilot split **[Proposed placeholder, to be set with the PM and counsel]**, in basis points of the fee, fixed per escrow at creation:
+
+| Kind | Basis points | Paid to |
+| --- | --- | --- |
+| creator_first | 3000 | Creator, when the question opens |
+| creator_second | 3000 | Creator, when the result is final and delivered fairly |
+| oracle | 1000 | Oracle operator who proposed the result |
+| gas_pool | 1000 | Relayer funding address |
+| treasury | 2000 | Treasury multisig |
+| Total | 10000 | |
+
+The five payee addresses are set when the escrow is created and cannot be changed after. The oracle address is filled in at result time from ResolutionManager's proposer. The split is stored per escrow, so changing the default later never changes an existing escrow.
+
+### 6.2 State machine
+
+```
+PendingFunding -> Funded -> Active -> Completed
+                     |         |
+                     |         +--> Refunded (invalid after open: see D-E2)
+                     +--> Refunded (rejected or cancelled before open)
+```
+
+These map to the schema's `sponsorship_status`: `pending_funding`, `funded`, `active`, `completed`, `refunded`.
+
+### 6.3 Functions
+
+| Function | Caller | What it does | Reverts if |
+| --- | --- | --- | --- |
+| `createEscrow(address sponsor, address creator, address treasury, address gasPool, uint256 fee, SplitBps split, bytes32 questionRef) returns (uint256 escrowId)` | ESCROW_OPERATOR | Creates the record in PendingFunding. `questionRef` is the question's contentHash or registry id, linked later | Fee is zero, split does not total 10000, any payee is the zero address, paused |
+| `fund(uint256 escrowId)` | The sponsor address only | Pulls exactly `fee` USDC with `transferFrom`, sets Funded, emits `EscrowFunded` | Wrong caller, wrong state, allowance or balance too low |
+| `linkQuestion(uint256 escrowId, uint256 forecastId)` | ESCROW_OPERATOR | Links the registry id once. The creator on the registry must match the escrow's creator | Already linked, creator mismatch, unknown id |
+| `markOpened(uint256 escrowId)` | ESCROW_OPERATOR | Requires Funded and a linked registry record that exists. Sets Active, pays `creator_first`, emits `PayoutReleased` | Not Funded, not linked |
+| `releaseOnFinal(uint256 escrowId)` | Anyone | Requires the linked question to be final in ResolutionManager. If final outcome is Yes or No: pays `creator_second`, `oracle`, `gas_pool`, `treasury`, sets Completed. If Invalid: see D-E2 | Not Active, question not final |
+| `refundBeforeOpen(uint256 escrowId)` | ESCROW_OPERATOR | If Funded and not yet opened (rejected or cancelled), returns the full fee to the sponsor, sets Refunded | Not Funded, already Active |
+| `refundSponsorTimeout(uint256 escrowId)` | The sponsor | If Funded and not opened for more than `openTimeout` (default 30 days), returns the full fee | Too early, already opened |
+| `get(uint256 escrowId) view` | Anyone | | |
+| `pause()` / `unpause()` | PAUSER / DEFAULT_ADMIN | Stops `createEscrow` and `fund` only. Never blocks refunds or releases | |
+
+Hard rules in the contract:
+
+- Every transfer goes to an address fixed at creation (sponsor, creator, treasury, gasPool, oracle proposer). No function lets any role choose a destination or amount at payout time.
+- Rounding: compute amounts in order, give the remainder (dust) to treasury, and assert the sum of all payouts plus refunds equals the fee.
+- Use `SafeERC20`, `ReentrancyGuard`, and update state before external calls.
+- A sponsor can only ever withdraw their fee through `refundBeforeOpen`, `refundSponsorTimeout` or the invalid-event rule. They can never claw back after `creator_first` is paid, except as stated in D-E2.
+- Pause never traps funds. Refund and release functions work while paused.
+
+### 6.4 Events
+
+| Event | Arguments |
+| --- | --- |
+| `EscrowCreated` | `escrowId (indexed), sponsor (indexed), creator (indexed), fee, split, questionRef` |
+| `EscrowFunded` | `escrowId (indexed), amount` |
+| `EscrowLinked` | `escrowId (indexed), forecastId (indexed)` |
+| `PayoutReleased` | `escrowId (indexed), kind, payee (indexed), amount` where kind is `creator_first`, `creator_second`, `oracle`, `gas_pool`, `treasury` or `refund` |
+| `EscrowStatusChanged` | `escrowId (indexed), from, to` |
+
+## 7. Optional contracts (step 3)
+
+### 7.1 ParticipationRoots **[Proposed]**
+
+- `postRoot(uint64 periodStart, uint64 periodEnd, bytes32 root, string cid)`: RELAYER. Emits `ParticipationRootPosted`. Reverts if the period overlaps an earlier one.
+- A leaf is `keccak256(abi.encode(forecastId, userId, probability, createdAt))`, hashed with a fixed domain tag. The exact leaf format must be published so anyone can verify a proof. The backend produces the batch, the database table is `merkle_batches`.
+- A user can ask the backend for a proof for their own record, and anyone can verify it against the root.
+- Participation data never exposes a user's raw forecast before the question is final, so only the root goes onchain, not the leaves.
+
+### 7.2 ReputationCheckpoints **[Proposed]**
+
+- `postCheckpoint(uint32 epoch, bytes32 root, string cid)`: RELAYER. Emits `ReputationCheckpointPosted`. Epochs strictly increase. Matches the schema's `reputation_checkpoints`.
+
+## 8. How events become database rows
+
+The indexer reads events, writes each to `chain_events` (unique on chain id, transaction hash and log index), then updates the read model. Every handler must be idempotent.
+
+| Event | Indexer does |
+| --- | --- |
+| `ForecastAnchored` | Match the row by `contentHash`. Set `onchain_id`, `anchor_tx_hash`, `opened_at`, and `status = 'open'` (this satisfies the schema's rule that an open question has a hash and an opened time) |
+| `ForecastCancelled` | Set `status = 'cancelled'` |
+| `ResultProposed` | Insert into `resolutions`, set `status = 'resolution_proposed'` |
+| `DisputeFlagged` | Set `status = 'disputed'`. The `disputes` row is created by the API, not the indexer |
+| `AppealDecided` | Update the dispute to `upheld` or `rejected`, and set the corrected result |
+| `ResultFinalized` | Set `outcome`, `resolved_at`, `resolution_tx_hash`, and `status = 'resolved'` or `'invalid'`. Queue the scoring job |
+| `EscrowCreated` | Set `sponsorships.escrow_onchain_id` |
+| `EscrowFunded` | Set `status = 'funded'`, `funded_tx_hash` |
+| `PayoutReleased` | Insert a `payouts` row with kind, payee, amount and transaction hash. Set sponsorship status (`active` after `creator_first`, `completed` after the last release, `refunded` after a refund) |
+| `ParticipationRootPosted` | Update `merkle_batches.root` and transaction hash |
+| `ReputationCheckpointPosted` | Update `reputation_checkpoints` |
+
+Reorg rule: the indexer waits for the confirmation depth chosen after Arc is verified (Technical Requirements question 4) and keeps the last processed block in `indexer_state`.
+
+## 9. Invariants to fuzz test
+
+These must hold for any sequence of calls by any address, with and without pause.
+
+1. Escrow conservation: for every escrow, total paid out plus total refunded never exceeds the fee, and equals the fee once the escrow is Completed or Refunded.
+2. The contract's USDC balance is at least the sum of the unreleased fees of all Funded and Active escrows.
+3. Only the sponsor can ever receive a `refund` payout, and only the creator, treasury, gas pool or proposing oracle address stored for that escrow can receive other payouts.
+4. A question's `contentHash`, creator, `closesAt` and `resolveBy` never change after `anchor`.
+5. A content hash can be anchored once only.
+6. A result can be proposed once per question.
+7. The proposer of a result is never the creator of that question.
+8. A result cannot be proposed before `closesAt`.
+9. A final result never changes after `ResultFinalized` (except via `decideAppeal` before finalization, never after).
+10. `finalize` cannot succeed while a dispute is open, or before `disputeEndsAt`.
+11. Pause never blocks refunds or releases.
+12. No function can send USDC to an address chosen at call time by a privileged role.
+13. Role changes only come from DEFAULT_ADMIN and never include removing the last admin.
+14. Dispute window changes never affect proposals already made.
+
+## 10. Test, review and deployment requirements
+
+- Foundry unit tests for every function and every revert condition in the tables above.
+- Fuzz and invariant tests for section 9, with at least 10,000 runs each in CI.
+- Fork or integration test with the real USDC token on Arc testnet **[Verify]**.
+- Slither with no unresolved high or medium findings.
+- A written threat model (separate document) reviewed before testnet money is used.
+- Testnet period of at least two weeks with real use before any escrow runs on mainnet.
+- Independent review before mainnet escrow. A passing test suite is not an audit.
+- Deployment scripts record addresses and block numbers in `deployments/<network>.json`, and the explorer contracts are verified.
+- Mainnet admin and treasury are multisigs. The deployer key holds no role after deployment.
+- Publish ABIs and generated types to the repo's shared folder on every tagged release so the backend and indexer use the same definitions.
+
+## 11. Decisions and open questions
+
+| # | Question | Proposed answer | Owner |
+| --- | --- | --- | --- |
+| C1 | Does the registry assign ids, or does the backend choose them? | Registry assigns sequential ids; the backend stores them in `onchain_id` | Contract dev, confirm with Toyin |
+| C2 | Do the escrow stage names and payout names match the schema? | Yes, section 6 uses the schema's names. Confirm | Contract dev |
+| C3 | Is the step 1 registry stateless (anchors only) or does it hold a status? | Stateless. ResolutionManager keeps status | Contract dev |
+| C4 | Immutable v2 contracts or UUPS for steps 2 and 3? | Decide before step 2. Either way ids must stay unique across versions | Contract dev, team |
+| D-E1 | Can `cancel` run after a Merkle root includes the question? | No. Once a participation root includes it, cancel is refused | Contract dev |
+| D-E2 | If the result is Invalid after the question opened, what is refunded? | Refund everything not yet released to the sponsor. The creator keeps `creator_first` because the question was written and opened. The oracle and treasury fees are not paid. This needs PM and counsel agreement | PM, counsel |
+| D-E3 | If the oracle result is late, who is penalised? | The oracle's fee goes to treasury instead. The creator's second payment is not reduced for the oracle's lateness | PM |
+| D-E4 | Is the 60/10/10/20 split final? | No. Placeholder until two sponsors respond | PM |
+| D-E5 | Who holds the gas pool address? | A funding address controlled by the relayer's multisig, not the hot key | Contract dev, Toyin |
+| C5 | EIP-712 signature path for relayed results, or ORACLE addresses call directly with gas sponsored? | Signature path, so operators never need gas and the onchain record still names them | Contract dev, Toyin |
+| C6 | What does `block.timestamp` and finality look like on Arc? | Test on testnet, write the answer into Technical Requirements section 5 | Contract dev |
+
+## 12. Traceability
+
+| PRD requirement | Section here |
+| --- | --- |
+| FR-5 to FR-8 question creation and locking | 4 |
+| FR-12 resolution, dispute, appeal | 5 |
+| FR-9 to FR-11 participation | 7.1 |
+| FR-13 reputation | 7.2 |
+| FR-16 $PAM | 2 (not onchain in the pilot) |
+| FR-18 creators do not resolve their own questions | 5.2, section 9 invariant 7 |
+| Sponsored questions | 6 |
