@@ -1,0 +1,448 @@
+# PredictAM: Design Brief
+
+Version 0.1 | Status: Draft for team reaction | Owner: Toyin (frontend) | Repo path: `docs/DESIGN_BRIEF.md`
+
+Reads with: `APP_FLOW.md` (screens and routes), `TECHNICAL_REQUIREMENTS.md` (stack), PRD (what we are building and why).
+
+Everything marked **[Proposed]** is a starting choice. Nobody on the team has approved a logo, colour or font yet, so the team can change any of it. Change it in this file first, then in code.
+
+---
+
+## 1. Overview
+
+### 1.1 What the product is, in design terms
+
+PredictAM is a place where people make forecasts, build a public track record, and where sponsors pay in USDC for good questions to be asked and resolved. Forecasters never stake money. They earn reputation.
+
+The interface has to do four jobs:
+
+1. Make a question easy to understand in five seconds.
+2. Make giving a forecast take under ten seconds.
+3. Make a track record feel earned and trustworthy.
+4. Make the USDC money flow visible and boring (clear, checkable, no surprises) for sponsors and creators.
+
+### 1.2 Design personality **[Proposed]**
+
+Calm, sharp, credible. Think "financial newspaper meets a clean notebook", not "casino" and not "crypto neon".
+
+| We are | We are not |
+|---|---|
+| Editorial, quiet, confident | Loud, glowing, gamified |
+| Numbers-first, honest | Hype, countdown pressure |
+| Plain language | Jargon ("seamless", "unleash", "next-gen") |
+| Warm and human | Cold and corporate |
+
+Reason: the product is non-wagering by design, and the grants reviewers and legal counsel will look at how it feels. A betting-style interface (odds in green and red, flashing numbers, "win" language) would contradict the product and invite regulatory questions. The design is part of our compliance story.
+
+### 1.3 Who we design for
+
+- **Forecaster (main user).** Often on a mid-range Android phone, mobile data, possibly slow network. Wants to look smart and see their score climb.
+- **Creator.** Writes questions and sees earnings. Needs clear status of each question.
+- **Sponsor.** Pays USDC. Needs trust: where the money is, what it buys, proof of delivery.
+- **Staff (oracle/admin).** Dense, practical tools. Efficiency over beauty.
+
+Design for the phone first. Every screen must work at 360px wide before it is allowed at desktop width.
+
+### 1.4 Design principles
+
+1. **The question is the hero.** Question text is the biggest thing on every card.
+2. **One action per screen.** One primary button visible at a time.
+3. **Numbers are typographic, not decorative.** Probabilities and scores use tabular monospace figures.
+4. **Never use money language for points.** $PAM is "points". USDC amounts are the only things shown with a dollar sign.
+5. **Status is always visible and always in words**, never colour alone.
+6. **Light by default, speed over spectacle.** Every pixel of decoration has to earn its bytes.
+
+---
+
+## 2. Brand identity **[Proposed]**
+
+### 2.1 Name and voice
+
+- Product name: **PredictAM**. Short form "PAM" only for the points ($PAM) in UI copy.
+- Voice: plain, direct, slightly dry. Short sentences. Nigerian-English-friendly, no slang that locks out other regions.
+- Never write: "bet", "wager", "odds", "win big", "jackpot", "payout" (for forecasters). Use: "forecast", "confidence", "track record", "points".
+- No em-dashes in UI copy. No emojis in UI copy or code.
+
+Copy examples:
+
+| Place | Write | Do not write |
+|---|---|---|
+| Forecast button | "Lock in my forecast" | "Place bet" |
+| Score tile | "Accuracy score" | "Your winnings" |
+| Empty feed | "No open questions in this category yet." | "Oops! Nothing here!" |
+| Sponsor CTA | "Fund a question" | "Invest now" |
+
+### 2.2 Logo **[Open decision]**
+
+No logo exists. Until one does, use a wordmark: "PredictAM" set in the display serif, with the "AM" in the accent colour. When a designer or the community manager produces a mark, it replaces this. Requirements for any mark:
+
+- Readable at 24px (favicon) and 512px (social).
+- Works in one colour on light and dark backgrounds.
+- No arrows going up, no coins, no dice, no crystal balls.
+- Does not imitate any existing brand or character.
+
+### 2.3 Imagery
+
+- Product screenshots and real data drawings (charts) are the main imagery.
+- Illustrations, if any: flat, single-colour line work with one pastel shape. No stock photos of people pointing at screens.
+- Open Graph image for each question: auto-generated card (question text, current crowd view if allowed, closes-at date, PredictAM wordmark).
+
+---
+
+## 3. Colour **[Proposed]**
+
+Colour is scarce. A warm neutral canvas, one accent, and four meaning colours used only for status.
+
+### 3.1 Tokens
+
+Define these as CSS variables once. Components use tokens only, never raw hex.
+
+**Light theme (default)**
+
+| Token | Hex | Use |
+|---|---|---|
+| `--bg` | `#FBFBFA` | Page background |
+| `--surface` | `#FFFFFF` | Cards, sheets |
+| `--surface-2` | `#F5F4F1` | Inputs, table stripes, subtle wells |
+| `--border` | `#E8E6E1` | All 1px dividers and card borders |
+| `--text` | `#161616` | Primary text (never pure black) |
+| `--text-muted` | `#6B6A66` | Secondary text, captions |
+| `--accent` | `#0B7A6B` | Primary buttons, links, focus ring, key figures |
+| `--accent-hover` | `#096558` | Accent hover/pressed |
+| `--accent-soft` | `#E3F2EF` | Accent tint backgrounds |
+| `--on-accent` | `#FFFFFF` | Text on accent |
+
+Contrast check: `--accent` on `--bg` and `--on-accent` on `--accent` both need to be at least 4.5:1. Verify with a contrast tool before shipping and adjust the hex if either fails.
+
+**Dark theme**
+
+| Token | Hex |
+|---|---|
+| `--bg` | `#0F0F0E` |
+| `--surface` | `#171716` |
+| `--surface-2` | `#1F1F1D` |
+| `--border` | `#2C2C29` |
+| `--text` | `#EDECE8` |
+| `--text-muted` | `#9C9A94` |
+| `--accent` | `#3FB8A5` |
+| `--accent-hover` | `#5CCBB9` |
+| `--accent-soft` | `#12302B` |
+| `--on-accent` | `#08201C` |
+
+Dark mode follows the system setting, with a manual toggle in the account menu. Default is system.
+
+### 3.2 Status colours (always paired with a word and an icon)
+
+| Status | Soft bg | Text | Word shown |
+|---|---|---|---|
+| Open | `#E3F2EF` | `#0B5E52` | "Open" |
+| Pending / under review | `#FBF3DB` | `#8A5A00` | "Under review" |
+| Resolved | `#E1F3FE` | `#1F6C9F` | "Resolved" |
+| Disputed | `#FDEBEC` | `#9F2F2D` | "Disputed" |
+| Invalid / cancelled | `#EEEDEA` | `#6B6A66` | "Invalid" or "Cancelled" |
+
+Dark theme uses the same hues at lower lightness; define in the token file.
+
+### 3.3 Colour rules
+
+- **Do not** colour a forecast "green for yes, red for no". That reads as betting. Yes and No are shown in neutral ink and accent; the size of the bar carries the meaning.
+- No gradients on UI surfaces. No purple/blue neon glow. One accent only.
+- Correct vs incorrect forecast on a resolved question: use a check icon and "Correct" text in accent, and a neutral "Missed" in muted. Avoid red for forecaster mistakes. A wrong forecast is data, not failure.
+- Red is reserved for errors, disputes, and destructive actions.
+
+---
+
+## 4. Typography **[Proposed]**
+
+| Role | Font | Fallback | Where |
+|---|---|---|---|
+| UI and body | **Geist Sans** | system-ui, sans-serif | Everything in the app |
+| Numbers, scores, addresses, hashes | **Geist Mono** (tabular figures) | ui-monospace, monospace | Probabilities, Brier scores, USDC amounts, tx hashes |
+| Display headlines | **Instrument Serif** | Georgia, serif | Landing page headlines and big question titles on the share card only |
+
+Reason: Geist is free, loads fast, reads well on small Android screens. The serif gives the editorial personality at almost no cost. Do not use Inter, Roboto or Open Sans; they make the product look generic.
+
+Self-host fonts through `next/font`, subset to Latin, `font-display: swap`. Budget: under 100 KB of fonts on first load.
+
+### 4.1 Type scale (mobile first)
+
+| Token | Size / line height | Weight | Use |
+|---|---|---|---|
+| `display` | 36 / 40 (48 / 52 at 1024px+) | Serif 400, tracking -0.02em | Landing hero only |
+| `h1` | 28 / 34 | Sans 600 | Page titles, question title on detail page |
+| `h2` | 20 / 28 | Sans 600 | Section titles |
+| `h3` | 16 / 24 | Sans 600 | Card titles |
+| `body` | 16 / 26 | Sans 400 | Default text. Never below 16px for inputs (stops iOS zoom). |
+| `small` | 14 / 20 | Sans 400 | Captions, meta |
+| `micro` | 12 / 16 | Sans 500, uppercase, +0.05em | Badges, table headers |
+| `figure-lg` | 40 / 44 | Mono 500 | Big probability or score |
+| `figure` | 16 / 24 | Mono 500 | Inline numbers |
+
+Rules: max line length 65 characters for reading text. Questions are written by users, so always handle long text: wrap, never truncate on the detail page, clamp to three lines in feed cards with the full text one tap away.
+
+---
+
+## 5. Layout, spacing, shape
+
+- **Spacing scale:** 4, 8, 12, 16, 24, 32, 48, 64. No other values.
+- **Page gutter:** 16px mobile, 24px tablet, centred container max 1120px on desktop. Reading pages (question detail) max 720px.
+- **Radius:** one family. Cards 12px, buttons and inputs 8px, badges pill (9999px). Do not mix other radii.
+- **Borders over shadows.** Cards use a 1px `--border`. The only shadow allowed is a very faint one on floating layers (bottom sheet, menu): `0 4px 16px rgba(0,0,0,0.06)`.
+- **Mobile navigation:** bottom tab bar with 4 items (Feed, Leaderboards, Create/Creator, Me). Desktop: slim top bar. Tap targets at least 44 by 44px.
+- **Breakpoints:** 360 (design baseline), 640, 1024, 1280.
+- **Icons:** Phosphor Icons, one weight (Regular for UI, Bold for primary actions), one size grid (20px inline, 24px nav). Lucide and emoji are not used.
+
+---
+
+## 6. Components
+
+Each component lists its states. Build all states; a component is not done until empty, loading and error exist.
+
+### 6.1 Question card (feed item)
+
+Content: category badge, status badge, question text (max 3 lines), closes-in label, small "sponsored by [name]" label if sponsored, and a CTA row.
+
+- If the user has not forecast yet: crowd average hidden. Show "Forecast to see what others think." (Rule from App Flow: crowd view revealed after the user forecasts.)
+- If the user has forecast: show their number and the crowd number side by side in mono.
+- Entire card is tappable; the CTA is a visual hint.
+
+### 6.2 Forecast input (the key interaction)
+
+- A large slider from 1% to 99% with a big mono readout above it, plus a text field and +/- steppers for accuracy and accessibility.
+- Quick-set chips: 10, 25, 50, 75, 90.
+- Below the slider, one plain sentence that restates the choice: "You think this is 72% likely to happen."
+- Primary button: "Lock in my forecast". After submit, show a confirmation with what happens next (you can update until it closes; your score is calculated when it resolves).
+- Update flow: same control, label "Update forecast". Past versions appear in a small history list. There is no retract.
+- States: disabled (closed or own question, with reason in words), submitting, saved, error with retry.
+
+### 6.3 Buttons
+
+| Type | Style |
+|---|---|
+| Primary | Solid `--accent`, `--on-accent` text, 8px radius, no shadow. Hover `--accent-hover`; pressed scale 0.98. One per screen. |
+| Secondary | `--surface` with 1px `--border`, `--text`. |
+| Ghost | Text only, accent colour. |
+| Destructive | Solid red token, used only in confirm dialogs. |
+
+Loading: replace label with a small spinner and keep the width fixed. Never remove the button.
+
+### 6.4 Badges
+
+Status and category badges: pill, `micro` type, soft background with matching text colour from section 3.2. Always contain text.
+
+### 6.5 Score tiles and leaderboard rows
+
+- **Accuracy score** and **Popularity** are separate leaderboards, separate tabs, never blended.
+- Tile: label (small), figure (mono large), a one-line explanation ("Lower Brier score is better; shown as 0 to 100 where higher is better" must be reconciled with the PRD scoring display before build, see Open Decisions).
+- Leaderboard row: rank, avatar, username, score, number of resolved forecasts. Users with fewer than 10 resolved forecasts appear under "Building a record" with no rank.
+- Rank changes are shown as plain text deltas, not animated arrows.
+
+### 6.6 Forms (create question, sponsor a question, profile)
+
+- One column. Labels above fields, helper text below, errors in words under the field and summarised at the top.
+- Create-question form shows a live "preview card" so the creator sees what forecasters will see.
+- Wording-lock notice before submit: "After you submit, the wording cannot be changed."
+- Resolution criteria, source and close time are required fields with examples in placeholder text.
+
+### 6.7 USDC money surfaces (sponsor and creator)
+
+These must feel like a receipt, not an ad.
+
+- Amounts: mono, with currency code: `250.00 USDC`.
+- **Escrow tracker:** a vertical list of stages (Funded, Question approved, Question open, Resolved, Paid out), each with timestamp and a "View on Arc explorer" link. Completed stages show a check; the current stage is highlighted; future stages are muted.
+- **Split breakdown:** a simple table showing where the sponsor's USDC goes (creator, oracle, gas pool, treasury). Percentages come from config; the UI never hard-codes them.
+- Refund state is a first-class view, not an edge case.
+- Wallet and gas language: say "Network fees are covered" when sponsored. Never show raw gas numbers to forecasters.
+
+### 6.8 Overlays
+
+- **Bottom sheet** on mobile for forecast, filters and confirmations; **modal** on desktop. Trap focus, close on Escape, return focus on close.
+- **Toasts:** bottom on mobile, top-right on desktop, 4 seconds, never the only place an important error appears.
+
+### 6.9 Tables (staff screens)
+
+Staff screens are allowed to be dense: compact rows, sticky headers, bulk actions, keyboard shortcuts. They follow the same tokens but not the airy marketing spacing.
+
+### 6.10 Proof and trust elements
+
+- "Verified on Arc" chip beside any question whose content hash is anchored; tapping it shows hash, block, link to explorer and the IPFS evidence link.
+- Dispute banner: when disputed, a clear banner with window end time and what the user can do.
+
+---
+
+## 7. Motion
+
+Motion is quiet. It explains change; it does not entertain.
+
+- Durations: 150ms for hover and press, 250ms for sheets and page elements, 400ms maximum for anything else.
+- Easing: `cubic-bezier(0.16, 1, 0.3, 1)`.
+- Animate only `transform` and `opacity`.
+- Feed items fade up 8px on first appearance, staggered by 40ms, for the first 6 items only.
+- Number changes (your score updates after a resolution) count up once, 600ms, then stop.
+- Respect `prefers-reduced-motion`: remove all non-essential motion, including any 3D.
+- Library: Motion (`motion/react`) for the app. Do not mix GSAP or Three.js animation inside the same component tree as Motion (see section 9).
+
+---
+
+## 8. States and edge cases (design each one)
+
+| State | Required treatment |
+|---|---|
+| Loading | Skeletons shaped like the real content. No full-page spinners. |
+| Empty feed / no results | One line, one action ("Clear filters", "Create a question"). |
+| Offline / slow network | Banner "You are offline. Showing saved questions." Forecast button disabled with reason. |
+| Wallet or network error | Plain cause and a retry. Never show raw error codes as the main message. |
+| Closed question | Forecast input replaced by the user's final forecast (or "You did not forecast"). |
+| Disputed / invalid | Banner with explanation; own forecasts shown; points effects explained. |
+| Under-10 resolved | "Building a record: X of 10" progress, no rank. |
+| Long or unusual text | Wrap, support right-to-left and non-Latin scripts in user content, no layout break. |
+
+---
+
+## 9. Visual enhancement: 3D and "make it pop"
+
+### 9.1 The decision **[Proposed]**
+
+Give the **landing page** one tasteful, lightweight 3D moment. Keep the **product screens** flat, fast and typographic. Reasons:
+
+- Most users will be on mid-range phones and paid data. A heavy 3D scene on the feed would slow the core loop (forecasting) which is what we are graded on.
+- The product's credibility comes from clarity and numbers. Decoration on the product screens competes with that.
+- Grant reviewers open the landing page and a demo. The landing page is where first impressions are made.
+
+### 9.2 Where 3D is allowed
+
+| Area | 3D allowed? | Notes |
+|---|---|---|
+| Landing page hero | Yes | One scene only. |
+| Share cards / Open Graph images | No | Static, generated server-side. |
+| Feed, question detail, forecast flow | No | Speed and clarity first. |
+| Leaderboards, profile | No | Maybe a subtle static badge illustration. |
+| Sponsor "how it works" page | Optional | A static or very light animated diagram, not 3D. |
+| Staff screens | No | |
+
+### 9.3 Hero concept **[Proposed]**
+
+An abstract "probability field": a soft grid of small translucent spheres or bars in warm neutral with a few accent-coloured points, gently shifting and converging as the cursor moves, representing many forecasts settling toward a number. No coins, no globes, no crystal ball, no arrows. It should say "many judgments becoming one signal".
+
+### 9.4 Technical rules for the 3D hero
+
+- Library: `@react-three/fiber` with `@react-three/drei` helpers only as needed. Install only what is used.
+- **Isolated leaf component.** The canvas lives in one client component, loaded with `next/dynamic` and `ssr: false`, only on the landing route. It never shares a component tree with Motion-driven elements.
+- **Lazy and conditional.** Render the 3D scene only when all hold: viewport at least 768px wide, `prefers-reduced-motion` is not set, the browser does not report `saveData`, and WebGL is available. Otherwise show a static image (a pre-rendered frame of the same scene as WebP, under 60 KB).
+- **Performance budget:** scene JS under 150 KB gzipped (code-split), under 2,000 simple instanced meshes, no real-time shadows, no post-processing, `dpr` capped at 1.5, pause rendering when off screen (`IntersectionObserver`) or when the tab is hidden.
+- Never block first paint. Text and CTA render first; 3D fades in after load.
+- No 3D library imported anywhere outside the landing route bundle. Check with the bundle analyser in CI.
+- Provide an accessible fallback: the scene is `aria-hidden`, all information is in text.
+
+### 9.5 Scroll-driven video landing page **[Not now]**
+
+A landing page where video scrubs with the scroll makes dramatic pages, but it needs custom video production, produces heavy assets, and only applies to a marketing page. Decision: **do not use it for the MVP.** Revisit after the mainnet launch, as a separate marketing microsite, if the team wants a launch-day showpiece and has budget. Never in the product.
+
+### 9.6 Other "pop" that costs almost nothing
+
+- Large editorial serif on the landing hero against the warm background.
+- A live counter of questions resolved and USDC paid out (real numbers from the API, from day one).
+- A short looping screen recording of the forecast interaction (under 1 MB, `muted playsinline`).
+- A clean animated diagram of "How money moves on Arc" (SVG, no library).
+- Confident micro-interactions: slider thumb that grows on drag, number that settles when released.
+
+---
+
+## 10. Accessibility
+
+Target: WCAG 2.2 AA.
+
+- Text contrast at least 4.5:1; large text and UI components at least 3:1.
+- Fully keyboard operable with visible 2px accent focus ring (offset 2px).
+- Every status uses text plus icon plus colour.
+- Slider has a text-field alternative and announces value changes to screen readers.
+- Form errors are announced (`aria-live="polite"`), linked with `aria-describedby`.
+- Hit targets at least 44px. Do not rely on hover.
+- Respect reduced motion and increased text size (layouts must survive 200% zoom).
+- All images have alt text; decorative ones are `aria-hidden`.
+
+---
+
+## 11. Performance and low-bandwidth rules
+
+These are design constraints, not afterthoughts.
+
+- Target: Largest Contentful Paint under 2.5s on a mid-range Android over throttled 4G.
+- JS for the main app route under 200 KB gzipped on first load (landing 3D chunk excluded and lazy).
+- Images: WebP/AVIF, sized, lazy-loaded below the fold.
+- Feed pagination (cursor-based), not infinite loading of everything.
+- Optimistic UI for forecasts with rollback on failure.
+- Cache the feed for offline read.
+
+---
+
+## 12. Screens covered (from `APP_FLOW.md`)
+
+The design pass should deliver mobile-first layouts for these. Route names match App Flow.
+
+| Priority | Screen | Route | Design notes |
+|---|---|---|---|
+| P0 | Landing | `/` | Only place for display serif and 3D hero. Feed teaser below. |
+| P0 | Feed | `/` (signed in) | Category chips, question cards, sort. |
+| P0 | Question detail + forecast | `/f/[id]` | Section 6.2. Evidence, resolution criteria, history. |
+| P0 | Sign in | `/signin` | Social login first. One screen. Explain wallet in one sentence. |
+| P0 | Me / my forecasts | `/me` | Open, resolved, score tiles, $PAM points. |
+| P0 | Leaderboards | `/leaderboards` | Accuracy and Popularity tabs. |
+| P1 | Public profile | `/u/[username]` | Track record, calibration chart. |
+| P1 | Create question | `/creator/new` | Form with live preview. |
+| P1 | Creator dashboard | `/creator` | Question statuses, earnings (USDC). |
+| P1 | Sponsor flow | `/sponsor` | Fund a question, escrow tracker. |
+| P2 | Staff review and resolution | `/staff/...` | Dense tables, queues. |
+| P2 | Notifications | `/me/notifications` | Plain list. |
+
+---
+
+## 13. Style references and where they apply
+
+The visual direction draws on three reference styles. Each fits some screens and not others.
+
+| Reference style | Where to use it | Where not to |
+|---|---|---|
+| Editorial minimalism (warm neutral canvas, serif headlines, hairline borders, flat cards, quiet motion) | Landing page, `/how-it-works`, sponsor explainer, long reading pages. Its colour, type and border rules are the base of this brief | Dense feeds and staff tables, which need tighter spacing |
+| High-polish marketing pages (generous whitespace, directional scroll reveals, one hero visual) | Landing page only | Feed, forecast flow, creator and staff screens |
+| Complete, production-ready component output (every state built, no placeholders, no stubs) | All screens. This is a delivery standard, not a look | Not applicable |
+
+Practical rule: **this brief is the source of truth.** If a reference style conflicts with this brief on a product screen, this brief wins.
+
+Database tables, row-level security and contract event syncing are handled elsewhere (`BACKEND_SCHEMA.md`, the migration file, and the indexer in `TECHNICAL_REQUIREMENTS.md`).
+
+---
+
+## 14. Implementation notes for the frontend
+
+- Tailwind with the tokens in section 3 mapped into the theme (CSS variables, light and dark).
+- Components: build with a headless primitive library (Radix UI or similar) for focus handling and accessibility, then style with tokens. Do not hand-roll dialogs and menus.
+- Storybook (or a simple `/design` route in dev) showing every component in every state, light and dark.
+- A `design-tokens.css` file is the single place to change colours, type and spacing.
+- Pull request rule: any new colour, font or radius needs a change to this document first.
+
+---
+
+## 15. Open decisions
+
+| # | Decision | Recommendation | Owner |
+|---|---|---|---|
+| D1 | Accent colour: teal `#0B7A6B` | Accept unless the community manager has a brand colour already. Change only the token. | Team |
+| D2 | Logo and wordmark | Wordmark now; commission a mark after the grant submission. | Community manager |
+| D3 | Score display direction | Show a 0 to 100 "Accuracy" figure where higher is better, derived from Brier, with the raw Brier in a details drawer. Confirm with the PRD owner so the UI and docs agree. | PM + Toyin |
+| D4 | 3D hero | Build after P0 screens work end to end; time-box to one day. | Toyin |
+| D5 | Dark mode in MVP | Yes, since it is tokens only; skip if time is tight. | Toyin |
+| D6 | Languages | English at launch; keep strings in a message file so more can be added. | Team |
+| D7 | Real design pass | Optional: a designer or the community manager reviews Figma-free mobile mockups from this brief before wide build-out. | PM |
+
+---
+
+## 16. Acceptance checklist for "design done" on a screen
+
+- Works at 360px and at 1280px.
+- Uses tokens only; no raw hex in components.
+- All states built: loading, empty, error, disabled, success.
+- Keyboard and screen-reader pass.
+- Copy checked against the voice rules (no betting language, no em-dashes, no emojis).
+- Lighthouse performance 85 or above on a throttled mobile profile.
+- No 3D or heavy libraries outside the landing route.
