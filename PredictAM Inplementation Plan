@@ -1,0 +1,153 @@
+# PredictAM: Implementation Plan
+
+Version 0.1 | 10 October 2026 | Parents: PRD v0.3, Technical Requirements v0.3, Backend Schema v0.1, App Flow v0.1, Design Brief v0.1, Frontend Spec v0.1 | Repo path: `docs/IMPLEMENTATION_PLAN.md`
+
+Dates are targets for a team of four working part-time alongside other commitments (the full-stack dev is a final-year student). They are a starting point for the team to adjust in the first planning call, not a promise. Anything marked **[Verify]** depends on Arc or Circle behaviour nobody has tested yet. Anything marked **[Proposed]** is a suggestion the team should confirm.
+
+## 1. Who owns what
+
+| Person | Owns | Does not own |
+| --- | --- | --- |
+| Full-stack dev (Toyin) | Frontend, Supabase, API, indexer, relayer, deployment | Contract logic, legal, sponsor sales |
+| Smart contract dev | QuestionRegistry, QuestionEscrow, PAM points contract if used, deploy scripts, contract tests, Slither | Frontend, database |
+| Project manager and strategist | Grants, sponsor conversations, pilot partners, legal counsel contact, timeline | Code |
+| Community manager | Early forecasters, creators for the pilot, social, brand assets, moderator candidates | Code |
+
+Moderators and oracle operators in the pilot are people, not software. Someone has to be named for each before the pilot starts (open decision D2 below).
+
+## 2. Phases and dates
+
+### Phase 0: Unblock and prepare (Sat 10 Oct to Fri 16 Oct)
+
+The goal is to remove the things that block everyone else, and hit the Arc Microgrants requirement if the team decides to apply.
+
+| # | Task | Owner | Done when |
+| --- | --- | --- | --- |
+| 0.1 | Commit all docs to the PredictAM GitHub org repo under `docs/` | Toyin | Everyone can read them |
+| 0.2 | Check the official Arc page for the Microgrants deadline and the mainnet-deployment requirement. The 15 October date came from a third-party listing | PM | Date confirmed or corrected, decision recorded |
+| 0.3 | Deploy the registry contract (anchoring only) to Arc mainnet **[Verify]** | Contract dev | Address and a test anchor transaction posted in the repo |
+| 0.4 | Answer the two contract questions: who assigns forecast ids, and do escrow stage and payout names match the schema | Contract dev with Toyin | Written in the contract interface spec |
+| 0.5 | Build the frontend (all routes, mock data behind the data layer) and push to GitHub | Toyin | All routes work on mock data |
+| 0.6 | Run the schema migration and tests on a real Supabase local stack | Toyin | 30 checks pass on Supabase, not only stub Postgres |
+| 0.7 | Spike: Circle social login with Supabase Auth (can one user session drive both?) **[Verify]** | Toyin | One page, one working sign-in, written result |
+| 0.8 | Start 10 sponsor conversations; target 2 paid pilots | PM | A list with status per conversation |
+| 0.9 | Brief counsel on non-wagering design, points, escrow, categories | PM | Questions memo sent (to be written) |
+| 0.10 | Name, domain and trademark checks for PredictAM | PM, community manager | Result recorded |
+
+**Gate 0:** the team agrees on one frontend stack decision (see section 5, D1), the contract dev has the interface spec, and the microgrant decision is made.
+
+### Phase 1: Real data, read side (Mon 12 Oct to Sun 25 Oct)
+
+Replace the mock data layer with Supabase for everything a visitor can see. No writes yet except sign-in.
+
+| # | Task | Owner |
+| --- | --- | --- |
+| 1.1 | Create Supabase projects (dev, staging). Apply the migration. Seed categories and a few test questions | Toyin |
+| 1.2 | Supabase Auth plus Circle sign-in wired into `src/lib/api/auth.ts` (or the decision to run them separately) | Toyin |
+| 1.3 | Replace bodies of `forecasts.ts`, `leaderboards.ts`, `profiles.ts` reads with Supabase queries. Pages stay unchanged | Toyin |
+| 1.4 | QuestionRegistry on testnet with tests: anchor content hash, emit event, reject duplicates | Contract dev |
+| 1.5 | Indexer skeleton: read registry events, write `chain_events` and `indexer_state`, handle restarts and reorgs | Toyin |
+| 1.6 | Moderation and oracle people named. Moderation checklist written as a one-page guide | PM, community manager |
+
+**Gate 1:** a visitor sees real questions from the database, sign-in works, and the registry emits events the indexer reads.
+
+### Phase 2: Write side, one question end to end (Mon 26 Oct to Sun 8 Nov)
+
+| # | Task | Owner |
+| --- | --- | --- |
+| 2.1 | API (Node/Fastify): submit forecast with all rules enforced server-side, update forecast, history | Toyin |
+| 2.2 | Creator application, creator dashboard, create question wizard writing real drafts | Toyin |
+| 2.3 | Moderation queue and review: claim, approve, reject with reason, audit log | Toyin |
+| 2.4 | Approve triggers anchor: API calls the relayer, relayer sends the transaction, indexer confirms, status moves to open | Toyin with contract dev |
+| 2.5 | Relayer rules: daily caps per user, allowed methods only, gas pool balance alert **[Verify]** | Toyin |
+| 2.6 | Notifications written by database events | Toyin |
+
+**Gate 2:** one real question goes from draft to open to forecast on staging, anchored on Arc testnet, with every step visible in the UI.
+
+### Phase 3: Results, scores, sponsors (Mon 9 Nov to Sun 22 Nov)
+
+| # | Task | Owner |
+| --- | --- | --- |
+| 3.1 | Resolution queue, post result with evidence, 48 hour dispute window, appeals, admin | Toyin |
+| 3.2 | Scoring job: Brier per forecast with time weighting, stats, leaderboards, minimum 10 resolved | Toyin |
+| 3.3 | PAM ledger earning rules and the spend options; testnet only | Toyin |
+| 3.4 | QuestionEscrow on testnet: fund, release creator first half on open, release second half on on-time fair result, refund on rejected or invalid | Contract dev |
+| 3.5 | Sponsor dashboard and fund flow on testnet USDC **[Verify]** | Toyin |
+| 3.6 | Threat model written and reviewed; Slither clean; contract test suite covering refunds and edge cases | Contract dev, Toyin |
+| 3.7 | Merkle batching of participation and reputation checkpoint (Phase 2 candidate if time is short) | Contract dev, Toyin |
+
+**Gate 3:** a full question lifecycle runs on testnet including a dispute and a sponsor escrow with a refund case. Security checklist items marked done.
+
+### Phase 4: Closed pilot (Mon 23 Nov to Sun 6 Dec)
+
+| # | Task | Owner |
+| --- | --- | --- |
+| 4.1 | Recruit 20 to 50 forecasters and 2 to 3 creators from the community | Community manager |
+| 4.2 | Run 10 to 15 real questions; at least 5 reach a result | Whole team |
+| 4.3 | Sponsored pilot: 1 to 2 sponsors on mainnet escrow with real USDC only after counsel sign-off and a contract review **[Proposed gate]** | PM, contract dev |
+| 4.4 | Fix what the pilot finds; keep a bug list | Toyin |
+| 4.5 | Collect metrics for the grant report: active forecasters, questions resolved, dispute rate, time to resolution, USDC through escrow | PM |
+
+**Gate 4 (pilot exit):** the team writes a short report. Reviewers care about real usage and real USDC through Arc, not feature count.
+
+## 3. How the frontend becomes the real app
+
+The first frontend build is the reference UI. To wire the backend, only these files change:
+
+1. `src/lib/api/*.ts`: replace each function body, keep the signature. Add the Supabase client and a thin API client.
+2. Contexts: only if they cache differently (React Query is a good replacement for hand-rolled loading state, **[Proposed]**).
+3. Remove `src/lib/mock/` once every function is real, and remove the demo role switcher from production builds (keep it in staging).
+
+Rule: if a page needs editing to connect the backend, the data layer was wrong. Fix the layer, not the page.
+
+## 4. Milestones for grant reporting
+
+Align these with the draft M1 to M5 table in the grant pitch document and update both together.
+
+| Milestone | Proof for reviewers | Target |
+| --- | --- | --- |
+| Registry live on Arc, public repo with docs | Contract address, repo link | 16 Oct |
+| Read-side app on real data, sign-in working | Staging URL, short demo video | 25 Oct |
+| First question anchored and forecast end to end | Transaction links, recording | 8 Nov |
+| Full lifecycle with dispute, scoring, escrow on testnet | Test report, security notes | 22 Nov |
+| Closed pilot with real sponsor USDC through Arc | Metrics report, escrow transactions | 6 Dec |
+
+## 5. Open decisions
+
+| # | Decision | Recommendation | Needed by |
+| --- | --- | --- | --- |
+| D1 | Production frontend stack | Decided: Vite and React Router. Nothing in the plan needs server rendering; Technical Requirements v0.3 is updated | Closed |
+| D2 | Named moderators, oracle operators, and cover for absences | Two moderators and two oracle operators from outside the creator pool | Gate 1 |
+| D3 | Microgrant application: apply or skip | Apply only if the official page confirms the deadline and mainnet is deployable by then | 12 Oct |
+| D4 | Whether PAM lives in a contract or only in the database for the MVP | Database only for the pilot, testnet contract later | Gate 1 |
+| D5 | Merkle batching in Phase 3 or deferred | Defer if Phase 3 is behind; the product works without it | Gate 3 |
+| D6 | Sponsor price and split | Keep the 60/10/10/20 placeholder until two sponsors respond; then adjust | Phase 3 |
+| D7 | Real USDC in the pilot | Only after counsel sign-off and a contract review | Gate 3 |
+
+## 6. Risks and what we do about them
+
+| Risk | Likelihood | Response |
+| --- | --- | --- |
+| No sponsor wants to pay | High, unproven | Run the 10 conversations this week; if fewer than 2 are interested by Gate 2, reframe the pilot as creator-funded with a sponsor waitlist and say so honestly in grant reports |
+| Circle social login does not combine cleanly with Supabase Auth | Medium | Spike 0.7. Fallback: Supabase Auth only, create the Circle wallet server-side after sign-in |
+| Arc differences from standard EVM break tooling | Medium | Test deploy and event indexing in Phase 0, document differences |
+| Gas sponsorship not available as assumed | Medium | Relayer pays gas from a funded account and applies caps; users never see fees either way |
+| Legal view changes the design (points, categories, escrow) | Medium | Brief counsel in week 1. Keep sensitive categories disabled. Points testnet only |
+| Solo full-stack capacity | High | Cut order if behind: Merkle batching, SelfAttest (already deferred), email notifications, the 3D hero, dark mode polish |
+| Moderation backlog slows creators | Low in pilot | Cap open questions; two moderators |
+| Scoring errors | Medium | Unit tests with hand-calculated examples before launch |
+
+## 7. Definition of done for any task
+
+1. Behaviour matches the App Flow and the PRD requirement it traces to.
+2. Rules enforced in the database or contract, not only in the UI.
+3. Tests written (SQL checks, contract tests, API tests where relevant).
+4. No secrets in the repo; environment variables documented.
+5. Merged through a pull request with one review.
+6. The relevant doc updated if behaviour changed.
+
+## 8. Weekly rhythm **[Proposed]**
+
+- Monday: 30 minute planning call, review gates and blockers.
+- Friday: written update to the team (done, next, blocked) and one demo recording.
+- End of each gate: update the grant milestone table and the risk list.
