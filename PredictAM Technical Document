@@ -1,0 +1,274 @@
+# PredictAM: Technical Requirements
+
+Version 0.2 | 10 October 2026 | Parent document: PRD v0.3 | Updated for Supabase as the backend platform
+
+Status: draft for the engineering team. Items marked **[README]** come from the team README. Items marked **[Proposed]** are suggestions that the owning engineer should accept, change or reject. Items marked **[Verify]** depend on Arc or Circle behaviour that nobody has tested yet, and must be confirmed before anything is built on them.
+
+---
+
+## 1. Purpose
+
+This document lists the tools, services, environments and rules the team builds PredictAM with, so nobody has to guess halfway through a sprint. It answers "what do we build it with and how does it fit together". It does not describe product behaviour (see the PRD) or contract function signatures (see the contract interface spec, owned by the smart contract developer).
+
+## 2. Technical goals
+
+1. Secure: contracts and the money flow are the highest-risk parts and get the most review.
+2. Verifiable: every question, rule and result can be checked against an onchain hash.
+3. Simple for users: a first-time user signs in with a social account and never sees gas.
+4. Maintainable by a very small team: prefer fewer moving parts over clever ones.
+5. Ready to grow: modules can be added in Phase 2 and 3 without rewrites.
+
+## 3. System overview
+
+```
+Browser (Next.js)
+   |  social login + wallet (Circle Wallets SDK)
+   v
+API (Node + TypeScript) ---- Supabase (Postgres read model, Auth, Storage)
+   |        |                 pgmq queues and pg_cron jobs, Redis only if needed
+   |        +--- Workers: notifications, reputation, merkle batches, moderation
+   |
+   +--- Relayer / gas sponsorship ----> Arc (EVM L1)
+   |                                      |  contracts: registry, participation,
+   |                                      |  resolution, reputation, creator, PAM,
+   |                                      |  escrow
+   |                                      v
+   +<------ Indexer (reads Arc events, writes PostgreSQL)
+
+Evidence and forecast JSON ---> IPFS (pinned). Only the hash goes onchain.
+```
+
+## 4. Technology stack
+
+| Layer | Choice | Reason | Origin |
+| --- | --- | --- | --- |
+| Frontend framework | Next.js (App Router), React, TypeScript | Standard, large ecosystem | [README] |
+| Styling | Tailwind CSS | Fast to build consistent UI | [README] |
+| Chain access in the browser | viem and wagmi | Typed, standard EVM tooling | [README] |
+| Wallets | Circle Wallets SDK | No keys or gas for users | [README], [Verify] on Arc |
+| App login | Supabase Auth, one login per user, linked to that user's Circle wallet | Avoids two separate login systems | [Proposed], [Verify] Circle integration, see section 8 |
+| API | Node.js and TypeScript with Fastify and Zod validation | One language across frontend, backend and indexer | [Proposed] |
+| API style | GraphQL with REST fallback | As in the README. If time is short, ship REST first and add GraphQL later | [README] |
+| Database | Supabase (managed PostgreSQL) | Relational data plus built-in auth, storage and realtime, which saves a small team a lot of setup | [README] says PostgreSQL, Supabase confirmed by the team |
+| Migrations and typed queries | Supabase CLI SQL migrations kept in the repo, generated TypeScript types, supabase-js in the API | One toolchain instead of two | [Proposed] |
+| Queues, schedules, rate limits | Supabase Queues (pgmq) and pg_cron for the MVP; add Redis with BullMQ only if load or rate limiting needs it | Keeps the number of services down | [Proposed], README lists Redis, [Verify] Supabase Queues on your plan |
+| Search | PostgreSQL full-text search for the MVP | OpenSearch is more than a pilot needs; revisit when volume demands | [Proposed], README lists OpenSearch |
+| Indexer | Custom TypeScript service using viem | Full control over Arc events | [README] |
+| Smart contracts | Solidity, OpenZeppelin AccessControl, UUPS proxies except where noted | As in the README | [README] |
+| Contract tooling | Foundry for build, tests, fuzzing and deploy scripts | Fast tests and built-in fuzzing | [Proposed], [Verify] on Arc |
+| Static analysis | Slither | Free and standard | [Proposed] |
+| File storage | IPFS through a pinning service such as Pinata; Arweave later if permanence is needed | Evidence and question JSON live offchain | [README] |
+| Images and avatars | Supabase Storage with access policies | Simple and built in | [Proposed] |
+| Contract monitoring | Tenderly or similar | Alerts on contract events and failures | [Proposed] |
+| Errors and logs | Sentry and structured logs with pino | Find production issues fast | [Proposed] |
+| CI/CD | GitHub Actions | Repo is on GitHub | [Proposed] |
+| Hosting | Vercel for the frontend; Supabase for database, auth and storage; a container host for the API, indexer, workers and relayer | The indexer and relayer must run continuously and hold keys, which Supabase Edge Functions are not meant for | [Proposed] |
+
+## 5. Environments
+
+| Environment | Chain | Purpose |
+| --- | --- | --- |
+| Local | Foundry's local node (Anvil) | Daily development and fast tests |
+| Testnet | Arc testnet | Integration tests, demos, $PAM (testnet only) |
+| Mainnet | Arc mainnet | Registry first, then escrow after review |
+
+Arc values to fill in after verification **[Verify]**:
+
+| Item | Value |
+| --- | --- |
+| Testnet RPC | rpc.testnet.arc.io (seen in the Arc docs wallet prompt, confirm in the docs) |
+| Testnet faucet | 20 USDC per wallet every 2 hours (seen on the faucet screen, testnet tokens have no value) |
+| Mainnet RPC | TBD |
+| Chain IDs | TBD |
+| Block explorer | TBD |
+| USDC contract address and decimals | TBD. Check how native USDC gas and the ERC-20 USDC interface differ before writing any amount logic |
+| Finality and confirmation depth | TBD, test empirically |
+| Differences from standard EVM | TBD, read Arc's "EVM differences" page first |
+
+Each environment has its own configuration file and secrets, and its own Supabase project (development, staging, production). Never share one Supabase project across environments. Nothing real is ever committed. The repo contains `.env.example` files only.
+
+## 6. Smart contracts
+
+- Contracts: ForecastFactory, ForecastRegistry, ForecastParticipation, ResolutionManager, ReputationRegistry, PAMutility, CreatorRegistry, plus QuestionEscrow for sponsor fees **[Proposed]**. Phase 2: GovernanceManager and TreasuryManager.
+- The mainnet microgrant deployment is a minimal, non-upgradeable registry. The full system uses UUPS proxies behind an admin multisig with an upgrade delay **[Proposed]**.
+- PAMutility is deliberately not an ERC-20. It has no transfer, approve or allowance functions **[README]**.
+- Access control: OpenZeppelin AccessControl with roles Admin, Moderator, Oracle operator, Relayer and Pauser. The Admin role is held by a multisig only **[Proposed]**.
+- Hashing: question text, rules and sources are serialised as canonical JSON (RFC 8785), hashed with keccak256, and the hash is stored onchain. The full JSON is pinned to IPFS and its CID is stored in the database **[Proposed]**.
+- Participation: records are batched into a Merkle root posted onchain. Suggested batch interval is hourly **[Proposed]**. Users can fetch a proof for their own record.
+- Escrow: holds USDC per sponsored question and releases in the stages described in the PRD. It needs its own tests for refunds, missed deadlines and role abuse, and an external review before mainnet use **[Proposed]**.
+- Contracts emit an event for every state change, because the indexer rebuilds all history from events.
+- Quality gates before any mainnet use: unit tests, fuzz tests, Slither with no unresolved high findings, a testnet period, and an independent review. A passing test suite is not an audit.
+
+## 7. Wallets and gas sponsorship
+
+1. The user signs in with a social account. A Circle wallet is created behind the scenes **[README], [Verify]**.
+2. When the user takes an action, the API checks the session, rate limits and simulates the transaction.
+3. A sponsored transaction is submitted so that gas is paid in USDC by the platform, not the user.
+4. Prefer Circle's own gas sponsorship if it works on Arc. Build a custom relayer only if it does not **[Verify]**.
+
+Relayer rules **[Proposed]**:
+
+- Per-user daily action cap and per-action cost cap.
+- A global daily spend cap with an alert, and a circuit breaker that pauses sponsorship when the cap is hit.
+- The hot wallet holds only about one day of budget. The rest sits in a multisig.
+- Keys live in a managed key service, never in the app server environment or the repo.
+- Every sponsored transaction is logged with user, action and cost, so the gas budget can be reported to grant reviewers.
+
+## 8. Backend services
+
+| Service | Responsibility |
+| --- | --- |
+| API | Authentication, forecasts, participation, profiles, leaderboards, moderation queue, notifications, sponsor flows |
+| Indexer | Reads Arc events, writes the PostgreSQL read model, tracks its own checkpoint |
+| Reputation worker | Computes Brier-based scores from resolved forecasts and posts epoch checkpoints |
+| Merkle worker | Builds and posts participation batches |
+| Moderation service | Automated screening of submitted questions, then the human queue |
+| Oracle service | Tools for the oracle operator to submit results and evidence, and deadline escalation timers |
+| Notification worker | Sends in-app notifications from a queue |
+
+Indexer rules **[Proposed]**:
+
+- Idempotent: each event is processed once, keyed by transaction hash and log index.
+- Waits for the confirmation depth found in testing before treating an event as final.
+- Handles reorgs if Arc can have them **[Verify]**.
+- Can be rerun from block zero to rebuild the whole database from the chain.
+- If a managed indexing provider supports Arc, compare it against the custom one before investing in custom code **[Verify]**.
+
+Authentication **[Proposed]**: Supabase Auth is the single app login. The backend links each Supabase user to a Circle user and wallet, and requests the Circle tokens needed for wallet actions. Do not run two separate logins for the same person. Whether Circle's own social login can sit under Supabase Auth, or has to be the only login, needs checking **[Verify]**. Roles are stored in the database and mirrored from onchain roles. Moderator and admin screens require an allowlisted account plus a second factor.
+
+Supabase usage rules **[Proposed]**:
+
+- Row-level security is switched on for every table, with no exceptions. A table without a policy is a data leak.
+- The service-role key bypasses row-level security, so it exists only on servers (API, indexer, workers). It never reaches the browser or the repo.
+- The browser may read public data (published forecasts, public profiles, leaderboards) directly from Supabase. Anything that writes, moves money, uses a key or touches moderation goes through the API.
+- The indexer writes chain data with the service role. Users cannot write to indexed tables.
+- Personal data sits in tables with strict policies and is never exposed through public views.
+- Edge Functions suit short tasks such as webhooks. The indexer, relayer and Merkle worker are long-running and run on a container host.
+- Relayer and oracle keys are never stored in Supabase.
+
+Main API areas **[Proposed]**:
+
+| Area | Examples |
+| --- | --- |
+| Auth | Sign in, sign out, current user |
+| Forecasts | List, detail, create draft, submit, report |
+| Participation | Submit or update a probability, own history, Merkle proof |
+| Resolution | Propose, dispute, appeal, evidence upload |
+| Moderation | Queue, approve, reject, suspend |
+| Profiles | Public profile, accuracy and reliability scores, follow |
+| Leaderboards | Accuracy and popularity, always separate |
+| Notifications | List, mark read |
+| Sponsorship | Create sponsored question, escrow status, payout records |
+
+## 9. Frontend
+
+Main routes **[Proposed]**: feed, forecast detail, create forecast, creator profile, my activity, accuracy leaderboard, popularity leaderboard, moderation screens, resolution screens, sponsor dashboard.
+
+Requirements:
+
+- Mobile first. Most target users will arrive on phones with uneven connections.
+- No wallet or gas language anywhere in the main flow.
+- Every forecast page links to its onchain record and explorer entry.
+- Server rendering for public pages so shared links preview well on social platforms.
+- Accessible by default: keyboard navigation and sufficient colour contrast.
+
+## 10. Data and storage
+
+- Supabase PostgreSQL holds users, creators, forecasts, outcomes, predictions, reputation events, $PAM ledger, sponsorship records, reports and moderation actions. The full schema is a separate document.
+- Personal data stays offchain. Only hashes, wallet addresses and aggregate records go onchain, so deletion requests are possible. Counsel should confirm what data protection rules apply, including Nigeria's data protection law and GDPR for any EU users.
+- Evidence files and question JSON are pinned to IPFS. Pinning is paid for and monitored, because an unpinned file can disappear.
+- Backups: use Supabase's backups and do a test restore before launch. Check what your plan includes **[Verify]**.
+
+## 11. Security requirements
+
+- Role-based access on every protected API route and every contract function.
+- Input validation on all API inputs with Zod.
+- Rate limiting by IP and by account.
+- Secrets only in the host's secret manager and GitHub environment secrets.
+- Dependency and secret scanning in CI.
+- Pause switch on contracts, tested.
+- Admin and oracle actions are logged and cannot be edited.
+- A written threat model covers the relayer, the oracle role and the escrow before mainnet use.
+
+## 12. Testing and CI/CD
+
+Every pull request runs: lint, type check, unit tests, contract tests with fuzzing, Slither, and a build. End-to-end tests for the main user flow run on a preview deployment **[Proposed]**.
+
+Branch rules **[Proposed]**: protected main branch, pull requests with at least one review, and CODEOWNERS so contract changes need the contract developer and API changes need the backend owner.
+
+## 13. Monitoring and operations
+
+- Sentry for application errors, structured logs from API and workers, and Supabase's own database and auth logs.
+- Alerts for: indexer lag, failed sponsored transactions, relayer balance and daily spend, queue backlog, and failed Merkle posts.
+- A short runbook for: pausing contracts, pausing sponsorship, replaying the indexer, and rotating keys.
+
+## 14. Performance targets (placeholders)
+
+| Measure | Target |
+| --- | --- |
+| Feed page, 95th percentile load | under 1.5 seconds on a mid-range phone |
+| API response, 95th percentile | under 300 ms for reads |
+| Indexer lag behind chain | under 10 seconds |
+| Forecast submission confirmed in the UI | under 5 seconds, depending on Arc |
+
+Set real targets after measuring on testnet.
+
+## 15. Accounts and services to set up
+
+- [ ] GitHub organisation and repository, with branch protection
+- [ ] Circle developer account and API keys for Wallets
+- [ ] Arc RPC access (public endpoint first, provider if needed)
+- [ ] IPFS pinning account
+- [ ] Supabase projects for development, staging and production
+- [ ] Redis, only if queue or rate-limit load needs it
+- [ ] Hosting for frontend and backend
+- [ ] Sentry and contract monitoring accounts
+- [ ] Domain name, after trademark checks
+- [ ] Multisig wallet for admin and treasury roles
+
+## 16. Repository layout
+
+```
+/
+  contracts/   Solidity, tests, deploy scripts
+  backend/     API, workers, oracle and moderation services
+  indexer/     Arc event listener
+  frontend/    Next.js app
+  shared/      Generated ABIs, types and the hashing utility (proposed)
+  infra/       CI, deployment and environment configuration
+  supabase/    SQL migrations, row-level security policies, seed data
+  docs/        PRD, this document, schema, contract spec, app flow, design brief
+```
+
+## 17. Open technical questions
+
+Test these on Arc and write the answers into section 5:
+
+1. How does gas work in practice: cost per transaction, fee behaviour, and anything that affects the relayer budget?
+2. Does Circle gas sponsorship or a paymaster work on Arc, or do we build the relayer?
+3. Does Circle Wallets support social login on Arc, and which account types does it create?
+4. What is the finality model and the right confirmation depth for the indexer?
+5. Do Foundry, OpenZeppelin and UUPS work unchanged on Arc?
+6. How are USDC amounts and decimals handled between native gas and the token interface?
+7. Is there a managed indexer or RPC provider that supports Arc?
+8. What does contract verification on the explorer require?
+9. Can one Supabase Auth login drive a Circle user wallet, or must Circle's own social login be the only login?
+10. Which Supabase plan do we need for backups, connection limits and project availability, and which region is closest to our users?
+
+## 18. Requirement traceability
+
+| PRD requirement | Main components |
+| --- | --- |
+| FR-1, FR-2 wallet, onboarding, sponsored gas | Circle Wallets SDK, relayer or Circle gas sponsorship, Supabase Auth session |
+| FR-3, FR-4 profiles and tiers | CreatorRegistry, Supabase (database and auth), API |
+| FR-5 to FR-8 forecast creation and locking | ForecastFactory, ForecastRegistry, hashing utility, IPFS |
+| FR-9 to FR-11 participation | API, ForecastParticipation, Merkle worker |
+| FR-12 resolution, disputes, appeals | ResolutionManager, oracle service, evidence storage |
+| FR-13 reputation | Reputation worker, ReputationRegistry |
+| FR-14 discovery and leaderboards | Indexer read model, PostgreSQL search |
+| FR-15 notifications | Notification worker, queue |
+| FR-16 $PAM | PAMutility, API |
+| FR-17, FR-20 moderation and reports | Moderation service, admin screens |
+| FR-18 creator self-scoring exclusion | Reputation worker, API checks |
+| FR-19 evidence | IPFS pinning, ResolutionManager hashes |
+| Sponsored questions | QuestionEscrow, sponsor dashboard, payout records |
