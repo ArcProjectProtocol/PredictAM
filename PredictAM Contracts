@@ -295,6 +295,7 @@ These must hold for any sequence of calls by any address, with and without pause
 | D-E4 | Is the 60/10/10/20 split final? | No. Placeholder until two sponsors respond | PM |
 | D-E5 | Who holds the gas pool address? | A funding address controlled by the relayer's multisig, not the hot key | Contract dev, Toyin |
 | C5 | EIP-712 signature path for relayed results, or ORACLE addresses call directly with gas sponsored? | Signature path, so operators never need gas and the onchain record still names them | Contract dev, Toyin |
+| C7 | Should `releaseOnFinal` pay all recipients in one call, or one payout at a time so a blocked payee cannot stop the others? | One payout at a time, each callable separately and each recorded as its own event (needed by the Threat Model, T3) | Contract dev |
 | C6 | What does `block.timestamp` and finality look like on Arc? | Test on testnet, write the answer into Technical Requirements section 5 | Contract dev |
 
 ## 12. Traceability
