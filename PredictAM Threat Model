@@ -1,0 +1,167 @@
+# PredictAM: Threat Model
+
+Version 0.1 | 10 October 2026 | Parents: PRD v0.3, Technical Requirements v0.3, Backend Schema v0.1, Contract Interface Spec v0.1 | Repo path: `docs/THREAT_MODEL.md`
+
+This is the first pass. It lists what we protect, who might attack or misuse it, how, and what we do about it. It should be reviewed by the contract developer and the full-stack developer and updated whenever a design decision changes. Status tags: **Planned** (a control exists in the design but is not built), **Built** (implemented and tested), **Open** (no control yet), **Accept** (we choose to live with it, with a reason).
+
+A passing test suite is not an audit. This document does not replace an independent review before real money is used.
+
+## 1. What we protect (assets)
+
+| # | Asset | Why it matters |
+| --- | --- | --- |
+| A1 | Sponsor USDC held in escrow | Real money. Loss ends the project |
+| A2 | Relayer key and gas pool | Pays network fees for users. Draining it stops the product |
+| A3 | Admin and treasury multisig keys | Control roles, pause, and treasury funds |
+| A4 | Integrity of results | The product is worthless if results can be bought or forged |
+| A5 | Integrity of question wording after approval | Changing wording would break trust and the onchain record |
+| A6 | Integrity of scores and leaderboards | The public track record is the product |
+| A7 | Privacy of raw forecasts before resolution | Early forecasts must not be copyable or exposed |
+| A8 | User accounts and embedded wallets | Account takeover harms users and the creator payment flow |
+| A9 | Personal data (email, wallet, activity) | Legal duty and trust |
+| A10 | Evidence files and hashes | Needed for disputes and audits |
+| A11 | Staff accounts (moderator, oracle operator, admin) | Compromise lets an attacker approve or resolve anything |
+| A12 | Availability of the app and the indexer | Questions close and resolve on a schedule |
+
+## 2. Who we worry about (actors)
+
+1. **Anonymous visitor or bot** probing the API and signup.
+2. **Malicious forecaster** farming points, copying others, or running many accounts.
+3. **Malicious creator** writing an ambiguous or rigged question, or knowing the outcome in advance.
+4. **Colluding creator and sponsor** trying to steer a result or extract money without delivering.
+5. **Sponsor** who wants a result, or griefs by funding and then disputing.
+6. **Compromised or corrupt oracle operator or moderator.**
+7. **Insider** with database or server access.
+8. **External attacker** on the web app, API, database, indexer or relayer.
+9. **Supply chain attacker** through a dependency or build pipeline.
+10. **Infrastructure failure** (RPC provider, IPFS pin, chain halt, database outage).
+
+## 3. Trust boundaries
+
+1. Browser to API and Supabase. Everything from the browser is untrusted.
+2. API to database. The API holds the privileged service key.
+3. API and relayer to chain. The relayer key can only call functions its role allows.
+4. Chain to indexer to database. The indexer trusts confirmed events only.
+5. Staff tools to API. Staff roles require a second authentication step.
+6. Third parties: Circle (wallets), Supabase, IPFS pinning service, RPC provider, hosting.
+
+## 4. Threats and controls
+
+Likelihood and impact use Low, Medium, High. Owner is the person responsible for the control.
+
+### 4.1 Money and contracts
+
+| # | Threat | L | I | Control | Status | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| T1 | Escrow bug lets funds leave to an attacker address | Med | High | Payees fixed at creation, no role can choose a destination or amount at payout, conservation invariant fuzz tested, Slither, independent review before mainnet escrow, testnet period | Planned | Contract dev |
+| T2 | Reentrancy or token callback during payout | Low | High | State updated before transfers, ReentrancyGuard, SafeERC20 | Planned | Contract dev |
+| T3 | Payee address blocked by the stablecoin issuer, so a payout reverts and the escrow sticks | Med | Med | Release each payout independently so one failing payee does not block the others, with a fallback address change by admin under timelock. Document in sponsor and creator agreements | Open | Contract dev |
+| T4 | Funds stuck because the pause blocks refunds | Low | High | Pause only stops new escrows and funding. Refunds and releases always work | Planned | Contract dev |
+| T5 | Wrong amount sent by sponsor | Med | Low | `fund` pulls exactly the fee. Direct transfers to the contract address are not credited and are recovered by admin | Planned | Contract dev |
+| T6 | Admin key compromise | Low | High | Admin is a multisig, timelock on sensitive changes, deployer key holds no role after deployment, role changes logged | Planned | Contract dev, PM |
+| T7 | Relayer key compromise | Med | Med | Relayer can anchor and post results but cannot move escrow funds. Hot wallet holds about a day of budget, keys in a managed key service, rotation procedure | Planned | Full-stack dev |
+| T8 | Gas pool drained by spam or loops | Med | Med | Per-user daily caps, per-action cost caps, global daily cap with circuit breaker and alert, only allowed methods | Planned | Full-stack dev |
+| T9 | Signature replay or forgery on relayed results | Low | High | EIP-712 with nonce, deadline, chain id and contract address in the domain | Planned | Contract dev |
+| T10 | Upgradeable contract changed maliciously | Low | High | If upgradeable: multisig plus timelock. Step 1 registry is immutable | Planned | Contract dev |
+| T11 | Rounding or dust lets someone skim | Low | Low | Remainder to treasury, sum of payouts asserted equal to fee | Planned | Contract dev |
+| T12 | USDC amounts and decimals mishandled | Med | High | Verify token decimals on Arc, use the token's own decimals everywhere | Open (needs Arc check) | Contract dev |
+
+### 4.2 Integrity of questions and results
+
+| # | Threat | L | I | Control | Status | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| T13 | Creator edits the wording after approval | Low | High | Wording locked by a database trigger and by the onchain hash. API refuses edits. Public page shows the hash link | Built (database), Planned (onchain) | Full-stack dev |
+| T14 | Ambiguous wording lets the oracle choose either answer | High | Med | Mandatory checklist (named source, exact time, backup source, invalid rule), moderator review, invalid outcome available, dispute path | Planned | PM, moderators |
+| T15 | Creator who knows the answer writes a question to benefit a friend | Med | Med | Creator cannot forecast on their own question. Accept that alt accounts exist (T20). Reliability score tracks creator history | Built (own-question rule) | Full-stack dev |
+| T16 | Oracle operator is biased or bribed | Med | High | Evidence required with a public source link, 48 hour dispute window, admin appeal, onchain record of who proposed, two oracle operators, rotation, operators never creators | Planned | PM |
+| T17 | Creator proposes their own result | Low | High | Blocked in the database, the API and the contract | Built (database) | All |
+| T18 | Moderator approves their own question | Low | Med | Blocked in the queue, the API and the audit log | Planned | Full-stack dev |
+| T19 | Dispute spam by a forecaster | Med | Low | Only participants can dispute, one dispute per person, reason of at least 20 characters, limited window | Built (database) | Full-stack dev |
+| T20 | Creator or sponsor uses alternate accounts to forecast on their own question | Med | Med | Cannot be fully prevented. Mitigate with signup friction, device and rate signals reviewed by staff, report button, ability to void forecasts from flagged accounts | Open | PM, Full-stack dev |
+| T21 | Result posted late or never | Med | Med | Overdue alert at 72 hours, admin escalation, creator second payment rule decided in the contract spec | Planned | PM |
+| T22 | Evidence link rots or is changed | Med | Med | Evidence hashed and pinned to IPFS, source URL stored, screenshot captured at resolution time | Planned | Full-stack dev |
+
+### 4.3 Reputation, points and fairness
+
+| # | Threat | L | I | Control | Status | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| T23 | Sybil accounts farm points | High | Med | Points have no cash value, daily earning cap, ledger rejects negative balances, review of unusual earning | Built (ledger rules), Planned (caps) | Full-stack dev |
+| T24 | Copying the crowd or late forecasting | Med | Med | Crowd average hidden until the user forecasts, time-weighted scoring, forecasts append-only | Built (data rules) | Full-stack dev |
+| T25 | Leaderboard gaming with many easy questions | Med | Low | Minimum 10 resolved forecasts, accuracy and popularity separate, creator reliability tracked separately | Planned | PM |
+| T26 | Scoring bug gives wrong ranks | Med | Med | Unit tests with hand-calculated examples, scores recalculated from append-only history | Planned | Full-stack dev |
+| T27 | Raw forecasts of other users exposed before resolution | Med | High | Row-level security hides raw predictions, only aggregate views are public, tests prove it | Built (policies tested on stand-in database) | Full-stack dev |
+
+### 4.4 Web app, API and data
+
+| # | Threat | L | I | Control | Status | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| T28 | Access control bypass through the database API | Med | High | Row-level security on every table, explicit grants, writes through the API only, tests run on the real Supabase stack | Built (stand-in), Open (real stack test) | Full-stack dev |
+| T29 | Service role key leaks to the browser or repo | Low | High | Key only in the API environment, never in the browser bundle, secret scanning in CI, `.env.example` only | Planned | Full-stack dev |
+| T30 | Cross-site scripting through questions, reasoning or profile text | Med | High | Render user text as text, never raw HTML, content security policy, sanitise on write | Planned | Full-stack dev |
+| T31 | Demo role switcher or mock sign-in ships to production | Med | High | Strip the switcher and mock data from production builds, a CI check fails the build if they are present | Planned | Full-stack dev |
+| T32 | Account takeover through weak social login or session handling | Med | High | Standard OAuth providers, short sessions, secure cookies, sign out everywhere, rate limits | Planned | Full-stack dev |
+| T33 | Staff account takeover | Low | High | Second authentication step for all staff routes, role granted only by admin, full audit log, alerts on role changes | Planned | Full-stack dev |
+| T34 | Open redirect through the `next` parameter after sign-in | Med | Med | Allow only relative paths on our own origin | Planned | Full-stack dev |
+| T35 | Injection and unvalidated input in the API | Med | High | Zod validation on every route, parameterised queries only | Planned | Full-stack dev |
+| T36 | Rate limits missing, causing abuse or high cost | Med | Med | Per-user and per-IP limits, queue back-pressure | Planned | Full-stack dev |
+| T37 | Personal data exposure (emails, countries) | Med | High | Private table with owner-only policy, no email in public views, retention rules, access logged | Built (policy), Planned (retention) | Full-stack dev |
+| T38 | Share-preview function used for abuse or reflection | Low | Low | Return only public data, escape all text, no user-controlled URLs | Planned | Full-stack dev |
+
+### 4.5 Chain sync and infrastructure
+
+| # | Threat | L | I | Control | Status | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| T39 | Indexer processes an event twice or misses one | Med | Med | Unique key on chain id, transaction hash and log index, idempotent handlers, last block stored | Built (schema), Planned (service) | Full-stack dev |
+| T40 | Chain reorg changes history after indexing | Low | Med | Wait the confirmation depth found on Arc, replay from the last safe block | Open (needs Arc check) | Full-stack dev |
+| T41 | RPC provider outage or wrong data | Med | Med | Two RPC providers, health checks, alert when the indexer falls behind | Planned | Full-stack dev |
+| T42 | IPFS pin disappears | Med | Med | Two pinning services, hashes onchain prove integrity, backup of the canonical JSON in the database | Planned | Full-stack dev |
+| T43 | Database loss or bad migration | Low | High | Backups with restore tests, migrations reviewed and run on staging first | Planned | Full-stack dev |
+| T44 | Dependency or build pipeline compromise | Med | High | Lockfiles, minimal dependencies, review updates, CI with least privilege, no secrets in build logs | Planned | Full-stack dev |
+| T45 | Chain halt or Arc outage during a question's closing or result window | Low | Med | Times are enforced onchain by timestamp. Document a procedure for extending resolve windows by admin decision, recorded in the audit log | Open | PM |
+
+### 4.6 Legal and operational
+
+| # | Threat | L | I | Control | Status | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| T46 | Regulator treats the product as betting or points as an asset | Med | High | Counsel review, no stakes, testnet-only points, language rules | Open (see Legal Questions Memo) | PM |
+| T47 | Sponsor tries to influence a result | Med | High | Independence clause, creator and oracle separate from the sponsor, disclosure on the question, audit log | Planned | PM |
+| T48 | Moderator or oracle backlog | Med | Low | Two people each, cap on open questions, cover plan | Planned | PM |
+| T49 | Harmful or defamatory question gets through | Med | Med | Category limits, checklist, report button, takedown of the public view while the record stays | Planned | PM |
+
+## 5. Top ten risks right now
+
+1. T1 and T12: escrow bugs and token decimals on Arc. Highest impact, not yet built or verified.
+2. T14: ambiguous wording. Most likely to cause real disputes.
+3. T16: oracle integrity, since the system relies on a small group of people.
+4. T46: classification of the product by regulators.
+5. T31: demo tools shipping to production.
+6. T28: access control assumed on the real Supabase stack but only proven on a stand-in database.
+7. T3: stablecoin address blocking breaking a payout.
+8. T8 and T7: relayer drain and key compromise.
+9. T20: alternate accounts and creator self-dealing.
+10. T40 and T45: chain finality and outage behaviour not yet understood.
+
+## 6. Gates before real money
+
+Do not accept real sponsor USDC until all of these are true:
+
+1. Contract invariants in the Contract Interface Spec section 9 pass 10,000 runs each in CI.
+2. Slither shows no unresolved high or medium findings.
+3. Independent review of the escrow contract is complete and its findings are fixed.
+4. Two weeks of testnet use with at least five full question lifecycles, including a dispute and a refund.
+5. Row-level security tests pass on the real Supabase stack, not only the stand-in.
+6. T31, T7, T8, T29 and T33 are Built, not Planned.
+7. Counsel has answered the P1 and P2 items in the Legal Questions Memo.
+8. Admin and treasury are multisigs and the deployer key holds no role.
+9. An incident procedure exists: who can pause, who is called, how users are told.
+
+## 7. Incident basics **[Proposed]**
+
+- Anyone on the team can call a pause. Only the multisig can unpause.
+- A named person leads each incident and writes a short log.
+- Users are told what happened in plain language within 24 hours of confirmation.
+- After each incident: a written review, with the control that failed and the fix, added to this document.
+
+## 8. Review cadence
+
+Review this document at the end of every phase gate in the Implementation Plan and after any change to roles, contracts or the money flow.
