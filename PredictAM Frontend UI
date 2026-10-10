@@ -251,7 +251,7 @@ All three areas use the left sidebar layout (section 3.3).
 All staff pages require the second-step check: when a staff user first opens any `/staff` route in a session, show a modal "Confirm it is you" asking for a 6 digit code (any 6 digits are accepted in the mock, with a hint "Demo: any 6 digits"). Persist the confirmation in sessionStorage.
 
 - `/staff/moderation` (Moderator, Admin): queue table of submitted questions, oldest first, with filter by risk (Low, Medium, High) and category. "Take next" button claims the oldest question for this moderator (the claimed row shows the moderator name; others cannot open it). A moderator never sees their own questions.
-- `/staff/moderation/:id`: the full question on the left, the same five-item wording checklist on the right with a checkbox per item, category rules reminder, notes textarea. Buttons: Approve (toast "Approved. Publishing to Arc." then status moves to Approved then Open after 3 seconds in the mock) and Reject (opens a modal requiring a reason of at least 20 characters; toast "Sent back to the creator").
+- `/staff/moderation/:id`: the full question on the left, the same five-item wording checklist on the right with a checkbox per item, category rules reminder, notes textarea. Buttons: Approve (toast "Approved. Publishing to Arc." then approvedAt is set and the question shows Publishing, then status moves to Open after 3 seconds in the mock) and Reject (opens a modal requiring a reason of at least 20 characters; toast "Sent back to the creator").
 - `/staff/resolution` (Oracle operator, Admin): table of questions past their closing time and past their result date, with a "due" column in mono and an overdue flag in muted warm text.
 - `/staff/resolution/:id`: question and rules on the left. Form on the right: outcome as three large radio cards (YES, NO, INVALID), evidence note (required), source link (required URL), evidence file input (mock), Submit result. The screen refuses with a clear message if the user is the question's creator. After submit, the question shows "Result proposed" and a 48 hour dispute window.
 - `/staff/appeals` (Admin): list of disputes with the reason, the proposed result, the evidence, the number of participants, and Uphold or Reject buttons (each needs a reason, minimum 20 characters).
@@ -268,18 +268,19 @@ export type Role = 'moderator' | 'oracle_operator' | 'admin';
 export type Persona = 'visitor' | 'forecaster' | 'creator' | 'moderator' | 'oracle_operator' | 'admin' | 'sponsor';
 export type CreatorStatus = 'none' | 'pending' | 'verified' | 'suspended';
 export type ForecastStatus =
-  | 'draft' | 'submitted' | 'under_review' | 'rejected' | 'approved'
-  | 'open' | 'closed' | 'result_proposed' | 'disputed' | 'resolved' | 'invalid' | 'cancelled';
+  | 'draft' | 'submitted' | 'under_review' | 'rejected'
+  | 'open' | 'closed' | 'resolution_proposed' | 'disputed' | 'resolved' | 'invalid' | 'cancelled';
+// Publishing is not a status. A question is "publishing" when status is 'under_review', approvedAt is set and openedAt is null.
 export type Outcome = 'yes' | 'no';
 export type DisputeStatus = 'open' | 'upheld' | 'rejected';
 export type SponsorshipStatus = 'pending_funding' | 'funded' | 'active' | 'completed' | 'refunded';
 export type PayoutKind = 'creator_first' | 'creator_second' | 'oracle' | 'treasury' | 'gas_pool' | 'refund';
-export type PamReason = 'first_forecast' | 'daily_participation' | 'good_forecast' | 'on_time_resolution' | 'spend_badge' | 'spend_featured' | 'spend_analytics' | 'spend_challenge';
+export type PamReason = 'first_forecast' | 'daily_participation' | 'good_forecast' | 'on_time_resolution' | 'referral' | 'spend_badge' | 'spend_featured_slot' | 'spend_analytics' | 'spend_challenge_entry' | 'adjustment';
 export type CategorySlug = 'economy' | 'crypto' | 'tech' | 'sports' | 'entertainment';
 
 export interface Profile { id: string; username: string; displayName: string; avatarUrl: string | null; bio: string; tier: 'basic' | 'verified'; creatorStatus: CreatorStatus; roles: Role[]; followerCount: number; joinedAt: string; }
 export interface UserStats { userId: string; resolvedCount: number; meanBrier: number | null; creatorResolved: number; creatorReliability: number | null; }
-export interface Question { id: string; creatorId: string; category: CategorySlug; title: string; resolutionRule: string; primarySource: { name: string; url: string }; backupSource: { name: string; url: string } | null; invalidConditions: string; closesAt: string; resultDueAt: string; status: ForecastStatus; openedAt: string | null; contentHash: string | null; anchorTx: string | null; anchorBlock: number | null; outcome: Outcome | null; forecasterCount: number; crowdAverage: number | null; sponsorshipId: string | null; rejectionReason: string | null; resolution: Resolution | null; histogram: number[]; }
+export interface Question { id: string; creatorId: string; category: CategorySlug; title: string; resolutionRule: string; primarySource: { name: string; url: string }; backupSource: { name: string; url: string } | null; invalidConditions: string; closesAt: string; resultDueAt: string; status: ForecastStatus; openedAt: string | null; contentHash: string | null; anchorTx: string | null; anchorBlock: number | null; outcome: Outcome | null; forecasterCount: number; crowdAverage: number | null; sponsorshipId: string | null; reviewNote: string | null; approvedAt: string | null; resolution: Resolution | null; histogram: number[]; }
 export interface Resolution { proposedBy: string; proposedOutcome: Outcome | null; proposedInvalid: boolean; evidenceNote: string; evidenceUrl: string; proposedAt: string; disputeEndsAt: string; finalAt: string | null; }
 export interface Prediction { id: number; questionId: string; userId: string; probability: number; reasoning: string | null; createdAt: string; }
 export interface Dispute { id: string; questionId: string; raisedBy: string; reason: string; status: DisputeStatus; decisionReason: string | null; createdAt: string; }
@@ -327,7 +328,7 @@ All wording follows the rules: Yes/No, one named source, a stated time, invalid 
 6. sports, open: "Will the Super Eagles win their next international friendly match, as reported by the NFF?"
 7. entertainment, open: "Will an Afrobeats artist win at least one award at the 2027 Grammy ceremony, according to the official Grammy winners list?"
 8. tech, closed (waiting for result): "Will OpenAI publish a new frontier model release note before 15 October 2026?"
-9. economy, result_proposed (dispute window open, 31 hours left): "Will Nigeria's annual inflation rate for September 2026, as published by the National Bureau of Statistics, be below 20 percent?" Proposed outcome YES with evidence link.
+9. economy, resolution_proposed (dispute window open, 31 hours left): "Will Nigeria's annual inflation rate for September 2026, as published by the National Bureau of Statistics, be below 20 percent?" Proposed outcome YES with evidence link.
 10. crypto, disputed: "Will Solana trade above 250 USD on 1 October 2026 per CoinGecko?"
 11. sports, resolved YES, with your Correct card: "Did the Nigerian Premier League season start before 1 October 2026?"
 12. entertainment, resolved NO: "Will a new studio album from a named major Afrobeats artist be released by 30 September 2026?" Use a generic phrasing without naming a real person, for example "by any artist on the pre-announced watchlist."
