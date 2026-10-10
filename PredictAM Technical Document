@@ -1,6 +1,6 @@
 # PredictAM: Technical Requirements
 
-Version 0.2 | 10 October 2026 | Parent document: PRD v0.3 | Updated for Supabase as the backend platform
+Version 0.3 | 10 October 2026 | Parent document: PRD v0.3 | Changes in v0.3: frontend is a Vite single-page app (React Router), not Next.js; share previews handled by a small server endpoint. Earlier: v0.2 added Supabase as the backend platform.
 
 Status: draft for the engineering team. Items marked **[README]** come from the team README. Items marked **[Proposed]** are suggestions that the owning engineer should accept, change or reject. Items marked **[Verify]** depend on Arc or Circle behaviour that nobody has tested yet, and must be confirmed before anything is built on them.
 
@@ -21,7 +21,7 @@ This document lists the tools, services, environments and rules the team builds 
 ## 3. System overview
 
 ```
-Browser (Next.js)
+Browser (React + Vite single-page app)
    |  social login + wallet (Circle Wallets SDK)
    v
 API (Node + TypeScript) ---- Supabase (Postgres read model, Auth, Storage)
@@ -42,7 +42,9 @@ Evidence and forecast JSON ---> IPFS (pinned). Only the hash goes onchain.
 
 | Layer | Choice | Reason | Origin |
 | --- | --- | --- | --- |
-| Frontend framework | Next.js (App Router), React, TypeScript | Standard, large ecosystem | [README] |
+| Frontend framework | React 18, TypeScript, Vite, React Router v6 | Chosen so the UI can be generated and iterated in Lovable, which outputs this stack. Nothing in the product needs server-rendered pages except link previews, which section 9 handles separately | [Decided v0.3], replaces Next.js from the README |
+| Frontend data layer | One module per area in `src/lib/api/` with fixed function signatures; mock implementation first, Supabase and API calls later. React Query for caching **[Proposed]** | Lets the backend be connected without editing any page | [Decided v0.3], see section 9 |
+| Frontend UI libraries | Tailwind, Motion (`motion/react`), Sonner for toasts, Phosphor icons, Radix primitives for dialogs and menus | Matches the Design Brief | [Decided v0.3] |
 | Styling | Tailwind CSS | Fast to build consistent UI | [README] |
 | Chain access in the browser | viem and wagmi | Typed, standard EVM tooling | [README] |
 | Wallets | Circle Wallets SDK | No keys or gas for users | [README], [Verify] on Arc |
@@ -62,7 +64,7 @@ Evidence and forecast JSON ---> IPFS (pinned). Only the hash goes onchain.
 | Contract monitoring | Tenderly or similar | Alerts on contract events and failures | [Proposed] |
 | Errors and logs | Sentry and structured logs with pino | Find production issues fast | [Proposed] |
 | CI/CD | GitHub Actions | Repo is on GitHub | [Proposed] |
-| Hosting | Vercel for the frontend; Supabase for database, auth and storage; a container host for the API, indexer, workers and relayer | The indexer and relayer must run continuously and hold keys, which Supabase Edge Functions are not meant for | [Proposed] |
+| Hosting | Static hosting for the Vite build (Vercel, Netlify or Cloudflare Pages, any of them works) plus one small edge or server function for share previews; Supabase for database, auth and storage; a container host for the API, indexer, workers and relayer | The indexer and relayer must run continuously and hold keys, which Supabase Edge Functions are not meant for | [Proposed] |
 
 ## 5. Environments
 
@@ -162,14 +164,24 @@ Main API areas **[Proposed]**:
 
 ## 9. Frontend
 
-Main routes **[Proposed]**: feed, forecast detail, create forecast, creator profile, my activity, accuracy leaderboard, popularity leaderboard, moderation screens, resolution screens, sponsor dashboard.
+Main routes **[Decided v0.3]**: the full list with access rules is in `APP_FLOW.md` section 3 (`/`, `/f/:id`, `/u/:username`, `/leaderboards`, `/how-it-works`, `/signin`, `/me/*`, `/creator/*`, `/staff/*`, `/sponsor/*`). Route parameters use the React Router form `:id` here and `[id]` in the App Flow.
+
+Frontend architecture rules **[Decided v0.3]**:
+
+- The frontend is generated from `FRONTEND_BUILD_PROMPT.md` and then owned in the repo. The Design Brief and App Flow are the reference for any later change.
+- Pages and components never import mock data or call Supabase directly. They go through `src/lib/api/*`. Connecting the backend means replacing function bodies there. If a page has to be edited to connect the backend, the data layer is wrong and gets fixed instead.
+- The data layer is typed with names that mirror the Supabase schema (`Question` maps to `forecasts`, `Prediction` to `predictions`, and so on). Generated Supabase types replace the hand-written ones once the schema is live.
+- Reads of public data may go straight to Supabase through supabase-js and row-level security. Writes and anything that moves money, anchors onchain or changes a score go through the API.
+- The mock role switcher exists only in development and staging builds, never production.
+- No secrets in the browser bundle. Only the Supabase anon key and public chain configuration.
 
 Requirements:
 
 - Mobile first. Most target users will arrive on phones with uneven connections.
 - No wallet or gas language anywhere in the main flow.
 - Every forecast page links to its onchain record and explorer entry.
-- Server rendering for public pages so shared links preview well on social platforms.
+- Share previews. A single-page app cannot give social platforms per-question titles and images, because crawlers do not run the app. Requirement: a small server or edge function answers `/f/:id` requests from known crawlers (WhatsApp, X, Telegram, Facebook, LinkedIn, Slack, Discord) with a minimal HTML page carrying the question title, description and a generated image, and sends normal browsers to the app. This is a hard requirement because questions are shared as links, mostly on WhatsApp and X. **[Proposed]**: implement as an edge function on the chosen host, reading the public question from Supabase. Fallback: a single generic preview image for all links until it is built.
+- Search engine indexing of questions is not a goal for the pilot. If it becomes one, add prerendering for `/f/:id` and `/u/:username` at that point.
 - Accessible by default: keyboard navigation and sufficient colour contrast.
 
 ## 10. Data and storage
@@ -233,7 +245,7 @@ Set real targets after measuring on testnet.
   contracts/   Solidity, tests, deploy scripts
   backend/     API, workers, oracle and moderation services
   indexer/     Arc event listener
-  frontend/    Next.js app
+  frontend/    Vite and React Router app (generated with Lovable, then maintained in the repo)
   shared/      Generated ABIs, types and the hashing utility (proposed)
   infra/       CI, deployment and environment configuration
   supabase/    SQL migrations, row-level security policies, seed data
@@ -254,6 +266,8 @@ Test these on Arc and write the answers into section 5:
 8. What does contract verification on the explorer require?
 9. Can one Supabase Auth login drive a Circle user wallet, or must Circle's own social login be the only login?
 10. Which Supabase plan do we need for backups, connection limits and project availability, and which region is closest to our users?
+11. Which host runs the share-preview function (section 9), and does it need the crawler user-agent list to be maintained or can the host detect crawlers itself?
+12. Does the Lovable output pass a first bundle-size and accessibility check against the Design Brief budgets before wiring the backend?
 
 ## 18. Requirement traceability
 
