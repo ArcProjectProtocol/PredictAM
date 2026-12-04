@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import {
   ArrowRight,
@@ -15,15 +16,40 @@ import {
   Image as ImageIcon,
 } from 'lucide-react'
 
-const forecasts = [
-  { label: 'Yes', percentage: 68, color: '#00D6A0' },
-  { label: 'No', percentage: 32, color: '#64756D' },
+import { forecasts } from '../../data/forecasts'
+
+const forecastPercentages = [
+  { label: 'Yes', percentage: 68, color: '#22C55E' },
+  { label: 'No', percentage: 32, color: '#EF4444' },
 ]
 
+const featuredQuestion =
+  'Will AI agents become mainstream in everyday business by 2027?'
+
 function Hero() {
-  const [selectedForecast, setSelectedForecast] = useState<'Yes' | 'No' | null>(null)
+  const navigate = useNavigate()
+
   const [imageLoaded, setImageLoaded] = useState(false)
   const [imageError, setImageError] = useState(false)
+
+  const featuredForecast =
+    forecasts.find(
+      (forecast) =>
+        forecast.question.trim().toLowerCase() ===
+        featuredQuestion.toLowerCase(),
+    ) ??
+    forecasts.find(
+      (forecast) => forecast.category === 'AI & Technology',
+    ) ??
+    forecasts[0]
+
+  const openFeaturedAnalysis = () => {
+    if (featuredForecast) {
+      navigate(`/explore/${featuredForecast.id}`)
+    } else {
+      navigate('/explore')
+    }
+  }
 
   return (
     <section className="relative isolate overflow-hidden px-5 pb-14 pt-14 sm:px-8 sm:pb-16 sm:pt-20 lg:px-14 lg:pt-24">
@@ -35,7 +61,6 @@ function Hero() {
       </div>
 
       <div className="mx-auto grid max-w-[1440px] items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
-
         {/* Hero content */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
@@ -117,7 +142,7 @@ function Hero() {
           </div>
         </motion.div>
 
-        {/* Compact interactive forecast preview */}
+        {/* Featured forecast preview */}
         <motion.div
           initial={{ opacity: 0, y: 35, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -145,9 +170,8 @@ function Hero() {
             </div>
           </motion.div>
 
-          {/* Main interactive card */}
+          {/* Main forecast card */}
           <div className="relative overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--bg)] p-3 shadow-[0_25px_80px_rgba(0,0,0,0.3)] sm:p-4">
-
             {/* Card top */}
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <div className="flex items-center gap-2.5">
@@ -213,69 +237,34 @@ function Hero() {
               </div>
 
               <h2 className="text-[18px] font-semibold leading-[1.3] tracking-[-0.5px] text-[var(--text-h)] sm:text-[19px]">
-                Will AI agents become mainstream in everyday business by 2027?
+                {featuredForecast?.question ?? featuredQuestion}
               </h2>
 
               <p className="mt-2 text-[10px] leading-5 text-[var(--text)]">
-                What do you think? Select an answer to try the forecasting experience.
+                What do you think? Select an answer to explore this forecast.
               </p>
             </div>
 
-            {/* Interactive Yes / No */}
+            {/* Yes / No navigation */}
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
-                onClick={() => setSelectedForecast('Yes')}
-                aria-pressed={selectedForecast === 'Yes'}
-                className={`flex h-10 items-center justify-center gap-2 rounded-xl border text-xs font-bold transition-all duration-200 ${
-                  selectedForecast === 'Yes'
-                    ? 'border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--text-h)] shadow-[0_0_20px_rgba(0,214,160,0.12)]'
-                    : 'border-[var(--border)] bg-[var(--social-bg)] text-[var(--text)] hover:border-[var(--accent-border)] hover:bg-[var(--accent-bg)]'
-                }`}
+                onClick={openFeaturedAnalysis}
+                className="flex h-10 items-center justify-center gap-2 rounded-xl border border-green-500/40 bg-green-500/5 text-xs font-bold text-green-500 transition-all duration-200 hover:border-green-500 hover:bg-green-500/10"
               >
-                <CheckCircle2 size={15} className={selectedForecast === 'Yes' ? 'text-[var(--accent)]' : ''} />
+                <CheckCircle2 size={15} />
                 Yes
               </button>
 
               <button
                 type="button"
-                onClick={() => setSelectedForecast('No')}
-                aria-pressed={selectedForecast === 'No'}
-                className={`flex h-10 items-center justify-center gap-2 rounded-xl border text-xs font-bold transition-all duration-200 ${
-                  selectedForecast === 'No'
-                    ? 'border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--text-h)] shadow-[0_0_20px_rgba(0,214,160,0.12)]'
-                    : 'border-[var(--border)] bg-[var(--social-bg)] text-[var(--text)] hover:border-[var(--accent-border)] hover:bg-[var(--accent-bg)]'
-                }`}
+                onClick={openFeaturedAnalysis}
+                className="flex h-10 items-center justify-center gap-2 rounded-xl border border-red-500/40 bg-red-500/5 text-xs font-bold text-red-500 transition-all duration-200 hover:border-red-500 hover:bg-red-500/10"
               >
-                <ArrowDownRight size={15} className={selectedForecast === 'No' ? 'text-[var(--accent)]' : ''} />
+                <ArrowDownRight size={15} />
                 No
               </button>
             </div>
-
-            {/* Selection feedback */}
-            <motion.div
-              initial={false}
-              animate={{
-                opacity: selectedForecast ? 1 : 0,
-                height: selectedForecast ? 'auto' : 0,
-                marginTop: selectedForecast ? 10 : 0,
-              }}
-              className="overflow-hidden"
-            >
-              {selectedForecast && (
-                <div className="rounded-xl border border-[var(--accent-border)] bg-[var(--accent-bg)] px-3 py-2">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 size={13} className="shrink-0 text-[var(--accent)]" />
-                    <p className="text-[10px] font-semibold text-[var(--text-h)]">
-                      You selected {selectedForecast}!
-                    </p>
-                  </div>
-                  <p className="mt-1 pl-[21px] text-[9px] text-[var(--text)]">
-                    This is a demo selection. No forecast has been submitted.
-                  </p>
-                </div>
-              )}
-            </motion.div>
 
             {/* Community consensus */}
             <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--social-bg)] p-3">
@@ -289,12 +278,24 @@ function Hero() {
               </div>
 
               <div className="mb-2 flex items-center justify-between">
-                {forecasts.map((forecast) => (
+                {forecastPercentages.map((forecast) => (
                   <div key={forecast.label}>
-                    <p className="text-[9px] text-[var(--text)]">
+                    <p
+                      className={`text-[9px] ${
+                        forecast.label === 'Yes'
+                          ? 'text-green-500'
+                          : 'text-red-500'
+                      }`}
+                    >
                       {forecast.label}
                     </p>
-                    <p className="mt-0.5 text-lg font-bold tracking-tight text-[var(--text-h)]">
+                    <p
+                      className={`mt-0.5 text-lg font-bold tracking-tight ${
+                        forecast.label === 'Yes'
+                          ? 'text-green-500'
+                          : 'text-red-500'
+                      }`}
+                    >
                       {forecast.percentage}%
                     </p>
                   </div>
@@ -302,7 +303,7 @@ function Hero() {
               </div>
 
               <div className="flex h-2 w-full overflow-hidden rounded-full bg-[var(--border)]">
-                {forecasts.map((forecast) => (
+                {forecastPercentages.map((forecast) => (
                   <div
                     key={forecast.label}
                     style={{
@@ -314,9 +315,9 @@ function Hero() {
                 ))}
               </div>
 
-              <div className="mt-2 flex items-center justify-between text-[9px] text-[var(--text)]">
-                <span>Yes forecasts</span>
-                <span>No forecasts</span>
+              <div className="mt-2 flex items-center justify-between text-[9px]">
+                <span className="text-green-500">Yes forecasts</span>
+                <span className="text-red-500">No forecasts</span>
               </div>
             </div>
 

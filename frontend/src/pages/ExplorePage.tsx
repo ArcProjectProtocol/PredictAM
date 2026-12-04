@@ -1,5 +1,6 @@
 
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import {
   Clock3,
@@ -7,6 +8,8 @@ import {
   Sparkles,
   Users,
   X,
+  ArrowUpRight,
+  Info,
 } from 'lucide-react'
 
 import Navbar from '../components/layout/Navbar'
@@ -20,7 +23,6 @@ import {
 function ExplorePage() {
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
-  const [selections, setSelections] = useState<Record<number, string>>({})
 
   const filteredForecasts = useMemo(() => {
     return forecasts.filter((forecast) => {
@@ -38,13 +40,6 @@ function ExplorePage() {
       return matchesCategory && matchesSearch
     })
   }, [activeCategory, search])
-
-  const handleSelection = (id: number, choice: string) => {
-    setSelections((previous) => ({
-      ...previous,
-      [id]: previous[id] === choice ? '' : choice,
-    }))
-  }
 
   return (
     <main className="min-h-screen bg-[var(--bg)]">
@@ -142,144 +137,143 @@ function ExplorePage() {
 
         {filteredForecasts.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {filteredForecasts.map((forecast, index) => {
-              const selected = selections[forecast.id]
+            {filteredForecasts.map((forecast, index) => (
+              <motion.article
+                key={forecast.id}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.35,
+                  delay: Math.min(index * 0.04, 0.25),
+                }}
+                className="group overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-border)]"
+              >
+                {/* Image */}
+                <div className="relative h-40 overflow-hidden">
+                  <img
+                    src={forecast.image}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
 
-              return (
-                <motion.article
-                  key={forecast.id}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.35,
-                    delay: Math.min(index * 0.04, 0.25),
-                  }}
-                  className="group overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-border)]"
-                >
-                  {/* Image */}
-                  <div className="relative h-40 overflow-hidden">
-                    <img
-                      src={forecast.image}
-                      alt=""
-                      loading="lazy"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10" />
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10" />
+                  <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                    {forecast.category}
+                  </span>
 
-                    <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
-                      {forecast.category}
-                    </span>
+                  <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[10px] text-white backdrop-blur-md">
+                    <Clock3 size={11} />
+                    {forecast.deadline}
+                  </span>
+                </div>
 
-                    <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[10px] text-white backdrop-blur-md">
-                      <Clock3 size={11} />
-                      {forecast.deadline}
-                    </span>
-                  </div>
+                {/* Card content */}
+                <div className="p-4">
+                  <h3 className="min-h-[54px] text-base font-semibold leading-6 text-[var(--text-h)]">
+                    {forecast.question}
+                  </h3>
 
-                  {/* Card content */}
-                  <div className="p-4">
-                    <h3 className="min-h-[54px] text-base font-semibold leading-6 text-[var(--text-h)]">
-                      {forecast.question}
-                    </h3>
+                  {/* Community consensus */}
+                  <div className="mt-5">
+                    <div className="mb-2 flex items-center justify-between text-xs">
+                      <span className="text-[var(--text)]">
+                        Community consensus
+                      </span>
 
-                    {/* Community consensus */}
-                    <div className="mt-5">
-                      <div className="mb-2 flex items-center justify-between text-xs">
-                        <span className="text-[var(--text)]">
-                          Community consensus
-                        </span>
-
-                        <span className="font-medium text-[var(--text-h)]">
-                          {forecast.yesPercentage}% Yes
-                        </span>
-                      </div>
-
-                      <div className="flex h-2 overflow-hidden rounded-full bg-[var(--border)]">
-                        <div
-                          className="rounded-full bg-[var(--accent)] transition-all"
-                          style={{
-                            width: `${forecast.yesPercentage}%`,
-                          }}
-                        />
-
-                        <div
-                          className="bg-[#64746D]"
-                          style={{
-                            width: `${forecast.noPercentage}%`,
-                          }}
-                        />
-                      </div>
-
-                      <div className="mt-2 flex justify-between text-[11px]">
-                        <span className="text-[var(--accent)]">
-                          Yes {forecast.yesPercentage}%
-                        </span>
-
-                        <span className="text-[var(--text)]">
-                          No {forecast.noPercentage}%
-                        </span>
-                      </div>
+                      <span className="font-medium text-green-500">
+                        {forecast.yesPercentage}% Yes
+                      </span>
                     </div>
 
-                    {/* Yes / No selection */}
-                    <div className="mt-5 grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleSelection(forecast.id, 'Yes')
-                        }
-                        className={`cursor-pointer rounded-xl border py-2.5 text-sm font-semibold transition ${
-                          selected === 'Yes'
-                            ? 'border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--accent)]'
-                            : 'border-[var(--border)] text-[var(--text)] hover:border-[var(--accent-border)]'
-                        }`}
-                      >
+                    <div className="flex h-2 overflow-hidden rounded-full bg-[var(--border)]">
+                      <div
+                        className="rounded-full bg-green-500 transition-all"
+                        style={{
+                          width: `${forecast.yesPercentage}%`,
+                        }}
+                      />
+
+                      <div
+                        className="bg-red-500 transition-all"
+                        style={{
+                          width: `${forecast.noPercentage}%`,
+                        }}
+                      />
+                    </div>
+
+                    <div className="mt-2 flex justify-between text-[11px]">
+                      <span className="font-medium text-green-500">
+                        Yes {forecast.yesPercentage}%
+                      </span>
+
+                      <span className="font-medium text-red-400">
+                        No {forecast.noPercentage}%
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Yes / No navigation with percentages */}
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    <Link
+                      to={`/explore/${forecast.id}`}
+                      className="flex flex-col items-center justify-center gap-1 rounded-xl border border-green-500/40 py-3 text-green-500 transition hover:border-green-500 hover:bg-green-500/10"
+                    >
+                      <span className="flex items-center gap-1.5 text-sm font-semibold">
                         Yes
-                      </button>
+                        <ArrowUpRight size={14} />
+                      </span>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleSelection(forecast.id, 'No')
-                        }
-                        className={`cursor-pointer rounded-xl border py-2.5 text-sm font-semibold transition ${
-                          selected === 'No'
-                            ? 'border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--accent)]'
-                            : 'border-[var(--border)] text-[var(--text)] hover:border-[var(--accent-border)]'
-                        }`}
-                      >
+                      <span className="text-xs font-medium">
+                        {forecast.yesPercentage}%
+                      </span>
+                    </Link>
+
+                    <Link
+                      to={`/explore/${forecast.id}`}
+                      className="flex flex-col items-center justify-center gap-1 rounded-xl border border-red-500/40 py-3 text-red-400 transition hover:border-red-500 hover:bg-red-500/10"
+                    >
+                      <span className="flex items-center gap-1.5 text-sm font-semibold">
                         No
-                      </button>
+                        <ArrowUpRight size={14} />
+                      </span>
+
+                      <span className="text-xs font-medium">
+                        {forecast.noPercentage}%
+                      </span>
+                    </Link>
+                  </div>
+
+                  {/* View Analysis */}
+                  <Link
+                    to={`/explore/${forecast.id}`}
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-bg)] px-4 py-3 text-sm font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-white"
+                  >
+                    View Analysis
+                    <ArrowUpRight size={16} />
+                  </Link>
+
+                  {/* Creator details */}
+                  <div className="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-4">
+                    <div>
+                      <p className="text-[10px] text-[var(--text)]">
+                        Created by
+                      </p>
+
+                      <p className="mt-0.5 text-xs font-medium text-[var(--text-h)]">
+                        {forecast.creator}
+                      </p>
                     </div>
 
-                    {selected && (
-                      <p className="mt-2 text-center text-[11px] text-[var(--accent)]">
-                        {selected} selected · Demo only, not submitted
-                      </p>
-                    )}
-
-                    {/* Creator details */}
-                    <div className="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-4">
-                      <div>
-                        <p className="text-[10px] text-[var(--text)]">
-                          Created by
-                        </p>
-
-                        <p className="mt-0.5 text-xs font-medium text-[var(--text-h)]">
-                          {forecast.creator}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 text-xs text-[var(--text)]">
-                        <Users size={14} />
-                        {forecast.participants}
-                      </div>
+                    <div className="flex items-center gap-1.5 text-xs text-[var(--text)]">
+                      <Users size={14} />
+                      {forecast.participants}
                     </div>
                   </div>
-                </motion.article>
-              )
-            })}
+                </div>
+              </motion.article>
+            ))}
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-[var(--border)] px-5 py-16 text-center">
@@ -310,11 +304,14 @@ function ExplorePage() {
         )}
 
         {/* Demo disclaimer */}
-        <p className="mt-10 text-center text-xs leading-6 text-[var(--text)]">
-          Forecasts, consensus percentages and participant counts shown here
-          are illustrative demo data. Selecting Yes or No does not submit a
-          forecast.
-        </p>
+        <div className="mt-10 flex items-start justify-center gap-2 text-center">
+          <Info size={14} className="mt-0.5 shrink-0 text-[var(--text)]" />
+
+          <p className="max-w-2xl text-xs leading-6 text-[var(--text)]">
+            Forecasts, consensus percentages and participant counts shown here
+            are illustrative demo data.
+          </p>
+        </div>
       </section>
 
       <Footer />
