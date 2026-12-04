@@ -1,4 +1,21 @@
 
+export type ForecastTimeframe =
+  | '5m'
+  | '15m'
+  | '1h'
+  | '4h'
+  | 'daily'
+  | 'weekly'
+  | 'monthly'
+  | 'yearly'
+
+export type ForecastMarketType =
+  | 'targets'
+  | 'pre-market'
+  | 'institutions'
+  | 'industry'
+  | 'protocol-metrics'
+
 export interface Forecast {
   id: number
   question: string
@@ -9,6 +26,8 @@ export interface Forecast {
   participants: number
   deadline: string
   creator: string
+  timeframe?: ForecastTimeframe
+  marketTypes?: ForecastMarketType[]
 }
 
 export const forecasts: Forecast[] = [
@@ -53,7 +72,8 @@ export const forecasts: Forecast[] = [
   },
   {
     id: 4,
-    question: 'Will a Premier League club outside the traditional top six win the title by 2028?',
+    question:
+      'Will a Premier League club outside the traditional top six win the title by 2028?',
     category: 'Sports',
     image:
       'https://images.unsplash.com/photo-1508098682722-e99c643e7f0b?auto=format&fit=crop&w=900&q=85',
@@ -76,6 +96,8 @@ export const forecasts: Forecast[] = [
     participants: 2105,
     deadline: 'Dec 31, 2027',
     creator: 'Market Signals',
+    timeframe: 'yearly',
+    marketTypes: ['targets'],
   },
   {
     id: 6,
@@ -88,6 +110,8 @@ export const forecasts: Forecast[] = [
     participants: 1678,
     deadline: 'Dec 31, 2027',
     creator: 'Crypto Insights',
+    timeframe: 'yearly',
+    marketTypes: ['targets'],
   },
 
   // SCIENCE
@@ -105,7 +129,8 @@ export const forecasts: Forecast[] = [
   },
   {
     id: 8,
-    question: 'Will humans establish a permanent lunar research base before 2035?',
+    question:
+      'Will humans establish a permanent lunar research base before 2035?',
     category: 'Science',
     image:
       'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=85',
@@ -145,7 +170,8 @@ export const forecasts: Forecast[] = [
   },
   {
     id: 11,
-    question: 'Will remote work become the dominant model for global tech companies by 2030?',
+    question:
+      'Will remote work become the dominant model for global tech companies by 2030?',
     category: 'Business',
     image:
       'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=85',
@@ -159,7 +185,8 @@ export const forecasts: Forecast[] = [
   // POLITICS & WORLD
   {
     id: 12,
-    question: 'Will more than half of global electricity come from low-carbon sources by 2030?',
+    question:
+      'Will more than half of global electricity come from low-carbon sources by 2030?',
     category: 'Politics & World',
     image:
       'https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=900&q=85',
@@ -173,7 +200,8 @@ export const forecasts: Forecast[] = [
   // ENVIRONMENT
   {
     id: 13,
-    question: 'Will renewable energy become the leading global electricity source by 2030?',
+    question:
+      'Will renewable energy become the leading global electricity source by 2030?',
     category: 'Environment',
     image:
       'https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=900&q=85',
@@ -199,7 +227,8 @@ export const forecasts: Forecast[] = [
   },
   {
     id: 15,
-    question: 'Will streaming platforms overtake traditional cinema in global film revenue by 2030?',
+    question:
+      'Will streaming platforms overtake traditional cinema in global film revenue by 2030?',
     category: 'Entertainment',
     image:
       'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=900&q=85',
