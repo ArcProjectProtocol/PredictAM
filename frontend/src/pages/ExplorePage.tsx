@@ -674,15 +674,16 @@ function ExplorePage() {
   }, [])
 
   // Keep local filters synchronized when the URL changes.
+  // Opening /explore/crypto now shows all crypto forecasts.
   useEffect(() => {
     setSelectedTopic(null)
     setSavedOnly(false)
     setSearch('')
     setSearchOpen(false)
 
-    if (categorySlug === 'crypto') {
-      setSelectedCrypto('bitcoin')
-    } else {
+    // Do not automatically select Bitcoin when entering Crypto & Finance.
+    // Preserve an asset selection while staying in the crypto category.
+    if (categorySlug !== 'crypto') {
       setSelectedCrypto(null)
     }
 
@@ -805,12 +806,11 @@ function ExplorePage() {
     setMobileSidebarOpen(false)
   }
 
+  // Clearing filters inside Crypto & Finance restores ALL crypto forecasts.
   const clearFilters = () => {
     setSearch('')
     setSelectedTopic(null)
-    setSelectedCrypto(
-      activeCategory === 'Crypto & Finance' ? 'bitcoin' : null,
-    )
+    setSelectedCrypto(null)
     setSortMode('trending')
     setSavedOnly(false)
   }
