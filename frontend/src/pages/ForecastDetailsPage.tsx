@@ -1706,7 +1706,6 @@ export default function ForecastDetailsPage() {
 }
 
 function PredictionPanel({
-  forecast,
   selectedSide,
   setSelectedSide,
   stakeAmount,

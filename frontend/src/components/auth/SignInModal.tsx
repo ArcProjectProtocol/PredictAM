@@ -6,7 +6,6 @@ import {
   Mail,
   Wallet,
   ShieldCheck,
-  ArrowUpRight,
 } from 'lucide-react'
 
 interface SignInModalProps {

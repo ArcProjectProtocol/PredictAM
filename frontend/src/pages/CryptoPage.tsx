@@ -180,6 +180,7 @@ function CryptoPage() {
 
   const selectAsset = (assetId: string | null) => {
     setSelectedAsset(assetId)
+    setActiveFilter('all')
     setSavedOnly(false)
     setMobileSidebarOpen(false)
   }
@@ -316,12 +317,7 @@ function CryptoPage() {
               <button
                 key={asset.id}
                 type="button"
-                onClick={() => {
-                  setSelectedAsset(selected ? null : asset.id)
-                  setActiveFilter('all')
-                  setSavedOnly(false)
-                  setMobileSidebarOpen(false)
-                }}
+                onClick={() => selectAsset(selected ? null : asset.id)}
                 className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
                   selected
                     ? 'bg-[var(--accent-bg)] text-[var(--accent)]'
