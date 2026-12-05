@@ -1,0 +1,119 @@
+# PredictAM: Legal Questions Memo for Counsel
+
+Version 0.1 | 10 October 2026 | Prepared by the PredictAM team for review by qualified counsel | Repo path: `docs/LEGAL_QUESTIONS_MEMO.md`
+
+This memo is a briefing and a list of questions. It is not legal advice and it does not state what the law is. The team is based in Nigeria. Target users, sponsors and creators may be in Nigeria, other African markets and elsewhere, so the first question is which jurisdictions matter. Please tell us which questions you can answer, which need a specialist, and what you need from us.
+
+## 1. What we are asking for
+
+1. A short written view on the five priority questions in section 5, before we open the product to public testnet users.
+2. A second review before any real USDC passes through the sponsor escrow (section 6, items marked "Before real USDC").
+3. Draft or review of: Terms of Service, Privacy Policy, a sponsor agreement, a creator agreement, and moderation and dispute rules.
+4. Advice on the entity that should contract with users, sponsors and grant providers.
+
+Priorities: P1 before public testnet users. P2 before the real-USDC pilot. P3 before wider launch.
+
+## 2. The product in plain terms
+
+PredictAM is a platform where people give a probability from 1 to 99 percent that a real-world question will resolve YES. When the answer is final, each forecast is scored for accuracy and added to a public track record. Two separate leaderboards exist: accuracy and popularity.
+
+Key facts:
+
+- **Forecasters never stake, win or lose money.** There is no entry fee, no prize pool, no cash reward for forecasters and no odds.
+- **Points ($PAM)** are a platform points balance. On testnet only for now. They are non-transferable, non-redeemable and not an ERC-20 token. They can be spent only on badges, featured slots, analytics and entry to challenges that have no cash prize.
+- **Creators** write questions. A verified creator can be paid in USDC by a sponsor for writing a question and getting it resolved.
+- **Sponsors** pay a fee in USDC, held in an onchain escrow on the Arc network, for a question to be written and resolved. Payments depend on service delivered and on timing, never on which way the question resolves.
+- **Questions** are reviewed by moderators before opening. After approval the wording, sources and dates are locked, and a fingerprint of the question is recorded onchain.
+- **Results** are posted by an oracle operator with evidence. There is a 48 hour dispute window and an admin appeal. A creator can never post the result of their own question.
+- **Users** sign in with a social account. An embedded wallet is created for them behind the scenes. The platform sponsors network fees.
+- **Categories** at launch: economy, crypto, tech, sports, entertainment. We do not plan questions on elections, deaths, violence, or named private individuals.
+
+Planned infrastructure: Arc (Circle's EVM network), Circle Wallets, Supabase (database and authentication), IPFS for evidence.
+
+## 3. What we did by design, and want checked
+
+| Design choice | Why |
+| --- | --- |
+| No stakes, odds or cash for forecasters | To keep the product outside betting and gambling regimes. We want you to confirm whether this is enough |
+| Points have no cash value and cannot be moved or redeemed | To avoid being a virtual asset, security or stored value |
+| Payments to creators and others depend on service and time, not outcome | To avoid an outcome-contingent payment that looks like a wager |
+| Interface avoids words like bet, wager, odds, payout (for forecasters) | Consistency with how the product actually works |
+| Sensitive categories disabled | Reduce harm and legal exposure |
+| Public, locked, auditable question wording and evidence | Fairness and dispute handling |
+| Testnet only for points | Until counsel has reviewed |
+
+## 4. Facts to settle with counsel
+
+Please tell us which of these matter, and we will confirm the answers:
+
+- Which entity, if any, exists today, and where. If none, what should be set up and where, before taking grants and sponsor money.
+- Who is the contracting party in the Terms of Service, sponsor agreement and creator agreement.
+- Whether any team member's location changes the analysis.
+- The first target markets for forecasters and sponsors.
+- Whether sponsors are likely to be companies, individuals, or both.
+
+## 5. Priority questions
+
+### P1: before public testnet users
+
+1. **Gambling, betting and lottery classification.** Does a platform where users give probabilities, and are scored and ranked for accuracy, with no stake and no cash reward, fall under any gambling, betting or lottery regime in Nigeria (national and state level) or in our likely target markets? Does it matter that sponsors pay creators in a way unrelated to outcomes? Does a points system with spend options (badges, featured slots) change the answer?
+2. **Points ($PAM).** Is a non-transferable, non-redeemable points balance outside virtual asset, securities, e-money or stored-value rules? Does it matter that the balance is recorded in a database now and might be anchored onchain later? What wording or features would change your view (for example, any cash-prize challenge)?
+3. **Marketing language.** Please review our landing page and in-app copy for claims or wording that could be read as betting, investment, or guaranteed earnings.
+4. **User-generated content.** Questions and reasoning are written by users. What are our duties and exposure for defamation, privacy, and unlawful content? What notice and takedown process do we need? Do any question categories need extra care (for example, politics, public figures, health, finance)?
+5. **Personal data.** We will collect an email address, a username, a wallet address, forecasts and activity, and possibly country. Which data protection law applies (the Nigeria Data Protection Act and any others)? Do we need registration, a data protection officer, a data processing agreement with our database provider, and a lawful basis statement? How should we treat users under 18? We plan to set 18 as the minimum age.
+
+### P2: before real USDC passes through escrow
+
+6. **Escrow and payments.** Sponsors pay USDC into a smart contract that releases to the creator, oracle operator, treasury and a gas pool in stages, and refunds the sponsor if a question is rejected or invalid. Does operating this make us a payment service provider, money transmitter, custodian or similar in any relevant jurisdiction? Does the fact that funds are held by a smart contract and not by us change the analysis? Who is responsible for the contract's behaviour?
+7. **Creators in Nigeria receiving USDC.** What is the current legal and regulatory position on a Nigerian resident receiving USDC for services? Are there reporting, tax or licensing consequences for us or for them? Are there restrictions on foreign sponsors paying Nigerian creators?
+8. **Sponsor and creator due diligence.** What identity checks, sanctions screening and anti-money-laundering controls do we need on sponsors, creators and oracle operators? At what payment size do they apply? Who performs them?
+9. **Tax.** Treatment of sponsor fees, creator payments, treasury receipts and grant income. VAT or withholding tax on cross-border payments.
+10. **Sanctions and blocked jurisdictions.** Which jurisdictions or users must we block? How do we implement it for a product with social login and an embedded wallet? What do Circle, USDC issuer and grant program terms require of us on this?
+11. **Stablecoin issuer risk.** USDC addresses can be blocked by the issuer. If a payee address is blocked, a payment can fail. What contractual language should cover this, and who bears the loss?
+
+### P3: before wider launch
+
+12. **Independence and conflicts.** A sponsor paying for a question might want a particular result. What rules, disclosures and contract terms do we need so that sponsors, creators and oracle operators cannot influence outcomes, and so that any conflict is disclosed? Is it enough that a creator cannot resolve their own question?
+13. **Dispute and appeal terms.** Are our dispute window and admin appeal binding on users through the Terms? Should we offer external arbitration? Who can be liable for a wrong result?
+14. **Immutability and takedown.** Question hashes and results are recorded permanently onchain. How do we reconcile this with takedown and deletion obligations, given that the full text lives offchain and the chain stores only a hash?
+15. **Intellectual property.** Who owns questions, reasoning and profile content? What license do users grant us? Do we need rules for use of third-party sources named in questions?
+16. **Consumer protection.** Disclosures for sponsored questions, refund rights, complaints process, and a plain statement that nothing on the platform is investment advice.
+17. **Name and brand.** Trademark and domain availability for PredictAM in our target markets, and any conflict with existing marks in forecasting or prediction markets.
+18. **Grants.** Review of the grant terms and any obligations they place on us (reporting, ownership of code, restrictions on token issuance, publicity, use of funds). Do any program terms require a legal entity or beneficial ownership disclosure?
+19. **Future token or reward changes.** If the team later considers cash prizes, a transferable token, or paying forecasters in any form, what is the process for a fresh legal review? We will not do any of these without it.
+
+## 6. Documents we expect counsel to produce or review
+
+| Document | Priority |
+| --- | --- |
+| Terms of Service, including dispute and appeal rules, 18+ requirement, no-stake statement, points terms | P1 |
+| Privacy Policy and data protection notice | P1 |
+| Moderation, content and category policy | P1 |
+| Creator agreement | P2 |
+| Sponsor agreement, including refund rules and independence clause | P2 |
+| Oracle operator and moderator agreements | P2 |
+| Entity and ownership advice | P1 |
+| Opinion letter or short memo on questions 1, 2, 6 and 7 | P1 and P2 |
+
+## 7. Product facts counsel may want to see
+
+All of these are in the project repository under `docs/`:
+
+- Product requirements and pitch (what the product does and why).
+- App Flow (every screen and what each role can do).
+- Design Brief (language rules, what we show and never show).
+- Contract Interface Spec (escrow rules and who can move money).
+- Backend Schema (what data we store and who can read it).
+- Threat Model (known risks and mitigations).
+
+## 8. What the team will do while we wait
+
+- Keep points on testnet only.
+- Not accept real sponsor money.
+- Keep sensitive categories disabled.
+- Not market the product in a way that suggests earnings or odds.
+- Keep a record of every moderation decision, result and dispute.
+
+## 9. Contact and next step
+
+Please reply with: your availability for a first call, your fee estimate for the P1 items, and any extra information you need. We would like to hold a first call within the next week.

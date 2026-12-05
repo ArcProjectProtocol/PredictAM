@@ -1,0 +1,91 @@
+# ============================================================
+# Foundry — compiler & build artifacts
+# ============================================================
+cache/
+out/
+broadcast/
+!broadcast/
+/broadcast/*/31337/
+/broadcast/**/dry-run/
+
+# ============================================================
+# Dependencies (if you ever add npm/node tooling — e.g. frontend
+# or hardhat-style tooling inside the contract folder)
+# ============================================================
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.npm/
+.pnp/
+.pnp.js
+
+# ============================================================
+# Deployment secrets & env
+# ============================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystore/
+deployments/*.local.json
+
+# ============================================================
+# Logs
+# ============================================================
+.logs/
+.ignore/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ============================================================
+# Docs (kept out of the contracts repo; lives elsewhere)
+# ============================================================
+docs/
+
+# ============================================================
+# Editor / IDE
+# ============================================================
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ============================================================
+# OS files
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# Coverage / gas reports
+# ============================================================
+coverage/
+coverage.json
+lcov.info
+gas-report.txt
+.gas-snapshot
+
+# ============================================================
+# Slither / audit tooling
+# ============================================================
+slither.db.json
+crytic-export/
+echidna-corpus/
+
+# ============================================================
+# Misc
+# ============================================================
+*.orig
+*.rej
+.tmp/
+tmp/

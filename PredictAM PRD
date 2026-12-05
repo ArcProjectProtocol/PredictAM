@@ -1,0 +1,506 @@
+# PredictAM: Grant Pitch and Product Requirements v0.3
+
+Oct 9, 2026 · @Toyin Ojumoro
+
+## Team decisions in this version (9 October 2026)
+
+Where the appendix below disagrees with this table, this table wins.
+
+| Topic | Decision |
+| --- | --- |
+| Name | PredictAM. Trademark and domain checks still to do before any public pitch |
+| $PAM | Testnet only until counsel signs off. No mainnet issuance to real users before then |
+| Resolution in the MVP | AdminOracle only. SelfAttest moves to Phase 2, which overrides sections 5, 6 and 13 |
+| Launch categories | Economic and financial data releases, crypto prices, tech and product launches, sports results. No elections, no named private people. Counsel to confirm |
+| Arc facts | Verified by deploying to Arc mainnet this week and logging what we find |
+| Role of USDC | Sponsored questions paid through a USDC escrow on Arc, described below |
+
+## The pitch
+
+PredictAM lets brands, media houses and communities pay creators in USDC to ask clear, checkable questions about the future. The public answers with probabilities, not money, and earns a track record for being right. Arc settles the payments and anchors the proof.
+
+**The problem.** Sponsors pay for audience engagement they cannot verify. Creators in markets like Nigeria are often paid late, in weak currencies, through middlemen. And predictions online are never scored, so nobody can tell skill from noise.
+
+**What we do about it.** A sponsor funds a question in USDC. A creator writes it, a moderator approves it, and the public forecasts it. When the event happens, an oracle operator resolves it with evidence, anyone who took part can dispute, and the escrow pays out. Every question, rule and result is hash-anchored on Arc.
+
+**Why it needs Arc.** A sponsor can price a whole campaign in dollars, because gas is paid in USDC and there is no volatile gas token to budget for. Fast finality means escrow releases land quickly, so a creator is paid when the work is done. Circle Wallets let a first-time user join with a social login and no crypto knowledge. We will confirm each of these claims on Arc mainnet this week, and the pitch must be edited to match whatever we find.
+
+**What we deliberately do not do.** No betting, no stakes, no odds and no cash for forecasters. Money moves only for services (writing, approving, resolving), never for which outcome happens. $PAM points are testnet-only and cannot be transferred or cashed out.
+
+**Business model.** **\[Proposed\]** The protocol keeps a share of every sponsor fee (placeholder: 20 percent). Later: paid creator tiers and paid data access for apps and AI agents.
+
+## How money moves on Arc
+
+This is the part that makes Arc and USDC core to the product. A sponsor's fee sits in escrow until the work is done, then splits between the creator, the oracle operator, a gas pool that pays for users' transactions, and the protocol treasury.
+
+&#91;embedded content: USDC money flow on Arc, 4 payees and 1 refund path\]
+
+**Who gets what from each sponsor fee** **\[Proposed\]** (all percentages are placeholders to tune with Circle and counsel)
+
+| Payee | Share | When it is released |
+| --- | --- | --- |
+| Creator | 60% | Half when the question is approved and published, half after it resolves on time with no overturned dispute |
+| Oracle operator | 10% | When the question is resolved |
+| Gas pool | 10% | Drawn down as users' transactions are sponsored |
+| Treasury | 20% | When the question is resolved |
+
+**Rules that keep this a services payment and not a bet**
+
+- Payment depends on whether the work was done well and on time, never on which outcome happened or how forecasters scored.
+- Forecasters never receive money. They earn reputation and testnet-only $PAM.
+- Sponsors cannot attach prizes, choose the outcome, or resolve their own question.
+- A rejected, cancelled or invalid question refunds the sponsor, minus gas already spent.
+- If a creator misses the resolution deadline, their second payment is forfeited and goes to the oracle operator who resolves it.
+- The fee is held by a smart contract, not by the team. Counsel must still confirm that this setup creates no licensing duties, because Circle's own page puts that responsibility on the builder.
+
+**Later, Phase 2** **\[Proposed\]**: sponsors fund from other chains through Circle's cross-chain tools, creators post a USDC performance bond that is returned when they resolve fairly, and apps and AI agents pay small USDC amounts for forecast and reputation data. Each of these needs checking against what Arc and Circle actually support before we promise it.
+
+## How we line up with what Circle looks for
+
+The left column paraphrases the criteria on Circle's grant page. The right column is an honest status, because reviewers will find any gap we hide.
+
+| Circle looks for | Our answer | Status |
+| --- | --- | --- |
+| Arc is core to the flow of value or settlement | Sponsor fees, escrow, creator and oracle payouts and the gas pool are all USDC on Arc | Escrow contract not built yet |
+| Circle products are meaningful building blocks | USDC, Circle Wallets for social login, sponsored gas; cross-chain funding later | Wallet and gas support on Arc to be confirmed this week |
+| Exceptional team with proven shipping | Mainnet deployment this week, then a public weekly build log | Must ship to prove it |
+| Traction, pilots or a credible path | Community manager recruits pilot creators and forecasters; first paid sponsored question | No users yet |
+| Ecosystem impact | Open forecast and reputation data other apps can read | Phase 2 |
+| Fit with listed focus areas | Closest are prediction markets and agentic activity. We do forecasting and information aggregation without wagering | Possible mismatch: Circle's wording describes markets with stablecoin settlement |
+
+That last row is the real risk. Before applying, ask in the Arc community or at an Arc office hours session whether a non-wagering forecasting product with USDC-settled sponsorship counts under their prediction markets focus. Their answer tells you how to frame the application, and asking costs nothing.
+
+We cannot promise a result. Circle describes the program as selective, and what moves a decision is shipped product, real usage and a clear USDC flow, not the quality of this document.
+
+## What we build first
+
+The demo MVP is the smallest product that shows the whole loop with real USDC moving. Everything else in the appendix waits.
+
+1. A minimal forecast registry on Arc mainnet that anchors question hashes, with a public page showing each record and its explorer link.
+2. Social login with a Circle wallet and gas-sponsored forecasting, so a new user never sees gas.
+3. The full loop: a Verified creator submits a question, a moderator approves it, users submit probabilities, an oracle operator resolves it with evidence, and a dispute window and admin appeal run.
+4. Brier-based accuracy scores with a minimum number of resolved forecasts before anyone is ranked.
+5. The USDC escrow, with one real sponsored question as the pilot.
+6. Testnet-only $PAM for earning and spending, non-transferable in the contract.
+
+**Cut from the first build:** SelfAttest, comments and follows beyond the basics, governance, treasury programmes, crowd-relative difficulty adjustment, and every Phase 2 and 3 item.
+
+## Draft milestones for the Circle application
+
+Circle ties funding to milestones that include Arc and Circle integration commitments, so each row below names one. Dates are **\[Proposed\]** and funding amounts are set with Circle if we are selected; we have not confirmed any amount.
+
+| Milestone | Deliverable | Target | Evidence a reviewer can check |
+| --- | --- | --- | --- |
+| M1 | Registry live on Arc mainnet with public anchor page | 14 Oct 2026 | Contract address and transactions on the explorer |
+| M2 | Circle Wallets social login and gas-sponsored forecasting | 15 Nov 2026 | Working demo and a log of sponsored transactions |
+| M3 | USDC escrow contract and first paid sponsored question | 15 Dec 2026 | Escrow transactions on Arc, payout records |
+| M4 | Pilot with real creators and forecasters | 31 Jan 2027 | Active user and resolved forecast counts from the indexer |
+| M5 | Independent review of the contracts and public beta | 28 Feb 2027 | Review report and public launch |
+
+The user and creator targets for M4 come from the metrics table in section 3, and the team should replace those placeholders with numbers it will stand behind.
+
+## This week: Arc Microgrants
+
+The only listing I found for this program is on a third-party site, which says projects must be live on Arc mainnet, testnet-only projects are ineligible, the submission deadline is 15 October 2026 at 9:29 AM IST (about 4:59 AM in Lagos), and decisions come by 21 October. Confirm all of that on Arc's official page before you spend time on it, and check that taking a microgrant does not block a later Circle grant.
+
+- [ ] Confirm the rules, deadline and prize amount on the official Arc page
+- [ ] Contract developer: deploy a minimal, non-upgradeable forecast registry to Arc mainnet and verify it on the explorer
+- [ ] Fund the deployer wallet with a small amount of real USDC on Arc for gas, and set up a wallet that can receive the grant
+- [ ] Full-stack developer: one public page where a question is submitted, its hash is anchored, and the explorer link is shown
+- [ ] Write down what we learn about Arc: chain ID, gas cost per transaction, time to finality, and every difference from standard EVM
+- [ ] Short write-up and demo link, submitted before the deadline
+
+The Arc notes feed straight into the verification checklist in section 9, so the appendix stops guessing.
+
+# Appendix: full specification
+
+Everything from here down is the detailed spec for engineers and reviewers. It was written before the decisions at the top of this document, so the decisions table wins wherever they disagree.
+
+## 1. Status and how to read this document
+
+This is the full PRD for PredictAM (the placeholder name was Foresight), version 0.3. It expands the team's README (v0.1, 17 September 2026), which referred to a PRD PDF that was never written.
+
+Every requirement is tagged by origin so nobody mistakes my suggestions for team decisions:
+
+- **\[README\]** means the team already decided it in the README. Treat it as confirmed.
+- **\[Proposed\]** means I added it to make the spec buildable. The team must accept, change or reject it before engineering depends on it.
+
+Three things are still open and are not resolved by anything written here: legal sign-off on $PAM and on the category list, trademark and domain clearance for the name PredictAM, and verification of every Arc-specific claim against live mainnet documentation. Section 14 lists these and the other decisions the team must make.
+
+## 2. Executive summary, problem and vision
+
+PredictAM is a creator-driven forecasting platform on Arc. Creators publish verifiable questions about future events, communities submit probability forecasts, and the resolution is documented and hash-anchored onchain. **\[README\]**
+
+It is not a betting product. There are no stakes, no odds, no payout multipliers and no cash value attached to outcomes. The reward for being right is a public, verifiable track record. **\[README\]**
+
+**The problem.** **\[Proposed\]**
+
+- Predictions on social media are never scored, so nobody can tell a skilled forecaster from a lucky or loud one.
+- Prediction markets do offer verifiable outcomes, but they require money at stake, which limits who can take part and where.
+- Creators and analysts have no portable, falsifiable record of their calls that they own.
+
+**The vision.** Anyone can ask a clear question about the future, a community answers it with probabilities, and the record of who was right, and how well calibrated they were, belongs to the participants and can be checked by anyone.
+
+**Design priorities.** **\[README\]** Transparency, creator ownership, community participation, verifiable outcomes, accuracy rewarded over activity, onchain auditability, Web2-simple UX (a new user never needs to understand gas), and responsible participation by design.
+
+## 3. Objectives and success metrics
+
+The MVP succeeds if real creators publish questions that get resolved fairly and real forecasters come back to be scored. All targets below are **\[Proposed\]** placeholders for the team to replace with numbers it believes in; grant reviewers will ask for them.
+
+| Objective | Metric | MVP target (testnet pilot) |
+| --- | --- | --- |
+| Supply of questions | Approved forecasts published | 100 |
+| Creator quality | Verified creators who publish 2 or more forecasts | 25 |
+| Participation | Unique forecasters who submit 3 or more forecasts | 500 |
+| Fair resolution | Forecasts resolved within 72 hours of resolution deadline | 90% |
+| Trust | Resolutions overturned on dispute or appeal | under 5% |
+| Retention | Forecasters active in week 4 after first forecast | 25% |
+| Cost | Sponsored gas cost per active user per month | to be measured on Arc |
+| Integrity | Accounts flagged as duplicate or coordinated | under 3% of active users |
+
+The last two rows depend on Arc mainnet behaviour that has not been measured yet.
+
+## 4. Personas and primary user stories
+
+The README names nine personas **\[README\]**. For the MVP I suggest designing for the first four and treating the rest as Phase 2 and 3 audiences **\[Proposed\]**.
+
+| Persona | Goal | MVP focus |
+| --- | --- | --- |
+| Individual forecaster | Test judgment on real events and be recognised for being right | Yes |
+| Content creator | Turn audience engagement into a measurable reputation asset | Yes |
+| Analyst or researcher | Build a public, falsifiable track record of calls | Yes |
+| Administrator or oracle operator | Keep resolution fair, fast and defensible | Yes |
+| Community or DAO | Use forecasting for engagement and governance | Phase 2 |
+| Media organisation | Run reader forecasting tied to editorial content | Phase 2 |
+| Brand | Run forecasting campaigns without triggering gambling rules | Phase 2, needs legal review |
+| Event organiser | Drive pre-event engagement | Phase 2 |
+| Developer or integrator | Build on public data via API or subgraph | Phase 3 |
+
+**Primary user stories** **\[Proposed\]**
+
+1. As a forecaster, I sign in with a social account and make my first forecast without ever seeing a gas fee.
+2. As a forecaster, I submit a probability for a question and can see how it will be scored.
+3. As a forecaster, I see my accuracy history and how well calibrated I am.
+4. As a creator, I publish a question with clear resolution rules and a source, and the rules cannot change afterwards.
+5. As a creator, I resolve my question with evidence, and I accept that anyone who took part can dispute it.
+6. As a reader, I can verify that a question, its rules and its outcome were not edited after the fact.
+7. As a moderator, I review flagged questions and reject ones with ambiguous or prohibited wording.
+8. As an oracle operator, I resolve forecasts that the creator did not resolve in time, and I decide appeals.
+9. As any user, I get notified when a forecast I joined closes or resolves.
+
+## 5. Product modules and functional requirements
+
+Requirement IDs are for traceability in the other documents. Priority P0 means MVP cannot ship without it. Everything is **\[README\]** scope unless marked **\[Proposed\]**.
+
+| ID | Module | Requirement | Priority |
+| --- | --- | --- | --- |
+| FR-1 | Wallet and onboarding | Circle embedded wallet created at social login; user never handles keys or gas | P0 |
+| FR-2 | Wallet and onboarding | Gas for user actions paid by a platform relayer, with per-user rate limits **\[Proposed\]** | P0 |
+| FR-3 | Profiles | Two tiers: Basic (can forecast) and Verified (can create forecasts) | P0 |
+| FR-4 | Profiles | Public profile shows accuracy score, calibration, resolved count and, for creators, resolution reliability | P0 |
+| FR-5 | Forecast creation | Required fields: title, question, category, closing time, resolution deadline, resolution method, primary source, backup source, invalid-event conditions | P0 |
+| FR-6 | Forecast creation | Binary outcomes only in MVP (Brier scoring on yes or no) | P0 |
+| FR-7 | Forecast creation | Question text, rules and sources are hashed and the hash is anchored onchain at publish; they cannot be edited after publish **\[Proposed timing, see section 14\]** | P0 |
+| FR-8 | Forecast creation | Two resolution methods: SelfAttest and AdminOracle | P0 |
+| FR-9 | Participation | User submits a probability from 1 to 99 percent that the answer is YES, with optional written reasoning **\[Proposed\]** | P0 |
+| FR-10 | Participation | Participation records are batched into a Merkle root and anchored onchain | P0 |
+| FR-11 | Participation | A user can update their forecast until closing time; scoring rule for updates is set in section 7 **\[Proposed\]** | P1 |
+| FR-12 | Resolution | Dispute window and admin appeal as described in section 6 | P0 |
+| FR-13 | Reputation | Brier-score-based reputation, checkpointed onchain | P0 |
+| FR-14 | Discovery | Feed with Trending, New, Closing soon and Following; accuracy leaderboard and popularity leaderboard kept separate | P0 |
+| FR-15 | Notifications | In-app and queued notifications for publish, closing, resolution, dispute and appeal outcomes | P1 |
+| FR-16 | $PAM | Earn and spend inside the app; non-transferable and non-redeemable, enforced in the contract | P0 |
+| FR-17 | Moderation | Automated screening plus moderator queue before any forecast goes public **\[Proposed detail in section 11\]** | P0 |
+| FR-18 | Integrity | Creators cannot score on, or appear on leaderboards for, their own questions **\[Proposed\]** | P0 |
+| FR-19 | Evidence | Resolution evidence stored on IPFS or Arweave; content hash stored onchain | P0 |
+| FR-20 | Reporting | Any user can report a forecast or resolution; reports enter the moderator queue **\[Proposed\]** | P1 |
+
+Required question wording standard **\[Proposed\]**: every question must be answerable with YES or NO from one named public source at one stated time, with a stated outcome if the source is unavailable. A question that cannot meet this standard is rejected at moderation.
+
+## 6. Resolution and oracle
+
+Resolution is where this product earns or loses trust. The README defines two methods for the MVP, a dispute window and an admin appeal **\[README\]**. The detail below is **\[Proposed\]**.
+
+**Resolution methods**
+
+| Method | Who resolves | Used when | Main risk |
+| --- | --- | --- | --- |
+| SelfAttest | The creator submits the outcome with an evidence bundle | Verified creators, objective public sources | A creator resolves in their own favour |
+| AdminOracle | An authorised oracle operator submits the outcome | Default for new creators, disputed questions, missed deadlines | Admin bottleneck and centralisation |
+
+SelfAttest is the weakest point in the design, because the person who wrote the question also decides the answer. Required safeguards: only Verified creators may use it, the evidence bundle and source link are mandatory, every participant can dispute, an overturned resolution costs the creator reputation, and the creator is excluded from scoring on their own question (FR-18).
+
+**Forecast lifecycle**
+
+1. Draft: creator edits freely, nothing is onchain.
+2. Submitted: automated screening runs, then a moderator reviews.
+3. Published: wording, rules and sources are locked and their hash is anchored onchain.
+4. Open: forecasters submit and update probabilities.
+5. Closed: no more forecasts at the closing time.
+6. Awaiting resolution: from the event until the resolution deadline.
+7. Resolution proposed: creator (SelfAttest) or oracle operator (AdminOracle) submits outcome and evidence.
+8. Dispute window: 48 hours; participants can dispute with written evidence.
+9. Resolved: no dispute, or dispute rejected. The outcome becomes final and scoring runs.
+10. Disputed: goes to admin appeal; the appeal decision is final in the MVP.
+
+Two exits sit outside that straight run. **Cancelled** applies if a question is withdrawn before it opens. **Invalid** applies if the stated invalid-event conditions are met (source gone, event not held); invalid questions are not scored for anyone.
+
+**Deadlines and failures**
+
+- If a creator misses the resolution deadline by 72 hours, the question escalates to AdminOracle and the creator takes a reliability penalty.
+- If the primary source fails, the backup source named in the question is used. If both fail, the question is declared invalid.
+- The dispute window length (48 hours), the 72 hour escalation and the rule that only participants can dispute are placeholders for the team to confirm.
+- No bonds or stakes are used for disputes, since that would reintroduce money at risk.
+
+## 7. Reputation engine
+
+Reputation is the product. It is scored with the Brier score on binary outcomes **\[README\]**, and Brier is the right choice because it rewards honest probabilities: a forecaster does best by reporting what they truly believe.
+
+For a user with N resolved forecasts, where f is the probability they gave for YES and o is 1 if YES happened and 0 if not:
+
+```latex
+BS = \frac{1}{N} \sum_{i=1}^{N} (f_i - o_i)^2
+```
+
+Lower is better. A forecaster who always says 50 percent scores 0.25, so that is the baseline to beat. Perfect scores are 0.
+
+**Rules** **\[Proposed\]**
+
+- **Minimum sample.** A user appears on the accuracy leaderboard only after 10 resolved forecasts, so one lucky call cannot top the board.
+- **Easy-question gaming.** Scoring only on near-certain questions would inflate accuracy. The engine should report Brier skill against the crowd average at closing time, not raw Brier alone. The team must decide this before build (section 14).
+- **Updates.** A user can change their forecast until closing. Score the time-weighted average of what they held while the question was open, so late updates after news cannot be used to fake foresight.
+- **Two separate rails.** Accuracy (Brier based) and Popularity (followers, shares, participation on your questions) are different leaderboards and never merge into one score **\[README\]**.
+- **Creator reliability.** Creators carry a second score for resolving on time and not being overturned. It is not an accuracy score.
+- **Not purchasable.** No amount of $PAM or money can raise an accuracy score **\[README\]**.
+
+**Computation.** Scores are computed offchain from indexed resolutions, and a checkpoint of the score set is anchored onchain each epoch (suggested weekly) **\[README for checkpointing, Proposed for cadence\]**. Anyone can recompute a score from published data and compare it with the checkpoint.
+
+## 8. $PAM points system
+
+$PAM is an in-app points balance. It is not money, not redeemable and not transferable, and none of that is negotiable **\[README\]**. If any of the three changes, the legal position of the whole product changes with it.
+
+**Hard rules** **\[README\]**
+
+- No sell, redeem, withdraw or swap function exists anywhere in the contracts or the UI.
+- Transfers between wallets are blocked in the contract itself, not only in the interface.
+- It is not an ERC-20. The contract has no transfer, approve or allowance functions at all.
+- $PAM runs on testnet only until counsel signs off, with no real-user issuance on mainnet before then (team decision, 9 October 2026).
+
+**Proposed earn and spend design.** The amounts are placeholders to be tuned in testnet.
+
+| Earn | Spend |
+| --- | --- |
+| First forecast submitted | Profile badges and cosmetics |
+| Daily participation, capped per day | Featured slot for a creator's published question |
+| Forecast resolved with a good Brier result | Advanced analytics for creators |
+| Creator question that resolves on time with no overturn | Early access to new categories or features |
+| Referral that becomes an active forecaster, with anti-abuse checks | Entry to creator challenges that carry no cash prize |
+
+**Guardrails** **\[Proposed\]**
+
+- $PAM cannot be bought with money. If points can be purchased, they begin to look like a product with value.
+- Spending $PAM can never change an accuracy score or a resolution.
+- A featured slot raises visibility only. It does not enter the accuracy rail and must be labelled as featured.
+- Daily earn caps and per-account limits apply from day one to slow farming.
+- Consider dropping the "$" from the name. It signals a tradable token to everyone who sees it, and the product does not want that signal. This is a naming call for the team and counsel.
+
+## 9. Arc architecture
+
+The rule is simple: put proof onchain, keep bulk data offchain, and anchor the bulk data with hashes **\[README\]**.
+
+| Data | Where it lives | How it is anchored |
+| --- | --- | --- |
+| Forecast core metadata (question, rules, sources) | PostgreSQL read model, full record on IPFS or Arweave | Content hash stored in ForecastRegistry at publish |
+| Participation records | PostgreSQL | Merkle root per batch stored in ForecastParticipation |
+| Resolution outcome and evidence | Evidence files on IPFS or Arweave | Outcome and evidence hash stored in ResolutionManager |
+| Reputation scores | Computed offchain | Checkpoint stored in ReputationRegistry each epoch |
+| $PAM balances, earning and spending | Onchain, fully | Contract-enforced non-transferability |
+| Comments, follows, social graph, notifications | PostgreSQL and Redis | Not anchored |
+
+**Why Arc.** EVM-compatible, USDC-denominated gas, fast deterministic finality, and Circle's wallet stack **\[README\]**. Users should never need to hold a gas token: a relayer sponsors transactions **\[README\]**.
+
+**Relayer** **\[Proposed\]**
+
+- The relayer wallet holds real USDC on mainnet and pays gas for every sponsored action, so its funding is a monthly budget line.
+- It enforces per-user and per-day limits, and refuses actions that fail simple validity checks before spending gas.
+- Its keys sit behind a multisig or managed key service, never in the application server environment.
+
+**Facts from your screenshots, to re-verify before building.** The Arc docs banner says mainnet is live and warns that Arc differs from standard EVM in some ways, so read that EVM differences page first. The testnet RPC shown in the wallet prompt is rpc.testnet.arc.io, and the faucet gives 20 USDC per wallet every 2 hours. Testnet tokens have no value.
+
+**Verification checklist before sprint 1** (the README itself requires this)
+
+- Mainnet launch date, chain ID, RPC endpoints and block explorer
+- Every behavioural difference from standard EVM
+- Finality guarantees and the confirmation depth the indexer should wait for
+- Gas model, fee behaviour and anything that affects the relayer budget
+- Circle Wallets support for social login, and any gas sponsorship Circle already provides
+- UUPS proxy and OpenZeppelin compatibility on Arc
+- Contract verification support on the explorer
+- Indexer and node provider options for Arc
+
+## 10. Smart contract overview
+
+The contracts are modular and upgradeable, built on OpenZeppelin AccessControl and UUPS proxies, except PAMutility, which is deliberately not an ERC-20 **\[README\]**. The full function-level interface is a separate document owned by the contract developer; this section fixes the boundaries.
+
+| Contract | Responsibility | Phase |
+| --- | --- | --- |
+| ForecastFactory | Creates approved forecast records; only moderator-approved, Verified-creator submissions | 1 |
+| ForecastRegistry | Stores forecast content hashes, status and timing | 1 |
+| ForecastParticipation | Stores Merkle roots of participation batches | 1 |
+| ResolutionManager | Resolution proposals, dispute window, appeal, final outcome | 1 |
+| ReputationRegistry | Epoch checkpoints of reputation scores | 1 |
+| PAMutility | Non-transferable points: earn and spend only | 1 |
+| CreatorRegistry | Creator tiers, verification and suspension | 1 |
+| GovernanceManager | Community governance | 2 |
+| TreasuryManager | Treasury and funded programmes | 2 |
+
+**Roles** **\[Proposed\]**
+
+| Role | Can do | Held by |
+| --- | --- | --- |
+| Admin | Grant and revoke roles, approve upgrades | Multisig only |
+| Moderator | Approve or reject forecasts, suspend creators | Named team members |
+| Oracle operator | Submit AdminOracle outcomes, decide appeals | Named team members, never the question's creator |
+| Relayer | Submit sponsored user transactions | Service account |
+| Pauser | Pause contracts in an emergency | Multisig or small trusted set |
+
+**Policies** **\[Proposed\]**
+
+- Upgrades require the admin multisig and a delay before they take effect, so users can see what is coming.
+- Every state change emits an event, since the indexer rebuilds all history from events.
+- Nothing goes to mainnet without unit tests, fuzz tests, static analysis, a testnet period and an independent audit. For a first pilot, mainnet use can be limited to low-risk contracts only.
+- PAMutility must be tested specifically to prove no path transfers a balance between users.
+
+## 11. Creator model, moderation and safety
+
+Creators are the supply side, and publishing is permissioned **\[README\]**. Moderation protects the record, because one badly worded question that resolves unfairly damages trust in every other question.
+
+**Creator tiers** **\[README\]**
+
+| Tier | Can do | How to get it **\[Proposed\]** |
+| --- | --- | --- |
+| Basic | Forecast, follow, comment, earn $PAM | Social login |
+| Verified | Create forecasts, use SelfAttest | Manual review of identity and track record, plus accepted creator rules |
+
+**Moderation pipeline** **\[Proposed\]**
+
+1. Automated screening checks wording for banned topics, ambiguity markers and duplicates of existing questions.
+2. A moderator reviews each submitted forecast against the question wording standard in section 5.
+3. Approved forecasts are published and locked; rejected ones return to the creator with a reason.
+4. Reports from users reopen a question for moderator review, and a moderator can suspend a forecast or a creator.
+
+**Category rules.** The final restricted and prohibited category list needs legal review before it is fixed **\[README\]**. Until then, a conservative starting list for the team to review: questions about the death, injury or private life of named individuals; questions involving minors; elections and other politically sensitive events; anything whose outcome the creator or a participant can personally cause; and anything that cannot be resolved from a public source.
+
+**Integrity controls** **\[Proposed\]**
+
+- Creators are excluded from scoring and leaderboards on their own questions.
+- Detect multiple accounts from one person through device, wallet and behaviour signals, and exclude flagged accounts from $PAM earning and leaderboards.
+- Daily limits on $PAM earning and on question creation per creator.
+- Trending uses unique participants and creator reliability, not raw activity, so it cannot be pumped by repeat clicks.
+
+**Creator rewards in MVP.** No cash. Creators earn verified status, $PAM, public reliability scores and analytics. Non-wagering monetisation, such as paid creator tiers or sponsored campaigns, is Phase 2 **\[README\]**.
+
+## 12. Compliance guardrails and non-goals
+
+This section is a product constraint list, not legal advice. Nothing here counts as compliance-approved until a lawyer who knows the target jurisdictions has reviewed it.
+
+**Explicit non-goals** **\[README\]**
+
+- No betting or wagering: no odds, no payout multipliers, no stake mechanics.
+- No $PAM redemption: no sell, redeem, withdraw or swap path to fiat or crypto.
+- No $PAM transferability between wallets, enforced in the smart contract.
+- No cash or cash-equivalent payout conditioned on forecast outcomes.
+- No purchased reputation: accuracy scores cannot be bought.
+- No merging of popularity and accuracy into one score.
+
+**Questions for counsel before any real user earns $PAM** **\[Proposed\]**
+
+- Does the points system, as designed, fall outside securities, gambling and virtual-asset rules in Nigeria and in each launch market?
+- Do forecasts about real-world events, with no money at risk, fall outside gambling and event-contract rules?
+- Is a points system that is earned and then spent on visibility treated as consideration in any market?
+- What data protection duties apply to Nigerian and international users, and what must the privacy notice say?
+- Do prizes or sponsored campaigns tied to correct forecasts create a prize-competition or lottery issue? Until answered, run no campaign with prizes tied to outcomes. The README lists brand campaigns as a use case, which is exactly why this needs an answer first.
+- Does onchain anchoring of user activity create data deletion problems, and how should personal data be kept offchain to avoid them?
+
+Ask counsel to confirm the category list in section 11 at the same time. Budget for this review in the grant application, because funders will ask about it.
+
+## 13. MVP scope, acceptance criteria and phases
+
+**Phase 1 (MVP)** **\[README\]**: Circle embedded wallets with social login, basic and Verified profiles, forecast creation with SelfAttest and AdminOracle, participation, resolution with dispute window and admin appeal, Brier-based reputation for binary outcomes, discovery feed, notifications, basic non-transferable $PAM, and hash-anchored records on Arc with relayer-sponsored gas.
+
+**Phase 2** **\[README\]**: advanced creator analytics, governance, oracle redundancy, community features, non-wagering creator monetisation, cross-chain expansion, institutional creator tier.
+
+**Phase 3** **\[README\]**: enterprise and community APIs, probabilistic forecasting beyond binary, AI-assisted forecast creation, developer SDK, embedded widgets, third-party integrations.
+
+**MVP acceptance criteria** **\[Proposed\]**. The MVP is done when all of these are true on testnet.
+
+| Area | Criterion |
+| --- | --- |
+| Onboarding | A new user signs in with a social account and submits a forecast with no gas prompt and no wallet knowledge |
+| Creation | A Verified creator cannot submit a forecast missing any required resolution field |
+| Moderation | No forecast becomes public without moderator approval |
+| Locking | After publish, nobody, including the creator and admins, can alter the question, rules or sources; any attempt fails |
+| Participation | A user can submit and update a probability until closing, and cannot after |
+| Integrity | A creator cannot score on their own question or resolve a question as AdminOracle |
+| Resolution | A resolution can be proposed, disputed within the window, appealed, and finalised; the final outcome cannot be changed |
+| Reputation | Scores recompute from public data and match the onchain checkpoint |
+| $PAM | Tests prove no function can transfer or redeem a balance between or out of accounts |
+| Anchoring | Every forecast creation, resolution and checkpoint appears as an Arc transaction with a matching hash |
+| Security | Roles work, the pause works, admin actions are logged, and the contracts pass the agreed audit gate before mainnet |
+| Notifications | Followers are told when a followed forecast closes, resolves or is disputed |
+
+## 14. Risks, open questions and decisions
+
+**Main risks** **\[Proposed\]**
+
+| Risk | Why it matters | Mitigation |
+| --- | --- | --- |
+| Creators resolve in their own favour | Destroys trust in the record | Verified tier only, mandatory evidence, open disputes, reputation penalty, admin appeal |
+| Admin and oracle bottleneck | Slow resolutions kill retention | Escalation deadlines, named backup operators, oracle redundancy in Phase 2 |
+| Ambiguous questions | Unfair or unresolvable outcomes | Wording standard, moderator review, invalid-event rules |
+| Sybil farming of $PAM | Fake users inflate metrics and drain relayer budget | Daily caps, account signals, relayer rate limits |
+| Regulatory reclassification | Could stop launch in some markets | Legal review before issuance, strict non-goals, modular $PAM |
+| Arc facts change or differ from assumptions | Rework of contracts or indexer | Verification checklist in section 9 before each sprint |
+| Relayer cost exceeds budget | Product cannot subsidise gas | Measure on testnet, batch where possible, cap actions per user |
+| Small team spread across too many modules | Nothing ships | Hold to Phase 1 scope and cut P1 items first |
+
+**Decisions the team must make before engineering depends on this PRD**
+
+- [ ] Decided: PredictAM. Still to do: trademark and domain clearance.
+- [ ] Decided 9 October: ship with AdminOracle only and bring SelfAttest back in Phase 2. Rule: AdminOracle only unless a Verified creator tier already exists.
+- [ ] When do rules lock: at publish (proposed) or at closing (the README wording)?
+- [ ] Scoring rule for forecast updates: time-weighted average (proposed) or final value only.
+- [ ] Difficulty adjustment: Brier skill against crowd average (proposed) or raw Brier.
+- [ ] Dispute window length and who may dispute.
+- [ ] Whether $PAM may ever be bought with money (proposed: no).
+- [ ] Final restricted category list, after counsel review.
+- [ ] Who exactly holds Moderator and Oracle operator roles on a team of this size, and how conflicts of interest are handled.
+- [ ] Relayer funding plan and monthly gas budget.
+- [ ] Confirmation depth and finality assumptions for Arc, from live testing.
+- [ ] Which launch markets, and therefore which legal review comes first.
+
+## 15. Supporting documents and handoff
+
+This PRD is the parent of eight further documents. Owners follow the roles on the team and are **\[Proposed\]**; change them freely. Write them in this order, because each one feeds the next.
+
+| Order | Document | Suggested owner | Status |
+| --- | --- | --- | --- |
+| 1 | Product Requirements (this document) | Project manager with the full-stack developer | Draft v0.2, needs decisions in section 14 |
+| 2 | Technical Requirements | Full-stack developer | Not started |
+| 3 | Backend and data schema | Full-stack developer with the contract developer | Not started |
+| 4 | Smart contract interface spec | Smart contract developer | Not started |
+| 5 | Threat model and security plan | Contract developer with the full-stack developer | Not started |
+| 6 | App flow | Full-stack developer with the project manager | Not started |
+| 7 | Design brief | To be assigned | Not started |
+| 8 | Implementation plan with milestones | Project manager | Not started |
+| 9 | Legal questions memo for counsel (from section 12) | Project manager | Not started |
+
+**Handoff checklist**
+
+- [ ] Team resolves the section 14 decisions and this PRD moves to v1.0.
+- [ ] Arc verification checklist (section 9) completed and recorded.
+- [ ] Counsel engaged, and no real-user $PAM issuance scheduled before sign-off.
+- [ ] Documents 2 to 8 drafted and reviewed by the person who will build against them.
+- [ ] A public one-page summary prepared for the grant application, drawn from sections 2, 3 and 13.
+
+The PRD is the document a grant reviewer will read first, so keep it honest: where something is undecided, it should still say so.

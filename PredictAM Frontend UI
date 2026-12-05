@@ -1,0 +1,445 @@
+# PredictAM: Frontend Spec
+
+Version 0.1 | 10 October 2026 | Combines: Design Brief v0.1, App Flow v0.1, Backend Schema v0.1 (types and statuses) | Repo path: `docs/FRONTEND_SPEC.md`
+
+The build is organised in three parts (A, B, C). Each part can be built and checked on its own. After each part, click through every screen: anything that does nothing when clicked is a bug. All backend work later happens in `src/lib/api/` only.
+
+---
+
+This document specifies the complete frontend for PredictAM, a creator-driven forecasting platform. There is no backend in this build. Everything runs on mock data and localStorage, behind a clean data layer so a real backend can replace it later without touching any page or component. Every page listed below is built fully styled, fully responsive, with realistic content. No page may be sparse, blank or a placeholder.
+
+# 1. What PredictAM is
+
+PredictAM is a place where people give probability forecasts on real-world questions, build a public track record, and where sponsors pay creators in USDC to write and resolve good questions.
+
+Important rules of the product, which the interface must reflect everywhere:
+
+1. Forecasters never stake or win money. They give a probability from 1 to 99 percent that a question resolves YES, and they earn reputation. This is NOT betting. Never use the words bet, wager, odds, stake, jackpot, win big, payout (for forecasters), or gamble anywhere in the UI or code comments. Use: forecast, confidence, track record, accuracy, points.
+2. Reputation is scored with a Brier score, shown to users as an "Accuracy" figure from 0 to 100 where higher is better (see the helper in section 7). There are two separate leaderboards, Accuracy and Popularity. They are never combined. A user needs at least 10 resolved forecasts to be ranked.
+3. $PAM is a points balance. It is shown as "points" (and "pilot points", since it is testnet only). It never has a currency symbol or a price. There is no send, withdraw, redeem, swap or buy button anywhere.
+4. Creators write questions. A sponsor can fund a question in USDC through an escrow on the Arc network. Creators and the team are paid for service (writing and resolving questions on time), never for which way a question resolves.
+5. Questions are checked by moderators before opening. After approval the wording, sources and dates are locked forever and a fingerprint of the question is recorded on the Arc network (shown to users as a small "Verified on Arc" link).
+6. Results are posted by an oracle operator with evidence. There is a 48 hour dispute window. A creator can never post the result of their own question.
+7. The words wallet, gas, transaction and blockchain must not appear in the forecaster flow. Only the "Verified on Arc" link and the sponsor pages may mention Arc, USDC, escrow and onchain.
+
+Roles: Visitor, Forecaster, Creator, Moderator, Oracle operator, Admin, Sponsor.
+
+# 2. Technical rules
+
+- React 18 + TypeScript (strict, no `any`, type every prop, state value and function parameter) + Vite + React Router v6 + Tailwind CSS.
+- Sonner for toasts, configured once at the root. Bottom right on desktop, bottom center on mobile. Dark surface, light text, 4 seconds.
+- Motion library (`motion/react`, formerly framer-motion) for animation. Use `whileInView` with `once: true` for scroll reveals.
+- Icons: Phosphor Icons (`@phosphor-icons/react`), one weight system: Regular for general UI, Bold for primary actions and nav. Do not use lucide-react. No emojis anywhere (UI, code, toasts, alt text, placeholders).
+- Fonts: Geist Sans for UI, Geist Mono for numbers, Instrument Serif for display headlines on the landing page only. If Geist is not available through a package, load it from Google Fonts or `@fontsource`. Do not use Inter, Roboto or Open Sans.
+- State: React Context. Contexts: `AuthContext`, `ForecastContext` (questions, my forecasts), `NotificationContext`, `PamContext`, `SponsorContext`, `StaffContext` (moderation, resolution, appeals, admin lists). Each context calls the data layer only, never localStorage directly.
+- Data layer: create `src/lib/api/` with one module per area (`auth.ts`, `forecasts.ts`, `predictions.ts`, `profiles.ts`, `leaderboards.ts`, `notifications.ts`, `pam.ts`, `creators.ts`, `sponsors.ts`, `staff.ts`). Every function is async, returns typed data, and in this build reads and writes localStorage plus the seed data in `src/lib/mock/`. The signatures in section 8 are fixed. Replacing the body of these functions with real calls later must be the only change needed. Components never import mock data directly.
+- Folder structure: `src/pages/`, `src/components/ui/` (buttons, badges, inputs, modal, tabs, skeleton, empty state), `src/components/` (feature components), `src/contexts/`, `src/lib/api/`, `src/lib/mock/`, `src/lib/types.ts`, `src/lib/format.ts`, `src/lib/score.ts`, `src/styles/tokens.css`.
+- Routing: exactly the routes in section 6. Add a `ProtectedRoute` that takes `roles?: Role[]`. Not signed in: redirect to `/signin?next=<path>` with a toast "Please sign in to continue." Signed in but missing the role: redirect to `/` with a toast "You do not have access to that page." Never render an empty page.
+- All data lists load through a short simulated delay (400 to 700 ms) so skeleton states are visible. Every list has a skeleton, an empty state and an error state with retry.
+- Accessibility: WCAG AA contrast, visible keyboard focus ring, all controls keyboard operable, hit targets at least 44px, forms linked to errors with `aria-describedby`, `prefers-reduced-motion` respected (turn off all non-essential motion).
+
+# 3. Design system (follow exactly)
+
+Personality: calm, sharp, credible, editorial. A financial newspaper meets a clean notebook. Premium and polished in every detail, like a 5000 USD website, but quiet. Not loud, not gamified, not casino, not crypto neon.
+
+## 3.1 Colour tokens (define as CSS variables in `tokens.css`, map into Tailwind theme, use tokens only, never raw hex in components)
+
+Light theme (default):
+
+| Token | Value |
+|---|---|
+| bg | #FBFBFA |
+| surface | #FFFFFF |
+| surface-2 | #F5F4F1 |
+| border | #E8E6E1 |
+| text | #161616 |
+| text-muted | #6B6A66 |
+| accent | #0B7A6B |
+| accent-hover | #096558 |
+| accent-soft | #E3F2EF |
+| on-accent | #FFFFFF |
+
+Dark theme: bg #0F0F0E, surface #171716, surface-2 #1F1F1D, border #2C2C29, text #EDECE8, text-muted #9C9A94, accent #3FB8A5, accent-hover #5CCBB9, accent-soft #12302B, on-accent #08201C. Dark mode follows the system setting and has a manual toggle (Sun/Moon icon) in the account menu and in the footer. Persist the choice in localStorage.
+
+Status badge colours (always with a word and an icon, never colour alone):
+
+- Open: bg #E3F2EF, text #0B5E52
+- Under review / Submitted / Approved (publishing): bg #FBF3DB, text #8A5A00
+- Resolved: bg #E1F3FE, text #1F6C9F
+- Disputed: bg #FDEBEC, text #9F2F2D
+- Invalid, Cancelled, Closed, Draft: bg #EEEDEA, text #6B6A66
+- Rejected: bg #FDEBEC, text #9F2F2D
+
+Colour rules: one accent only. No gradients on UI surfaces. No purple or neon glow. Do not colour Yes green and No red. Yes and No use neutral ink and the accent. A wrong forecast on a resolved question is shown as "Missed" in muted text with a neutral icon, never red. Red tones appear only for disputes, rejections, form errors and the destructive confirm button in delete or suspend dialogs.
+
+## 3.2 Typography scale (mobile first)
+
+- display: Instrument Serif 400, 36/40 (48/52 at 1024px+), letter-spacing -0.02em. Landing hero and big section headlines only.
+- h1: Geist 600, 28/34. h2: 600, 20/28. h3: 600, 16/24.
+- body: 400, 16/26. Inputs never below 16px.
+- small: 14/20. micro: 12/16, weight 500, uppercase, letter-spacing 0.05em (labels, badges, table headers).
+- figure-lg: Geist Mono 500, 40/44, tabular numbers. figure: Geist Mono 500, 16/24. Use tabular numbers for every probability, score, count and USDC amount.
+- Max reading line length 65 characters.
+
+## 3.3 Shape, spacing, depth
+
+- Spacing scale only: 4, 8, 12, 16, 24, 32, 48, 64, 96. Page gutter 16px mobile, 24px tablet. Container max width 1120px, reading pages 720px. Landing sections use 96px vertical padding on desktop, 64px on mobile. Let things breathe.
+- Radius: cards 12px, buttons and inputs 8px, badges fully round. Nothing else.
+- Borders over shadows. Cards are white with a 1px border token. The only shadow allowed is `0 4px 16px rgba(0,0,0,0.06)` on floating layers (menus, sheets, modals). Modals and the sticky top bar use a soft backdrop blur.
+- Buttons: Primary is solid accent with on-accent text, hover to accent-hover, active scale 0.98, no shadow, one primary per screen. Secondary is surface with a 1px border. Ghost is text only in accent. Destructive is solid #B42318 with white text, used only inside confirm dialogs. Loading state: spinner replaces the label while the button keeps its width. All buttons and clickable cards use `cursor-pointer`.
+- Layout: mobile first at 360px. Mobile uses a fixed bottom tab bar (4 items). Desktop uses a slim top bar. Staff, creator and sponsor areas use a left sidebar on desktop (collapsed icon rail that expands on hover over the content with a blur, 64px to 256px, 300ms ease) and a drawer on screens under 1024px.
+
+## 3.4 Motion
+
+Quiet and smooth. Easing `cubic-bezier(0.16, 1, 0.3, 1)`. 150ms for hover and press, 250ms for sheets and elements, 700 to 900ms for scroll reveals on the landing page only. Reveal offset 20 to 30px, animate only transform and opacity. Directional reveals: headings and body fade up, left column fades from the left, right column or phone mockup fades from the right, grids stagger by 100ms. Use `overflow-x: hidden` on the page wrapper so slide-ins never create a horizontal scrollbar. Feed cards fade up 8px staggered 40ms for the first six only. A score that changes counts up once over 600ms. Slider thumb grows slightly while dragging. Respect reduced motion.
+
+## 3.5 Copy voice
+
+Plain, direct, slightly dry. Short sentences. No marketing cliches ("elevate", "seamless", "unleash", "next-gen", "game-changer", "delve"). No em-dashes anywhere. Use realistic content, never "Lorem ipsum", "John Doe" or "Acme".
+
+| Place | Write | Never write |
+|---|---|---|
+| Forecast button | Lock in my forecast | Place bet |
+| Score tile | Accuracy score | Your winnings |
+| Empty feed | No open questions in this category yet. | Oops! Nothing here! |
+| Sponsor CTA | Fund a question | Invest now |
+
+# 4. Global behaviour rules
+
+1. Every button that performs an action triggers a Sonner toast. No silent operations. (Pure navigation links do not need a toast.)
+2. Every form validates before submit. Errors are small text under the field plus a darker field border and `aria-describedby`. Required fields, email format, password at least 8 characters, passwords match, text length limits shown with live counters.
+3. Every empty state has an icon, a title, one supporting sentence and a call-to-action button. No blank areas.
+4. Every status shows as a badge containing text and an icon.
+5. Every question card and profile link opens its full page. Every full page has a Share button that copies the URL and toasts "Link copied".
+6. The public pages (`/`, `/f/:id` for opened questions, `/u/:username`, `/leaderboards`, `/how-it-works`) work without signing in. The sign-in prompt only appears when a visitor tries to forecast, follow, or report. After sign-in the user returns to the exact page they came from (`next` parameter).
+7. A small, unobtrusive "Demo data" chip sits in the footer and in the sign-in page, because all data is fictional.
+8. Not found pages are plain, with a link home, and never reveal whether a locked draft exists.
+9. A creator can never forecast on their own question. The forecast panel shows "You wrote this question, so you can't forecast on it." A creator also cannot be the moderator or oracle operator of their own question.
+10. No retracting a forecast. Users can only update it, and every update is saved as a new history entry with a timestamp.
+11. The crowd average is hidden until the user has submitted their own forecast. Before that, show "Forecast to see what others think."
+12. Staff screens (moderation, resolution, appeals, admin) are denser and more compact than public screens but use the same tokens.
+
+# 5. Mock auth and the demo role switcher
+
+Frontend only. Session stored in localStorage under `predictam_session`.
+
+User object: `id, username, displayName, email, avatarUrl, roles (Role[]), tier ('basic' | 'verified'), creatorStatus ('none' | 'pending' | 'verified' | 'suspended'), pamBalance, joinedAt`.
+
+`AuthContext` exposes: `user`, `isAuthenticated`, `signInWithProvider(provider)`, `signInWithEmail(email, password)`, `register(...)`, `signOut`, `updateUser`, `hasRole(role)`.
+
+Sign-in page (`/signin`): the main buttons are "Continue with Google", "Continue with X", "Continue with Apple" (any click signs the user in as a new basic forecaster with a generated username, and toasts "Welcome to PredictAM"). Below, a secondary "Use email instead" expander with email and password fields (any valid-looking input signs in). One short line explains: "We create your account for you. No wallet setup, no fees." After sign-in, go to `next` or `/`.
+
+Demo role switcher: because there is no backend, add a small floating "Demo" button (bottom left, above the mobile tab bar, collapsible, only when `import.meta.env.DEV` or a `?demo=1` query is present, and also always available from the footer link "Explore as a role"). It opens a panel with buttons to instantly become: Forecaster, Creator, Moderator, Oracle operator, Admin, Sponsor, Visitor (signed out). Each switch loads a seeded user with that role and toasts "Now viewing as Creator". This is how the team and reviewers see every screen. Seeded users are in section 7.
+
+# 6. Pages and routes
+
+All routes below must exist and work. The build is organised in three parts, marked below.
+
+## PART A: Foundation, landing, sign-in, feed, question page, leaderboards, profile
+
+### Global layout
+
+- Top bar (desktop): wordmark "PredictAM" (Instrument Serif, with "AM" in the accent colour), links Home, Leaderboards, How it works. Right side: Sign in button when signed out; when signed in a notification bell with unread count badge, Creator link (creators), Staff link (staff), Sponsor link (sponsors), and an avatar menu (My activity, My points, Notifications, Settings of theme, Sign out). Sticky with backdrop blur and a 1px bottom border.
+- Bottom tab bar (mobile): Feed, Leaderboards, Create (creators) or Apply (others), Me. Active tab uses the accent with Bold icon.
+- Footer: wordmark, short one-line description, link columns (Product: Feed, Leaderboards, How it works. For creators: Apply, Create a question. For sponsors: Fund a question. Trust: Verified on Arc explainer anchor, Rules and moderation, Privacy, Terms), "Explore as a role", theme toggle, the "Demo data" chip, and the line "PredictAM is a forecasting platform. No money is staked and no money is won by forecasters."
+
+### `/` Home
+
+Signed out: the landing page. Signed in: the feed (see below). Both can share the route: signed-out users see the landing page with the feed teaser inside it, signed-in users see the feed directly.
+
+**Landing page (long, rich, persuasive, never sparse). Sections in order:**
+
+1. Hero. Small uppercase label "FORECASTING, WITH A TRACK RECORD". Display headline in Instrument Serif: "Be right in public. Build a record that proves it." Supporting text: "Give a probability on real questions. When the answer arrives, your accuracy is scored and shown on your profile. No money at risk, no luck, just a record you can point to." Two buttons: primary "See open questions" (goes to the feed section / `/feed` anchor), secondary "How it works". Beneath the buttons a row of three live-looking counters from mock data: "Questions resolved", "Forecasts made", "USDC paid to creators" (mono figures, count up once on first view). Right side (or below on mobile): `HeroVisual`, an isolated component. For now render an animated SVG "probability field": a soft grid of small dots in warm neutrals with a few accent dots that drift and settle toward a vertical band as the cursor moves, representing many forecasts settling toward one number. Pure SVG and CSS, no WebGL or 3D library. Keep it in its own file so it can be swapped for a 3D version later. Under reduced motion it is static. No coins, globes, crystal balls or upward arrows.
+2. Trusted-by-process strip: four small items with icons: "Questions checked before they open", "Wording locked after approval", "Results posted with evidence", "48 hour dispute window".
+3. How it works, three steps in a clean numbered row: 1 "Pick a question" (every question has one named source and an exact deadline), 2 "Give your probability" (slide from 1 to 99 percent, change it until the question closes), 3 "Get scored" (when the result is final, your accuracy is calculated and added to your record). Each step has an icon and two lines of detail. Left column text fades from the left, mockup fades from the right.
+4. Product mockup section: a crisp floating phone mockup (rounded frame, notch-free, subtle border) showing a real-looking question page with the forecast slider at 72 percent, the sentence "You think this is 72 percent likely to happen", and the Lock in my forecast button, beside a short block of copy "A forecast takes ten seconds." and three check points ("No wallet to set up", "Change your forecast until it closes", "See the crowd after you commit"). Use components from the real app so it stays consistent.
+5. Why not just bet? A two column explainer card: "What this is" vs "What this is not" with plain bullets. This is the compliance story, written calmly: forecasters never stake money; points have no cash value; reputation, not cash, is the reward.
+6. Track record section: shows a sample public profile card (accuracy tile, a small calibration chart, recent forecasts) and copy "Your record is public and permanent. It is the only thing that counts."
+7. Two audience cards side by side: "For creators" (write questions people want answered, get verified, earn when sponsors fund your questions, button "Apply to be a creator") and "For sponsors" (fund a question about your topic, USDC held in escrow until the result is delivered, you only pay for service not outcomes, button "Fund a question").
+8. How the money moves (for sponsors and creators): a clean horizontal diagram built with HTML and SVG (not an image): Sponsor pays USDC, Escrow holds it, Creator receives half when the question opens and half after an on-time fair result, Oracle and platform fees paid on resolution, refund to sponsor if the question is rejected or invalid. Below it a small table of the split labelled "Pilot split (may change)": Creator 60 percent (two halves), Oracle 10 percent, Network fee pool 10 percent, Platform 20 percent. Add the sentence "Payments depend on delivery and timing, never on which way a question resolves."
+9. Open questions teaser: the six most recent open questions as cards (the real card component), with a "See all questions" button.
+10. FAQ: accordion with borders only, plus and minus icons, 7 items: Is this betting? Do I need a wallet? What are points? Who decides the answer? What if I disagree with a result? How do creators get paid? Who are the sponsors?
+11. Final call-to-action band in a dark surface (#121212 in light mode): "Start building your record." with the primary button "Continue with Google" style sign-in button and secondary "Browse questions".
+
+Quote or testimonial sections are not allowed (no invented people's quotes). Use only product facts and counters.
+
+**Feed (signed in, route `/`; also at `/feed` for everyone):**
+
+- Page title "Questions". Tabs: Trending, New, Closing soon, Following (Following shows an empty state with a prompt to follow creators if none).
+- Category chips: All, Economy, Crypto, Tech, Sports, Entertainment (horizontal scroll on mobile).
+- Search input.
+- Grid of question cards (1 column mobile, 2 tablet, 3 desktop). Question card content: category badge, status badge, question text clamped to 3 lines, "Closes in 3 days" label, a "Sponsored by Name" label if sponsored, creator avatar and name, number of forecasters in mono. If the signed-in user has forecast, show "You: 72 percent" and "Crowd: 64 percent" side by side in mono; otherwise show "Forecast to see what others think." The whole card is clickable.
+- Cursor-based "Load more" button (not infinite scroll). Skeleton cards while loading.
+
+### `/f/:id` Question page
+
+- Reading width 720px. Top: category and status badges, Share button, "Verified on Arc" chip (opens a small popover with the content fingerprint hash, block number, a "View on Arc explorer" link, and the evidence link) for opened questions.
+- Question title (h1), the creator card (avatar, name, reliability figure, Follow button), sponsor label if sponsored.
+- Sections: "Resolution rules" (the exact rule), "Source" (primary source name and link, backup source), "When it closes" and "Result due" (absolute date and relative), "Counts as invalid if" (invalid conditions), and a locked-wording notice "The wording, sources and dates of this question are locked."
+- Forecast panel (sticky at the bottom on mobile as a bar that opens a bottom sheet; a side card on desktop):
+  - Slider 1 to 99 with a large mono readout, a number field, plus and minus steppers, quick chips 10, 25, 50, 75, 90.
+  - Plain sentence beneath: "You think this is 72 percent likely to happen."
+  - Optional "Why do you think so?" textarea (500 characters, counter).
+  - Primary "Lock in my forecast". After submit: confirmation card "Saved. You can update this until the question closes. Your score is calculated when the result is final." plus crowd average now revealed and "+10 points: first forecast" if applicable.
+  - If already forecast: label becomes "Update forecast" and a small history list (time and value of each version).
+  - Disabled states with reason text: closed, own question, not signed in (opens sign-in).
+- Crowd section (after forecasting): crowd average in mono, a simple distribution histogram (10 buckets, pure SVG), number of forecasters.
+- Status-specific blocks:
+  - Open: forecast panel.
+  - Closed: "This question has closed. You can still read the discussion and the result when it arrives." Shows your final forecast or "You did not forecast".
+  - Result proposed: shows the proposed answer with evidence link and a dispute countdown, and a "Dispute this result" button for participants only (modal with a reason textarea, minimum 20 characters, counter, one dispute per person, errors from section 9).
+  - Disputed: banner "Under review. The result is not final."
+  - Resolved: final answer (YES or NO) in large display text, evidence and source links, your result card: "Correct" with a check icon in accent or "Missed" in muted text, your accuracy contribution, the points earned.
+  - Invalid: "Cancelled as invalid. Nobody is scored."
+- Comments and reasoning list (read only for the demo): 4 to 6 seeded reasoning entries with avatar, username, probability, text.
+- Report link (flag icon) opens a modal with a reason (10 characters minimum) and toasts "Report sent".
+- Related questions row at the bottom.
+
+### `/leaderboards`
+
+Two tabs, Accuracy and Popularity, never combined, with a one-line explanation under each. Period filter: All time, This month. Rows: rank, avatar, username, score (Accuracy as 0 to 100 in mono, or Popularity as follower count), number of resolved forecasts. Users with fewer than 10 resolved forecasts are listed in a separate section "Building a record" with progress "6 of 10" and no rank. Clicking a row opens the profile. Highlight the signed-in user's row.
+
+### `/u/:username`
+
+Public profile: avatar, display name, username, bio, tier badge, joined date, Follow button, Share. Tiles: Accuracy (with a details drawer showing raw Brier score and the formula in plain words), Popularity, Resolved forecasts, Creator reliability (creators only). A calibration chart (pure SVG): predicted probability buckets against actual frequency with the diagonal reference line. History list of resolved forecasts with Correct or Missed, probability given, date. A Created questions tab for creators.
+
+### `/how-it-works`
+
+A full explainer page: the three steps, scoring explained simply with one worked example ("You said 80 percent and it happened. Your Brier score for that forecast is 0.04"), what points are and are not, how questions are checked, how results and disputes work, the sponsor and creator money flow (same diagram as the landing), and a rules and moderation section. Long, clear, well laid out.
+
+## PART B: Signed-in forecaster area
+
+### `/me` My activity
+
+Greeting with display name. Tiles: Accuracy, Resolved forecasts, Open forecasts, Points balance (mono, labelled "pilot points"). Tabs: Open (questions I forecast on, with my number and the crowd), Finished (with Correct or Missed), Following. If I have no forecasts, an empty state with a button to the feed. A card "Become a creator" for non-creators linking to `/me/creator/apply` (hidden for verified creators, replaced by "Creator dashboard").
+
+### `/me/notifications`
+
+List with icon, title, description, relative time, unread dot. "Mark all as read" button. Types (from the seed): creator you follow opened a question, a question you forecast on closes in 24 hours, result posted, dispute raised, question final, your question approved or rejected, creator application decided, points earned, sponsored question funded or paid out. Clicking one marks it read and goes to the related page. The bell count in the top bar updates live.
+
+### `/me/pam` My points
+
+Balance in large mono labelled "pilot points". Note under it: "Points are for recognition. They have no cash value and cannot be sent, withdrawn or exchanged." History list (reason, date, +/- amount, positive in accent, negative in normal text). A "Spend points" section with four options: Profile badge, Featured slot for one of my questions (creators), Analytics unlock, Free challenge entry. Spending triggers a confirm modal and a toast, and shows "You don't have enough points for this." if short. No send, withdraw, redeem, swap or buy buttons anywhere.
+
+### `/me/creator/apply`
+
+Application form: audience links (up to 3 URLs), topics (multi-select pills), "Why do you want to write questions?" textarea (60 characters minimum, counter), a checkbox agreeing to the question rules. Submit sets `creatorStatus` to pending, toasts "Application sent", and shows a status card "Pending review. We usually reply within a few days." If already pending, show the status card instead of the form. If verified, redirect to `/creator`.
+
+## PART C: Creator, sponsor, staff areas
+
+All three areas use the left sidebar layout (section 3.3).
+
+### Creator (`/creator`, `/creator/new`, `/creator/:id`), role Creator
+
+- Dashboard: tiles (Open questions, Total forecasters reached, Reliability, USDC earned), a question table or card list grouped by status tabs (Drafts, In review, Open, Closed, Resolved, Rejected), each row with status badge and primary action. Empty state with button "Write your first question". USDC earned panel shows a payout records list (kind: first payment, second payment, with timestamp and a "View on Arc explorer" link) in a receipt style, mono amounts like `150.00 USDC`.
+- Create question wizard (`/creator/new`), six steps with a visible progress indicator and a live preview card on the right (below on mobile) that shows exactly how the question card will look:
+  1. Question and title (plain language, answerable with Yes or No, 200 character limit counter).
+  2. Category (only enabled categories as pill buttons; sensitive categories are not shown).
+  3. Dates: closing time and result-due date (the form refuses a result date earlier than the closing time, with an inline error).
+  4. Source and rules: primary public source (name and URL), backup source, the exact time and rule for deciding the answer.
+  5. Invalid conditions: what happens if the event never takes place or the source disappears.
+  6. Preview and submit: full preview exactly as the public will see it, the wording checklist (five checkboxes: answerable with Yes or No, one named public source, a stated time, a backup source, an invalid-event rule), all of which must be ticked, and the notice "After approval you cannot change the question, the sources or the dates." Buttons: Save draft (available at every step, toasts "Draft saved") and Submit for review (toasts "Sent for review").
+- Draft and status (`/creator/:id`): editable form while draft or rejected (with the moderator's rejection reason shown in a banner); read-only with "In review" when submitted; a status timeline (Draft, Submitted, Under review, Approved, Publishing, Open, Closed, Result proposed, Resolved) with timestamps and the current step highlighted; a "Publishing. This can take a few minutes." state with "Verified on Arc" link once open.
+
+### Sponsor (`/sponsor`, `/sponsor/:id/fund`), role Sponsor
+
+- Dashboard: tiles (Questions sponsored, USDC in escrow, USDC released, USDC refunded). Table of sponsored questions with escrow status badge (Pending funding, Funded, Active, Completed, Refunded) and an action button. Under it a "How your payment is used" explainer with the pilot split table and the refund rules in plain words (refund if rejected or invalid).
+- Fund a question (`/sponsor/:id/fund`): shows the question, the amount in USDC (mono), what it pays for, the refund rules, the escrow address with a Copy button (toast "Address copied"), then a "Pay in USDC" button. On click show a confirmation step: spinner "Waiting for confirmation", then after 2.5 seconds "Funded" with a receipt card (amount, escrow address, a fake transaction link labelled "View on Arc explorer", timestamp) and an escrow tracker (vertical stages: Funded, Question approved, Question open, Resolved, Paid out) with the current stage highlighted. If the amount is wrong, show a calm explanation instead of an error code. Sponsor language here may use USDC and escrow. Do not show gas.
+
+### Staff (`/staff/*`), roles Moderator, Oracle operator, Admin
+
+All staff pages require the second-step check: when a staff user first opens any `/staff` route in a session, show a modal "Confirm it is you" asking for a 6 digit code (any 6 digits are accepted in the mock, with a hint "Demo: any 6 digits"). Persist the confirmation in sessionStorage.
+
+- `/staff/moderation` (Moderator, Admin): queue table of submitted questions, oldest first, with filter by risk (Low, Medium, High) and category. "Take next" button claims the oldest question for this moderator (the claimed row shows the moderator name; others cannot open it). A moderator never sees their own questions.
+- `/staff/moderation/:id`: the full question on the left, the same five-item wording checklist on the right with a checkbox per item, category rules reminder, notes textarea. Buttons: Approve (toast "Approved. Publishing to Arc." then approvedAt is set and the question shows Publishing, then status moves to Open after 3 seconds in the mock) and Reject (opens a modal requiring a reason of at least 20 characters; toast "Sent back to the creator").
+- `/staff/resolution` (Oracle operator, Admin): table of questions past their closing time and past their result date, with a "due" column in mono and an overdue flag in muted warm text.
+- `/staff/resolution/:id`: question and rules on the left. Form on the right: outcome as three large radio cards (YES, NO, INVALID), evidence note (required), source link (required URL), evidence file input (mock), Submit result. The screen refuses with a clear message if the user is the question's creator. After submit, the question shows "Result proposed" and a 48 hour dispute window.
+- `/staff/appeals` (Admin): list of disputes with the reason, the proposed result, the evidence, the number of participants, and Uphold or Reject buttons (each needs a reason, minimum 20 characters).
+- `/staff/admin` (Admin): tabs Creators (applications table with Verify and Reject, and verified creators with Suspend), Roles (grant or remove Moderator, Oracle operator, Admin by username), Audit log (read only table: time, actor, action, entity). Destructive actions (Suspend, Remove role) use the confirm modal with the destructive button.
+
+# 7. Seed data (put in `src/lib/mock/`, typed)
+
+Today in the app is a fixed demo date of 10 October 2026. Compute all dates relative to now so the demo never goes stale.
+
+## 7.1 Types (in `src/lib/types.ts`, keep these names)
+
+```ts
+export type Role = 'moderator' | 'oracle_operator' | 'admin';
+export type Persona = 'visitor' | 'forecaster' | 'creator' | 'moderator' | 'oracle_operator' | 'admin' | 'sponsor';
+export type CreatorStatus = 'none' | 'pending' | 'verified' | 'suspended';
+export type ForecastStatus =
+  | 'draft' | 'submitted' | 'under_review' | 'rejected'
+  | 'open' | 'closed' | 'resolution_proposed' | 'disputed' | 'resolved' | 'invalid' | 'cancelled';
+// Publishing is not a status. A question is "publishing" when status is 'under_review', approvedAt is set and openedAt is null.
+export type Outcome = 'yes' | 'no';
+export type DisputeStatus = 'open' | 'upheld' | 'rejected';
+export type SponsorshipStatus = 'pending_funding' | 'funded' | 'active' | 'completed' | 'refunded';
+export type PayoutKind = 'creator_first' | 'creator_second' | 'oracle' | 'treasury' | 'gas_pool' | 'refund';
+export type PamReason = 'first_forecast' | 'daily_participation' | 'good_forecast' | 'on_time_resolution' | 'referral' | 'spend_badge' | 'spend_featured_slot' | 'spend_analytics' | 'spend_challenge_entry' | 'adjustment';
+export type CategorySlug = 'economy' | 'crypto' | 'tech' | 'sports' | 'entertainment';
+
+export interface Profile { id: string; username: string; displayName: string; avatarUrl: string | null; bio: string; tier: 'basic' | 'verified'; creatorStatus: CreatorStatus; roles: Role[]; followerCount: number; joinedAt: string; }
+export interface UserStats { userId: string; resolvedCount: number; meanBrier: number | null; creatorResolved: number; creatorReliability: number | null; }
+export interface Question { id: string; creatorId: string; category: CategorySlug; title: string; resolutionRule: string; primarySource: { name: string; url: string }; backupSource: { name: string; url: string } | null; invalidConditions: string; closesAt: string; resultDueAt: string; status: ForecastStatus; openedAt: string | null; contentHash: string | null; anchorTx: string | null; anchorBlock: number | null; outcome: Outcome | null; forecasterCount: number; crowdAverage: number | null; sponsorshipId: string | null; reviewNote: string | null; approvedAt: string | null; resolution: Resolution | null; histogram: number[]; }
+export interface Resolution { proposedBy: string; proposedOutcome: Outcome | null; proposedInvalid: boolean; evidenceNote: string; evidenceUrl: string; proposedAt: string; disputeEndsAt: string; finalAt: string | null; }
+export interface Prediction { id: number; questionId: string; userId: string; probability: number; reasoning: string | null; createdAt: string; }
+export interface Dispute { id: string; questionId: string; raisedBy: string; reason: string; status: DisputeStatus; decisionReason: string | null; createdAt: string; }
+export interface PamEntry { id: number; userId: string; amount: number; reason: PamReason; createdAt: string; }
+export interface AppNotification { id: string; userId: string; kind: string; title: string; body: string; href: string; readAt: string | null; createdAt: string; }
+export interface Sponsorship { id: string; questionId: string | null; sponsorName: string; amountUsdc: number; status: SponsorshipStatus; escrowAddress: string; fundedAt: string | null; payouts: Payout[]; }
+export interface Payout { id: number; kind: PayoutKind; amountUsdc: number; txHash: string | null; createdAt: string; }
+export interface CreatorApplication { userId: string; audienceLinks: string[]; topics: CategorySlug[]; reason: string; status: 'pending' | 'verified' | 'rejected'; createdAt: string; }
+export interface AuditEntry { id: number; actorId: string; action: string; entity: string; createdAt: string; }
+```
+
+## 7.2 Score helper (`src/lib/score.ts`)
+
+```ts
+// Brier score for one forecast: (p - outcome)^2, p in 0..1. Lower is better. Always saying 50% gives 0.25.
+export function brier(p: number, outcome: 0 | 1): number { return (p - outcome) ** 2; }
+// Accuracy shown to users: 0 to 100, higher is better. 0 means no better than always saying 50%.
+export function toAccuracy(meanBrier: number): number {
+  const v = Math.round((1 - meanBrier / 0.25) * 100);
+  return Math.max(0, Math.min(100, v));
+}
+```
+
+## 7.3 Seed users (usernames and names are fictional)
+
+Create 18 profiles. Required personas for the demo role switcher, each with a distinct avatar (use `https://api.dicebear.com/9.x/notionists-neutral/svg?seed=<username>` or initials circles):
+
+- `adaeze_k` Adaeze Kalu, forecaster, accuracy about 71, 34 resolved, 412 pilot points.
+- `tunde_marks` Tunde Marks, verified creator, 9 questions, reliability 96.
+- `moderator_ife` Ifeoma Chukwu, Moderator.
+- `oracle_sam` Samuel Eze, Oracle operator.
+- `admin_ngozi` Ngozi Adebayo, Admin and Moderator.
+- `northgate` Northgate Research (sponsor persona, sponsor name "Northgate Research").
+- The other 12 are forecasters and creators with varied accuracy (from 38 to 84), some under 10 resolved forecasts to populate "Building a record".
+
+## 7.4 Seed questions (at least 14, across the categories and every status)
+
+All wording follows the rules: Yes/No, one named source, a stated time, invalid conditions. Use these as the first questions and create more in the same style:
+
+1. economy, open: "Will the Central Bank of Nigeria lower its Monetary Policy Rate at its November 2026 meeting?" Source: CBN official communique. Closes in 21 days. 412 forecasters, crowd 31.
+2. economy, open, sponsored by Northgate Research: "Will the official NGN/USD rate published by the CBN be above 1,500 on 30 November 2026?" Closes in 40 days.
+3. crypto, open: "Will Bitcoin close above 120,000 USD on 31 October 2026 according to CoinGecko's daily close?" Closes in 20 days.
+4. crypto, open, closing in 18 hours (to show the Closing soon tab): "Will Ethereum's price on CoinGecko be higher at 12:00 UTC on 15 October 2026 than at 12:00 UTC on 10 October 2026?"
+5. tech, open: "Will Apple announce a new iPhone model at an event held before 31 December 2026?"
+6. sports, open: "Will the Super Eagles win their next international friendly match, as reported by the NFF?"
+7. entertainment, open: "Will an Afrobeats artist win at least one award at the 2027 Grammy ceremony, according to the official Grammy winners list?"
+8. tech, closed (waiting for result): "Will OpenAI publish a new frontier model release note before 15 October 2026?"
+9. economy, resolution_proposed (dispute window open, 31 hours left): "Will Nigeria's annual inflation rate for September 2026, as published by the National Bureau of Statistics, be below 20 percent?" Proposed outcome YES with evidence link.
+10. crypto, disputed: "Will Solana trade above 250 USD on 1 October 2026 per CoinGecko?"
+11. sports, resolved YES, with your Correct card: "Did the Nigerian Premier League season start before 1 October 2026?"
+12. entertainment, resolved NO: "Will a new studio album from a named major Afrobeats artist be released by 30 September 2026?" Use a generic phrasing without naming a real person, for example "by any artist on the pre-announced watchlist."
+13. economy, invalid: "Will the monthly trade statement for August be published by 1 October 2026?" with invalid reason "The source stopped publishing the statement."
+14. tech, draft (creator Tunde's draft), plus two submitted questions for the moderation queue and one rejected question with reason "The resolution source is not a public page. Name a source anyone can open."
+
+Each open question gets a 10 bucket histogram array summing to its forecaster count, a content hash like `0x9f3a...c21e` (fabricate plausible hex, 64 characters), an anchor tx hash, and an anchor block number around 1,200,000 to 1,500,000. Every question has full resolution rules, a named primary source with a URL, a backup source, and invalid conditions written in plain language.
+
+## 7.5 Other seed data
+
+- Predictions: for `adaeze_k`, forecasts on 9 questions, with some updated to show history.
+- Reasoning entries: 4 to 6 per open question.
+- PAM ledger: first forecast (+10), daily participation (+2 each), good forecast (+15), spend entries.
+- Notifications: 10 per persona type, mixed read and unread, covering all types in section 6.
+- Sponsorships: one funded and active (Northgate Research, 250.00 USDC, with payouts creator_first 75.00 and others pending), one pending funding (Ife Labs, 120.00 USDC), one completed (Marlow Analytics, 300.00 USDC with all payouts), one refunded. Fabricate escrow addresses as 42-character hex strings.
+- Creator applications: three pending (for the admin to verify or reject), with different audience links and reasons.
+- Disputes: one open on question 10 with a 20+ character reason, raised by a seeded user.
+- Audit log: 20 entries over the last two weeks.
+- Leaderboard: 18 users ranked, 12 with 10 or more resolved forecasts, 6 under 10.
+
+# 8. Data layer signatures (fixed)
+
+```ts
+// auth.ts
+signInWithProvider(provider: 'google' | 'x' | 'apple'): Promise<User>
+signInWithEmail(email: string, password: string): Promise<User>
+signOut(): Promise<void>
+getSession(): Promise<User | null>
+switchPersona(persona: Persona): Promise<User | null>
+// forecasts.ts
+listQuestions(params: { tab: 'trending' | 'new' | 'closing_soon' | 'following'; category?: CategorySlug; search?: string; cursor?: string }): Promise<{ items: Question[]; nextCursor: string | null }>
+getQuestion(id: string): Promise<Question | null>
+createDraft(input: Partial<Question>): Promise<Question>
+updateDraft(id: string, input: Partial<Question>): Promise<Question>
+submitForReview(id: string): Promise<Question>
+listMyQuestions(creatorId: string): Promise<Question[]>
+reportQuestion(id: string, reason: string): Promise<void>
+// predictions.ts
+getMyPrediction(questionId: string): Promise<{ current: Prediction | null; history: Prediction[] }>
+submitPrediction(questionId: string, probability: number, reasoning?: string): Promise<{ prediction: Prediction; pamAwarded: number }>
+listReasoning(questionId: string): Promise<Prediction[]>
+listMyForecasts(): Promise<Array<{ question: Question; mine: Prediction; correct: boolean | null }>>
+raiseDispute(questionId: string, reason: string): Promise<Dispute>
+// profiles.ts
+getProfile(username: string): Promise<{ profile: Profile; stats: UserStats; history: Array<{ question: Question; probability: number; correct: boolean }> } | null>
+follow(userId: string): Promise<void>
+unfollow(userId: string): Promise<void>
+// leaderboards.ts
+getLeaderboard(kind: 'accuracy' | 'popularity', period: 'all' | 'month'): Promise<{ ranked: Array<{ rank: number; profile: Profile; value: number; resolvedCount: number }>; building: Array<{ profile: Profile; resolvedCount: number }> }>
+// notifications.ts
+listNotifications(): Promise<AppNotification[]>
+markRead(id: string): Promise<void>
+markAllRead(): Promise<void>
+// pam.ts
+getPamBalance(): Promise<number>
+listPamHistory(): Promise<PamEntry[]>
+spendPam(item: 'badge' | 'featured' | 'analytics' | 'challenge'): Promise<{ balance: number }>
+// creators.ts
+applyToBeCreator(input: { audienceLinks: string[]; topics: CategorySlug[]; reason: string }): Promise<CreatorApplication>
+getMyApplication(): Promise<CreatorApplication | null>
+// sponsors.ts
+listSponsorships(): Promise<Sponsorship[]>
+getSponsorship(id: string): Promise<Sponsorship | null>
+fundSponsorship(id: string): Promise<Sponsorship>
+// staff.ts
+listModerationQueue(params: { risk?: 'low' | 'medium' | 'high'; category?: CategorySlug }): Promise<Question[]>
+claimNext(): Promise<Question | null>
+approveQuestion(id: string, checklist: boolean[]): Promise<Question>
+rejectQuestion(id: string, reason: string): Promise<Question>
+listResolutionQueue(): Promise<Question[]>
+postResult(id: string, input: { outcome: Outcome | 'invalid'; evidenceNote: string; evidenceUrl: string }): Promise<Question>
+listDisputes(): Promise<Array<{ dispute: Dispute; question: Question }>>
+decideDispute(id: string, decision: 'upheld' | 'rejected', reason: string): Promise<Dispute>
+listApplications(): Promise<CreatorApplication[]>
+decideApplication(userId: string, decision: 'verified' | 'rejected'): Promise<void>
+suspendCreator(userId: string): Promise<void>
+grantRole(username: string, role: Role): Promise<void>
+removeRole(username: string, role: Role): Promise<void>
+listAuditLog(): Promise<AuditEntry[]>
+```
+
+Rules the mock implementation must enforce (the real backend will enforce them again): probability between 1 and 99; no forecasting after `closesAt`; no forecasting on your own question; no forecasting unless status is `open`; wording locked once status leaves draft or rejected; creator cannot propose a result for their own question; dispute only by a participant, only inside the 48 hour window, minimum 20 characters, one per user; a creator cannot moderate their own question.
+
+# 9. Messages for the cases where things go wrong (use these exact strings)
+
+| Situation | Message |
+|---|---|
+| Forecasting is closed | "This question has closed. You can still read the discussion and the result when it arrives." |
+| Creator on own question | "You wrote this question, so you can't forecast on it." |
+| Not signed in | Show the sign-in prompt, then return to the same question |
+| Session expired | "Please sign in again." |
+| Daily limit reached | "You've reached today's limit. Try again tomorrow." |
+| Network problem | "We couldn't save that. Your forecast is not lost yet, tap Try again." (keep the form value) |
+| Save failed after retries | "Something went wrong on our side. We've been told." (keep the input) |
+| Publishing delay | "Publishing. This can take a few minutes." |
+| Dispute window closed | "The dispute window for this question has closed." |
+| Already disputed | "You've already raised a dispute on this question." |
+| Not enough points | "You don't have enough points for this." |
+| Not found | A plain not-found page with a link home |
+
+Simulate the network problem: add a hidden dev switch (in the demo panel) "Simulate network error" that makes the next save fail once.
+
+# 10. Final acceptance checklist (verify before finishing each part)
+
+1. Every route in section 6 exists and renders real content in all its states.
+2. Every button and link does something and every action shows a toast.
+3. Works at 360px and at 1280px. No horizontal scrollbar at any width.
+4. The demo role switcher shows every screen for every role.
+5. No emojis, no em-dashes, no lucide-react, no `any`, no raw hex in components (tokens only, except the status badge colours defined in section 3.1, which should also be tokens).
+6. No betting language anywhere. No money symbols on points. No wallet or gas words in the forecaster flow.
+7. Dark and light themes both look finished.
+8. No page imports mock data directly, only the `src/lib/api/` layer.
+9. Landing page has all eleven sections and feels long, persuasive and polished.
+10. Keyboard and screen-reader basics: focus ring, labels, reduced motion.
