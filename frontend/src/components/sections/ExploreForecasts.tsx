@@ -1,18 +1,19 @@
 
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import {
-  ArrowUpRight,
-  ArrowRight,
   Search,
+  SlidersHorizontal,
+  Bookmark,
   Clock3,
   Users,
-  TrendingUp,
-  Sparkles,
   X,
-  CheckCircle2,
-  ArrowDownRight,
+  ArrowUpRight,
+  Flame,
+  ChevronDown,
+  TrendingUp,
+  ArrowRight,
 } from 'lucide-react'
 
 import {
@@ -20,342 +21,553 @@ import {
   forecastCategories,
 } from '../../data/forecasts'
 
+type SortMode = 'trending' | 'latest' | 'ending'
+
 function ExploreForecasts() {
   const [activeCategory, setActiveCategory] = useState('All')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selections, setSelections] = useState<Record<number, 'Yes' | 'No'>>({})
+  const [search, setSearch] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [sortMode, setSortMode] = useState<SortMode>('trending')
+  const [showFilters, setShowFilters] = useState(false)
+  const [savedOnly, setSavedOnly] = useState(false)
+  const [savedMarkets, setSavedMarkets] = useState<number[]>([])
+
+  const categories = useMemo(() => {
+    const preferred = [
+      'All',
+      'AI & Technology',
+      'Crypto & Finance',
+      'Sports',
+      'Politics & World',
+      'Business',
+      'Science',
+      'Technology',
+      'Environment',
+      'Entertainment',
+    ]
+
+    return preferred.filter(
+      (category) =>
+        category === 'All' ||
+        forecastCategories.includes(category),
+    )
+  }, [])
 
   const filteredForecasts = useMemo(() => {
-    return forecasts.filter((forecast) => {
+    const query = search.toLowerCase().trim()
+
+    let results = forecasts.filter((forecast) => {
       const matchesCategory =
         activeCategory === 'All' ||
         forecast.category === activeCategory
 
       const matchesSearch =
-        forecast.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        forecast.category.toLowerCase().includes(searchQuery.toLowerCase())
+        forecast.question.toLowerCase().includes(query) ||
+        forecast.category.toLowerCase().includes(query) ||
+        forecast.creator.toLowerCase().includes(query)
 
-      return matchesCategory && matchesSearch
+      const matchesSaved =
+        !savedOnly || savedMarkets.includes(forecast.id)
+
+      return matchesCategory && matchesSearch && matchesSaved
     })
-  }, [activeCategory, searchQuery])
 
-  // Only display six featured forecasts on the landing page.
-  const featuredForecasts = filteredForecasts.slice(0, 8)
+    if (sortMode === 'trending') {
+      results = [...results].sort(
+        (a, b) => b.participants - a.participants,
+      )
+    } else if (sortMode === 'latest') {
+      results = [...results].reverse()
+    } else {
+      results = [...results].sort((a, b) => {
+        const dateA = new Date(a.deadline).getTime()
+        const dateB = new Date(b.deadline).getTime()
 
-  const handleForecast = (id: number, answer: 'Yes' | 'No') => {
-    setSelections((previous) => ({
-      ...previous,
-      [id]: answer,
-    }))
+        return (
+          (Number.isNaN(dateA) ? Infinity : dateA) -
+          (Number.isNaN(dateB) ? Infinity : dateB)
+        )
+      })
+    }
+
+    return results
+  }, [
+    activeCategory,
+    search,
+    sortMode,
+    savedOnly,
+    savedMarkets,
+  ])
+
+  // Keep the homepage section compact.
+  const displayedForecasts = filteredForecasts.slice(0, 8)
+
+  const toggleSaved = (id: number) => {
+    setSavedMarkets((previous) =>
+      previous.includes(id)
+        ? previous.filter((item) => item !== id)
+        : [...previous, id],
+    )
+  }
+
+  const clearFilters = () => {
+    setSearch('')
+    setActiveCategory('All')
+    setSortMode('trending')
+    setSavedOnly(false)
   }
 
   return (
     <section
       id="explore"
-      className="relative overflow-hidden px-5 py-20 sm:px-8 sm:py-24 lg:px-14"
+      className="relative overflow-hidden px-5 py-14 sm:px-8 sm:py-16 lg:px-14"
     >
       <div className="pointer-events-none absolute right-0 top-20 -z-10 h-[350px] w-[350px] rounded-full bg-[var(--accent)]/[0.035] blur-[130px]" />
 
       <div className="mx-auto max-w-[1440px]">
-        {/* Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end"
-        >
-          <div className="max-w-[650px]">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-4 py-2 text-[10px] font-semibold uppercase tracking-[1.5px] text-[var(--text)]">
-              <Sparkles size={13} className="text-[var(--accent)]" />
-              Discover forecasts
-            </span>
 
-            <h2 className="mt-6 text-3xl font-semibold leading-tight tracking-[-1.5px] text-[var(--text-h)] sm:text-4xl lg:text-5xl">
-              Explore what the
-              <span className="text-[var(--accent)]"> future holds.</span>
-            </h2>
+        {/* SECTION HEADER */}
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <TrendingUp
+                size={15}
+                className="text-[var(--accent)]"
+              />
 
-            <p className="mt-4 max-w-[530px] text-sm leading-7 text-[var(--text)] sm:text-base">
-              Explore questions, compare perspectives, and discover
-              what people think will happen next.
+              <span className="text-[10px] font-bold uppercase tracking-[1.5px] text-[var(--text)]">
+                Market discovery
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-h)] sm:text-3xl">
+                {savedOnly ? 'Saved markets' : 'Explore markets'}
+              </h2>
+
+              <span className="rounded-full bg-[var(--social-bg)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text)]">
+                {filteredForecasts.length}
+              </span>
+            </div>
+
+            <p className="mt-2 max-w-[520px] text-sm leading-6 text-[var(--text)]">
+              Discover opportunities and explore what people think
+              will happen next.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-[var(--text)]">
-            <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
-            {forecasts.length} sample forecasts
-          </div>
-        </motion.div>
+          <div className="flex items-center gap-1.5 self-start">
+            {/* SEARCH TOGGLE */}
+            <button
+              type="button"
+              aria-label="Search markets"
+              onClick={() => {
+                setSearchOpen((value) => !value)
+                setSavedOnly(false)
+              }}
+              className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl transition ${
+                searchOpen
+                  ? 'bg-[var(--accent-bg)] text-[var(--accent)]'
+                  : 'text-[var(--text)] hover:bg-[var(--social-bg)]'
+              }`}
+            >
+              {searchOpen ? <X size={18} /> : <Search size={18} />}
+            </button>
 
-        {/* Search and filters */}
-        <div className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative w-full lg:max-w-[320px]">
-            <Search
-              size={17}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text)]"
-            />
-
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search featured forecasts..."
-              className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--social-bg)] pl-11 pr-11 text-sm text-[var(--text-h)] outline-none transition-colors placeholder:text-[var(--text)] focus:border-[var(--accent-border)]"
-            />
-
-            {searchQuery && (
+            {/* SORT FILTER */}
+            <div className="relative">
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1 text-[var(--text)] hover:bg-[var(--accent-bg)]"
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {forecastCategories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setActiveCategory(category)}
-                aria-pressed={activeCategory === category}
-                className={`cursor-pointer rounded-full border px-4 py-2 text-[10px] font-semibold transition-all duration-200 ${
-                  activeCategory === category
-                    ? 'border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--text-h)]'
-                    : 'border-[var(--border)] bg-[var(--social-bg)] text-[var(--text)] hover:border-[var(--accent-border)]'
+                aria-label="Sort markets"
+                onClick={() => setShowFilters((value) => !value)}
+                className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl transition ${
+                  showFilters
+                    ? 'bg-[var(--accent-bg)] text-[var(--accent)]'
+                    : 'text-[var(--text)] hover:bg-[var(--social-bg)]'
                 }`}
               >
-                {category}
+                <SlidersHorizontal size={18} />
               </button>
-            ))}
+
+              <AnimatePresence>
+                {showFilters && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Close sort menu"
+                      onClick={() => setShowFilters(false)}
+                      className="fixed inset-0 z-20 cursor-default"
+                    />
+
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                      className="absolute right-0 top-12 z-30 w-52 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] p-2 shadow-xl"
+                    >
+                      <p className="px-3 py-2 text-xs font-bold text-[var(--text-h)]">
+                        Sort markets
+                      </p>
+
+                      {[
+                        { value: 'trending', label: 'Trending' },
+                        { value: 'latest', label: 'Recently added' },
+                        { value: 'ending', label: 'Ending soon' },
+                      ].map((option) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          onClick={() => {
+                            setSortMode(option.value as SortMode)
+                            setShowFilters(false)
+                          }}
+                          className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-left text-xs transition ${
+                            sortMode === option.value
+                              ? 'bg-[var(--accent-bg)] font-semibold text-[var(--accent)]'
+                              : 'text-[var(--text)] hover:bg-[var(--social-bg)]'
+                          }`}
+                        >
+                          {option.label}
+
+                          {sortMode === option.value && (
+                            <span>✓</span>
+                          )}
+                        </button>
+                      ))}
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* SAVED MARKETS */}
+            <button
+              type="button"
+              aria-label="Show saved markets"
+              onClick={() => setSavedOnly((value) => !value)}
+              className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl transition ${
+                savedOnly
+                  ? 'bg-[var(--accent-bg)] text-[var(--accent)]'
+                  : 'text-[var(--text)] hover:bg-[var(--social-bg)]'
+              }`}
+            >
+              <Bookmark
+                size={18}
+                fill={savedOnly ? 'currentColor' : 'none'}
+              />
+            </button>
+
+            <Link
+              to="/explore"
+              className="group ml-1 hidden items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-bold text-[#080D0B] transition hover:-translate-y-0.5 sm:inline-flex"
+            >
+              View all
+              <ArrowUpRight
+                size={14}
+                className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </Link>
           </div>
         </div>
 
-        {/* Six featured forecast cards */}
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {featuredForecasts.map((forecast, index) => {
-            const selected = selections[forecast.id]
+        {/* EXPANDABLE SEARCH */}
+        <AnimatePresence>
+          {searchOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0, y: -5 }}
+              animate={{ opacity: 1, height: 'auto', y: 0 }}
+              exit={{ opacity: 0, height: 0, y: -5 }}
+              className="overflow-hidden"
+            >
+              <div className="mb-5 flex h-11 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--social-bg)] px-4 transition focus-within:border-[var(--accent-border)]">
+                <Search
+                  size={16}
+                  className="shrink-0 text-[var(--text)]"
+                />
 
-            return (
-              <motion.article
-                key={forecast.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.4, delay: (index % 3) * 0.08 }}
-                className="group mx-auto w-full max-w-[390px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--social-bg)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--accent-border)]"
-              >
-                {/* Image */}
-                <div className="relative h-[140px] overflow-hidden bg-[var(--code-bg)]">
-                  <img
-                    src={forecast.image}
-                    alt={forecast.category}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
+                <input
+                  autoFocus
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search markets, topics or creators..."
+                  className="w-full bg-transparent text-sm text-[var(--text-h)] outline-none placeholder:text-[var(--text)]"
+                />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10" />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch('')}
+                    aria-label="Clear search"
+                    className="cursor-pointer text-[var(--text)] hover:text-[var(--text-h)]"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-                  <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[9px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
-                    {forecast.category}
-                  </span>
+        {/* CATEGORY NAVIGATION */}
+        <div className="mb-6 flex items-center gap-1 overflow-x-auto border-b border-[var(--border)] pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {categories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              onClick={() => {
+                setActiveCategory(category)
+                setSavedOnly(false)
+              }}
+              aria-pressed={activeCategory === category}
+              className={`shrink-0 cursor-pointer rounded-full px-4 py-2.5 text-xs font-semibold transition ${
+                activeCategory === category
+                  ? 'bg-[var(--social-bg)] text-[var(--text-h)]'
+                  : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
+              }`}
+            >
+              {category === 'All' && (
+                <Flame
+                  size={13}
+                  className="mr-1.5 inline text-[var(--accent)]"
+                />
+              )}
 
-                  <span className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/40 px-2.5 py-1 text-[9px] font-semibold text-white backdrop-blur-md">
-                    DEMO
-                  </span>
-                </div>
-
-                {/* Card content */}
-                <div className="p-4">
-                  <div className="flex items-center gap-2 text-[9px] text-[var(--text)]">
-                    <TrendingUp size={12} className="text-[var(--accent)]" />
-                    Forecast question
-                  </div>
-
-                  <h3 className="mt-2 min-h-[48px] text-[14px] font-semibold leading-[1.5] text-[var(--text-h)]">
-                    {forecast.question}
-                  </h3>
-
-                  {/* Community consensus */}
-                  <div className="mt-3">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-[9px] font-semibold text-[var(--text)]">
-                        Community consensus
-                      </span>
-                      <span className="text-[8px] text-[var(--text)]">
-                        Illustrative
-                      </span>
-                    </div>
-
-                    <div className="mb-1.5 flex items-center justify-between text-[10px] text-[var(--text)]">
-                      <span className="font-semibold text-[var(--text-h)]">
-                        Yes {forecast.yesPercentage}%
-                      </span>
-                      <span className="font-semibold text-[var(--text)]">
-                        No {forecast.noPercentage}%
-                      </span>
-                    </div>
-
-                    <div className="flex h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
-                      <div
-                        style={{ width: `${forecast.yesPercentage}%` }}
-                        className="h-full bg-[var(--accent)]"
-                      />
-                      <div
-                        style={{ width: `${forecast.noPercentage}%` }}
-                        className="h-full bg-[#64756D]"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Prediction buttons */}
-                  <div className="mt-4">
-                    <p className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-[var(--text)]">
-                      What's your prediction?
-                    </p>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleForecast(forecast.id, 'Yes')}
-                        aria-pressed={selected === 'Yes'}
-                        className={`flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg border text-[11px] font-bold transition-all duration-200 ${
-                          selected === 'Yes'
-                            ? 'border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--text-h)]'
-                            : 'border-[var(--border)] bg-transparent text-[var(--text)] hover:border-[var(--accent-border)] hover:bg-[var(--accent-bg)]'
-                        }`}
-                      >
-                        <CheckCircle2 size={13} />
-                        Yes
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleForecast(forecast.id, 'No')}
-                        aria-pressed={selected === 'No'}
-                        className={`flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg border text-[11px] font-bold transition-all duration-200 ${
-                          selected === 'No'
-                            ? 'border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--text-h)]'
-                            : 'border-[var(--border)] bg-transparent text-[var(--text)] hover:border-[var(--accent-border)] hover:bg-[var(--accent-bg)]'
-                        }`}
-                      >
-                        <ArrowDownRight size={13} />
-                        No
-                      </button>
-                    </div>
-
-                    <AnimatePresence mode="wait">
-                      {selected && (
-                        <motion.div
-                          key={selected}
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="mt-2 flex items-center gap-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] px-3 py-2">
-                            <CheckCircle2
-                              size={13}
-                              className="shrink-0 text-[var(--accent)]"
-                            />
-                            <p className="text-[9px] text-[var(--text)]">
-                              Demo: You selected <strong>{selected}</strong>. Not submitted.
-                            </p>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-
-                  {/* Metadata */}
-                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
-                    <div className="flex items-center gap-1.5 text-[9px] text-[var(--text)]">
-                      <Users size={11} />
-                      {forecast.participants.toLocaleString()} participants
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-[9px] text-[var(--text)]">
-                      <Clock3 size={11} />
-                      {forecast.deadline}
-                    </div>
-                  </div>
-
-                  {/* Creator */}
-                  <div className="mt-3 flex items-center justify-between">
-                    <div>
-                      <p className="text-[8px] text-[var(--text)]">
-                        Created by
-                      </p>
-                      <p className="mt-0.5 text-[10px] font-semibold text-[var(--text-h)]">
-                        {forecast.creator}
-                      </p>
-                    </div>
-
-                    <ArrowUpRight
-                      size={16}
-                      className="text-[var(--accent)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  </div>
-                </div>
-              </motion.article>
-            )
-          })}
+              {category}
+            </button>
+          ))}
         </div>
 
-        {/* Empty state */}
-        {featuredForecasts.length === 0 && (
-          <div className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--social-bg)] px-5 py-16 text-center">
-            <Search size={28} className="mx-auto text-[var(--text)]" />
+        {/* MARKET GRID HEADER */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
 
-            <h3 className="mt-4 text-lg font-semibold text-[var(--text-h)]">
-              No forecasts found
+            <h3 className="text-sm font-bold text-[var(--text-h)]">
+              {search
+                ? 'Search results'
+                : savedOnly
+                  ? 'Your bookmarks'
+                  : activeCategory === 'All'
+                    ? 'Trending markets'
+                    : activeCategory}
             </h3>
 
-            <p className="mt-2 text-sm text-[var(--text)]">
-              Try another search or choose a different category.
+            <span className="text-[10px] text-[var(--text)]">
+              {filteredForecasts.length} markets
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSortMode((current) =>
+                current === 'trending' ? 'latest' : 'trending',
+              )
+            }}
+            className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[var(--text)] transition hover:text-[var(--accent)]"
+          >
+            {sortMode === 'trending'
+              ? 'Trending'
+              : sortMode === 'latest'
+                ? 'Latest'
+                : 'Ending soon'}
+
+            <ChevronDown size={13} />
+          </button>
+        </div>
+
+        {/* MARKET CARDS */}
+        {displayedForecasts.length > 0 ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {displayedForecasts.map((forecast, index) => {
+              const isSaved = savedMarkets.includes(forecast.id)
+
+              return (
+                <motion.article
+                  key={forecast.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{
+                    duration: 0.3,
+                    delay: Math.min(index * 0.025, 0.2),
+                  }}
+                  className="group relative min-w-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-lg"
+                >
+                  {/* MARKET LINK */}
+                  <Link
+                    to={`/explore/${forecast.id}`}
+                    className="block"
+                  >
+                    {/* CARD TOP */}
+                    <div className="flex items-start gap-3 p-4 pb-3">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--social-bg)]">
+                        <img
+                          src={forecast.image}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
+                        />
+                      </div>
+
+                      <div className="min-w-0 flex-1 pr-6">
+                        <div className="mb-1.5 flex items-center gap-2">
+                          <span className="truncate text-[10px] font-semibold text-[var(--accent)]">
+                            {forecast.category}
+                          </span>
+
+                          {index === 0 && sortMode === 'trending' && (
+                            <span className="flex shrink-0 items-center gap-1 rounded-md bg-[var(--accent-bg)] px-1.5 py-0.5 text-[9px] font-bold text-[var(--accent)]">
+                              <Flame size={10} />
+                              HOT
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="line-clamp-2 text-sm font-bold leading-5 text-[var(--text-h)] transition group-hover:text-[var(--accent)]">
+                          {forecast.question}
+                        </h3>
+                      </div>
+                    </div>
+
+                    {/* COMMUNITY SENTIMENT */}
+                    <div className="px-4 pb-3">
+                      <div className="mb-3 flex items-center justify-between gap-3">
+                        <span className="text-xs font-medium text-[var(--text)]">
+                          Community sentiment
+                        </span>
+
+                        <span className="text-xs font-bold text-[var(--text-h)]">
+                          {forecast.yesPercentage}% YES
+                        </span>
+                      </div>
+
+                      <div className="mb-3 flex h-2 overflow-hidden rounded-full bg-red-500/20">
+                        <div
+                          className="h-full rounded-full bg-green-500 transition-all duration-500"
+                          style={{
+                            width: `${forecast.yesPercentage}%`,
+                          }}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="flex items-center justify-between rounded-lg border border-green-500/20 bg-green-500/[0.07] px-3 py-2.5 transition group-hover:bg-green-500/[0.11]">
+                          <span className="text-xs font-semibold text-green-500">
+                            Yes
+                          </span>
+
+                          <span className="text-sm font-bold text-green-500">
+                            {forecast.yesPercentage}%
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between rounded-lg border border-red-500/20 bg-red-500/[0.06] px-3 py-2.5 transition group-hover:bg-red-500/[0.10]">
+                          <span className="text-xs font-semibold text-red-400">
+                            No
+                          </span>
+
+                          <span className="text-sm font-bold text-red-400">
+                            {forecast.noPercentage}%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+
+                  {/* CARD FOOTER */}
+                  <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] px-4 py-3">
+                    <div className="flex min-w-0 items-center gap-3 text-[10px] text-[var(--text)]">
+                      <span className="flex items-center gap-1 whitespace-nowrap">
+                        <Users size={12} />
+                        {forecast.participants.toLocaleString()}
+                      </span>
+
+                      <span className="flex min-w-0 items-center gap-1 truncate">
+                        <Clock3 size={12} />
+
+                        <span className="truncate">
+                          {forecast.deadline}
+                        </span>
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      aria-label={
+                        isSaved ? 'Remove bookmark' : 'Save market'
+                      }
+                      aria-pressed={isSaved}
+                      onClick={() => toggleSaved(forecast.id)}
+                      className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition ${
+                        isSaved
+                          ? 'bg-[var(--accent-bg)] text-[var(--accent)]'
+                          : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
+                      }`}
+                    >
+                      <Bookmark
+                        size={16}
+                        fill={isSaved ? 'currentColor' : 'none'}
+                      />
+                    </button>
+                  </div>
+
+                  {/* VIEW MARKET */}
+                  <Link
+                    to={`/explore/${forecast.id}`}
+                    className="flex items-center justify-between border-t border-[var(--border)] px-4 py-2.5 text-[11px] font-semibold text-[var(--text)] transition group-hover:text-[var(--accent)]"
+                  >
+                    <span>View market</span>
+                    <ArrowUpRight size={14} />
+                  </Link>
+                </motion.article>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-[var(--border)] px-5 py-16 text-center">
+            <Search
+              size={28}
+              className="mx-auto text-[var(--text)] opacity-40"
+            />
+
+            <h3 className="mt-4 text-base font-bold text-[var(--text-h)]">
+              No markets found
+            </h3>
+
+            <p className="mt-2 text-xs text-[var(--text)]">
+              Try another search, category or filter.
             </p>
 
             <button
               type="button"
-              onClick={() => {
-                setSearchQuery('')
-                setActiveCategory('All')
-              }}
-              className="mt-5 cursor-pointer rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-5 py-2.5 text-xs font-semibold text-[var(--text-h)]"
+              onClick={clearFilters}
+              className="mt-4 cursor-pointer text-xs font-semibold text-[var(--accent)] hover:underline"
             >
               Clear filters
             </button>
           </div>
         )}
 
-        {/* Explore all button */}
-        <div className="mt-12 flex flex-col items-center gap-3">
+        {/* DEMO DATA NOTE */}
+        <p className="mt-5 text-center text-[10px] leading-5 text-[var(--text)]">
+          Market probabilities and participant figures are illustrative
+          sample data, not live market information.
+        </p>
+
+        {/* VIEW ALL MARKETS */}
+        <div className="mt-7 flex justify-center">
           <Link
             to="/explore"
-            className="group inline-flex h-12 cursor-pointer items-center justify-center gap-3 rounded-xl bg-[var(--accent)] px-7 text-sm font-bold text-[#080D0B] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(0,214,160,0.15)]"
+            className="group inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-xs font-bold text-[#080D0B] transition hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(0,214,160,0.15)]"
           >
-            Explore all forecasts
+            Explore all markets
+
             <ArrowRight
-              size={17}
+              size={15}
               className="transition-transform group-hover:translate-x-1"
             />
           </Link>
-
-          <p className="text-[10px] text-[var(--text)]">
-            Discover more questions across every category.
-          </p>
-        </div>
-
-        {/* Footer note */}
-        <div className="mt-8 text-center">
-          <p className="text-[10px] leading-6 text-[var(--text)]">
-            Sample forecasts and consensus figures are illustrative.
-            Your selections are only local demo interactions.
-          </p>
         </div>
       </div>
     </section>
