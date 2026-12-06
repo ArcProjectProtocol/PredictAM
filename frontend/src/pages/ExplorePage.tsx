@@ -52,6 +52,9 @@ type CategoryTopic = {
   keywords: string[]
 }
 
+const YES_COLOR = '#00D6A0'
+const NO_COLOR = '#EF4444'
+
 const CRYPTO_ASSETS: CryptoAsset[] = [
   {
     id: 'bitcoin',
@@ -303,9 +306,6 @@ type SidebarProps = {
   onClose?: () => void
 }
 
-const YES_COLOR = '#00D6A0'
-const NO_COLOR = '#EF4444'
-
 const categoryIcons: Record<string, ElementType> = {
   All: LayoutGrid,
   'AI & Technology': Cpu,
@@ -517,12 +517,10 @@ function ForecastCard({
   forecast,
   saved,
   onToggleSave,
-  featured = false,
 }: {
   forecast: ForecastItem
   saved: boolean
   onToggleSave: (id: number) => void
-  featured?: boolean
 }) {
   const navigate = useNavigate()
   const yes = Math.max(0, Math.min(100, forecast.yesPercentage))
@@ -532,147 +530,145 @@ function ForecastCard({
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -3 }}
+      whileHover={{ y: -2 }}
       transition={{ duration: 0.2 }}
-      className={`group overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] transition hover:border-[var(--accent)]/30 hover:shadow-[0_14px_45px_rgba(0,0,0,0.18)] ${
-        featured ? 'lg:grid lg:grid-cols-[1.1fr_0.9fr]' : ''
-      }`}
+      className="group overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--code-bg)] transition hover:border-[var(--accent)]/30 hover:shadow-[0_10px_30px_rgba(0,0,0,0.16)]"
     >
-      <div className={`relative ${featured ? 'min-h-[220px]' : 'h-40'}`}>
-        <img
-          src={forecast.image}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-          loading="lazy"
-        />
-
-        <div className="absolute inset-0 bg-gradient-to-t from-[#07100C] via-[#07100C]/35 to-transparent" />
-
-        <div className="absolute left-4 top-4 flex items-center gap-2">
-          <span className="rounded-lg border border-white/10 bg-black/45 px-2.5 py-1.5 text-[10px] font-bold text-white backdrop-blur-md">
-            {forecast.category}
-          </span>
-
-          {featured && (
-            <span className="flex items-center gap-1 rounded-lg border border-[var(--accent)]/30 bg-[#06251B]/80 px-2.5 py-1.5 text-[10px] font-bold text-[var(--accent)] backdrop-blur-md">
-              <Sparkles size={11} />
-              Featured
-            </span>
-          )}
-        </div>
-
-        <button
-          type="button"
-          aria-label={saved ? 'Remove saved market' : 'Save market'}
-          onClick={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            onToggleSave(forecast.id)
-          }}
-          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-black/45 text-white backdrop-blur-md transition hover:bg-black/70"
-        >
-          <Bookmark
-            size={16}
-            fill={saved ? YES_COLOR : 'none'}
-            color={saved ? YES_COLOR : 'currentColor'}
-          />
-        </button>
-
-        <div className="absolute bottom-4 left-4 right-4">
-          <p className="mb-2 flex items-center gap-2 text-[10px] font-medium text-white/65">
-            <span className="flex items-center gap-1">
-              <Users size={12} />
-              {forecast.participants.toLocaleString()} forecasts
-            </span>
-            <span className="h-1 w-1 rounded-full bg-white/40" />
-            <span className="flex items-center gap-1">
-              <Clock3 size={12} />
-              {getTimeRemaining(forecast.deadline)}
-            </span>
-          </p>
-
+      <div className="p-3">
+        <div className="flex items-start gap-3">
           <Link
             to={analysisPath}
-            className={`block font-bold leading-snug text-white transition group-hover:text-[var(--accent)] ${
-              featured ? 'text-xl sm:text-2xl' : 'text-base'
-            }`}
+            className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--social-bg)]"
+            aria-label={`View ${forecast.question}`}
           >
-            {forecast.question}
+            <img
+              src={forecast.image}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
+            />
           </Link>
+
+          <div className="min-w-0 flex-1">
+            <div className="mb-1 flex min-w-0 items-center gap-1.5">
+              <span className="truncate text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--accent)]">
+                {forecast.category}
+              </span>
+              <span className="h-1 w-1 shrink-0 rounded-full bg-[var(--text)] opacity-40" />
+              <span className="shrink-0 text-[9px] text-[var(--text)]">
+                {getTimeRemaining(forecast.deadline)}
+              </span>
+            </div>
+
+            <Link
+              to={analysisPath}
+              className="line-clamp-2 block text-[12px] font-bold leading-[1.45] text-[var(--text-h)] transition group-hover:text-[var(--accent)]"
+            >
+              {forecast.question}
+            </Link>
+          </div>
+
+          <button
+            type="button"
+            aria-label={saved ? 'Remove saved market' : 'Save market'}
+            onClick={() => onToggleSave(forecast.id)}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text)] transition hover:bg-[var(--social-bg)] hover:text-[var(--accent)]"
+          >
+            <Bookmark
+              size={15}
+              fill={saved ? YES_COLOR : 'none'}
+              color={saved ? YES_COLOR : 'currentColor'}
+            />
+          </button>
+        </div>
+
+        <div className="mt-3">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[var(--text)] opacity-60">
+              Community sentiment
+            </span>
+            <span className="text-[10px] font-bold tabular-nums text-[var(--text-h)]">
+              {yes}% <span className="font-medium text-[var(--text)]">YES</span>
+            </span>
+          </div>
+
+          <div className="flex h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
+            <div
+              className="h-full rounded-full transition-all"
+              style={{
+                width: `${yes}%`,
+                backgroundColor: YES_COLOR,
+              }}
+            />
+            <div
+              className="h-full rounded-full transition-all"
+              style={{
+                width: `${no}%`,
+                backgroundColor: NO_COLOR,
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              navigate(analysisPath, {
+                state: { selectedSide: 'YES' },
+              })
+            }
+            aria-label={`View analysis and select YES for ${forecast.question}`}
+            className="flex items-center justify-between rounded-lg border cursor-pointer border-[#00D6A0]/20 bg-[#00D6A0]/[0.06] px-2.5 py-2 text-left transition hover:border-[#00D6A0]/50 hover:bg-[#00D6A0]/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D6A0]"
+          >
+            <span className="text-[10px] font-bold text-[#00D6A0]">
+              YES
+            </span>
+            <span className="text-sm font-black tabular-nums text-[#00D6A0]">
+              {yes}%
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              navigate(analysisPath, {
+                state: { selectedSide: 'NO' },
+              })
+            }
+            aria-label={`View analysis and select NO for ${forecast.question}`}
+            className="flex items-center justify-between rounded-lg border cursor-pointer border-[#EF4444]/20 bg-[#EF4444]/[0.06] px-2.5 py-2 text-left transition hover:border-[#EF4444]/50 hover:bg-[#EF4444]/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]"
+          >
+            <span className="text-[10px] font-bold text-[#EF4444] cursor-pointer">
+              NO
+            </span>
+            <span className="text-sm font-black tabular-nums text-[#EF4444]">
+              {no}%
+            </span>
+          </button>
         </div>
       </div>
 
-      <div className={`p-4 ${featured ? 'flex flex-col justify-center p-5 lg:p-6' : ''}`}>
-        <div className="mb-3 flex items-center justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text)] opacity-55">
-            Current sentiment
+      <div className="flex items-center justify-between border-t border-[var(--border)] px-3 py-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex items-center gap-1 text-[9px] text-[var(--text)]">
+            <Users size={11} />
+            {forecast.participants.toLocaleString()}
           </span>
-          <span className="text-[10px] text-[var(--text)]">
-            by {forecast.creator}
+
+          <span className="flex min-w-0 items-center gap-1 truncate text-[9px] text-[var(--text)]">
+            <span className="truncate">by {forecast.creator}</span>
           </span>
-        </div>
-
-        <div className="mb-2 grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => navigate(analysisPath, { state: { selectedSide: 'YES' } })}
-            aria-label={`View analysis and select YES for ${forecast.question}`}
-            className="group/yes rounded-xl border border-[#00D6A0]/20 bg-[#00D6A0]/[0.06] p-3 text-left transition hover:border-[#00D6A0]/60 hover:bg-[#00D6A0]/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D6A0]"
-          >
-            <span className="block text-[10px] font-bold text-[#00D6A0]">
-              YES
-            </span>
-            <span className="mt-0.5 block text-2xl font-black tabular-nums text-[#00D6A0] transition group-hover/yes:scale-105">
-              {yes}%
-            </span>
-            <span className="mt-1 block text-[9px] font-semibold text-[#00D6A0]/65">
-              View YES analysis
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate(analysisPath, { state: { selectedSide: 'NO' } })}
-            aria-label={`View analysis and select NO for ${forecast.question}`}
-            className="group/no rounded-xl border border-[#EF4444]/20 bg-[#EF4444]/[0.06] p-3 text-right transition hover:border-[#EF4444]/60 hover:bg-[#EF4444]/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]"
-          >
-            <span className="block text-[10px] font-bold text-[#EF4444]">
-              NO
-            </span>
-            <span className="mt-0.5 block text-2xl font-black tabular-nums text-[#EF4444] transition group-hover/no:scale-105">
-              {no}%
-            </span>
-            <span className="mt-1 block text-[9px] font-semibold text-[#EF4444]/65">
-              View NO analysis
-            </span>
-          </button>
-        </div>
-
-        <div className="flex h-2 overflow-hidden rounded-full bg-[var(--border)]">
-          <div
-            className="h-full rounded-full transition-all"
-            style={{
-              width: `${yes}%`,
-              backgroundColor: YES_COLOR,
-            }}
-          />
-          <div
-            className="h-full rounded-full transition-all"
-            style={{
-              width: `${no}%`,
-              backgroundColor: NO_COLOR,
-            }}
-          />
         </div>
 
         <Link
           to={analysisPath}
-          className="mt-5 flex items-center justify-between rounded-xl border border-[var(--border)] px-3.5 py-3 text-xs font-bold text-[var(--text-h)] transition hover:border-[var(--accent)]/40 hover:bg-[var(--accent-bg)] hover:text-[var(--accent)]"
+          className="ml-2 flex shrink-0 items-center gap-1 text-[9px] font-bold text-[var(--accent)] transition hover:opacity-75"
         >
           View analysis
-          <ArrowUpRight size={15} />
+          <ArrowUpRight size={11} />
         </Link>
       </div>
     </motion.article>
@@ -837,21 +833,6 @@ export default function ExplorePage() {
       .slice(0, 6)
   }, [categories])
 
-  const showFeatured =
-    !savedOnly &&
-    !search.trim() &&
-    !selectedTopic &&
-    !selectedCrypto &&
-    filteredForecasts.length > 0
-
-  const featuredForecast = showFeatured
-    ? filteredForecasts[0]
-    : null
-
-  const marketForecasts = showFeatured
-    ? filteredForecasts.slice(1)
-    : filteredForecasts
-
   const toggleSaved = (id: number) => {
     setSavedMarkets((current) =>
       current.includes(id)
@@ -994,7 +975,7 @@ export default function ExplorePage() {
                   if (event.key === 'Escape') setSearch('')
                 }}
                 placeholder="Search forecasts, topics, or creators..."
-                className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-11 pr-11 text-sm text-[var(--text-h)] outline-none transition placeholder:text-[var(--text)]/40 focus:border-[var(--accent)]/50"
+                className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-11 pr-11  text-sm text-[var(--text-h)] outline-none transition placeholder:text-[var(--text)]/40 focus:border-[var(--accent)]/50"
               />
 
               {search && (
@@ -1029,7 +1010,7 @@ export default function ExplorePage() {
                   key={category}
                   type="button"
                   onClick={() => changeCategory(category)}
-                  className={`flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition ${
+                  className={`flex shrink-0 items-center gap-2 cursor-pointer hover:text-green-700 rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition ${
                     selected
                       ? 'border-[var(--accent)]/30 bg-[var(--accent-bg)] text-[var(--accent)]'
                       : 'border-[var(--border)] text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
@@ -1242,33 +1223,6 @@ export default function ExplorePage() {
               </div>
             )}
 
-            {featuredForecast && (
-              <div className="mb-7">
-                <div className="mb-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-                      Editor's discovery
-                    </p>
-                    <h2 className="mt-1 text-lg font-bold text-[var(--text-h)]">
-                      Featured forecast
-                    </h2>
-                  </div>
-
-                  <span className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--text)]">
-                    <Sparkles size={12} className="text-[var(--accent)]" />
-                    Explore
-                  </span>
-                </div>
-
-                <ForecastCard
-                  forecast={featuredForecast}
-                  saved={savedMarkets.includes(featuredForecast.id)}
-                  onToggleSave={toggleSaved}
-                  featured
-                />
-              </div>
-            )}
-
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text)] opacity-50">
@@ -1295,9 +1249,9 @@ export default function ExplorePage() {
               </div>
             </div>
 
-            {marketForecasts.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {marketForecasts.map((forecast) => (
+            {filteredForecasts.length > 0 ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+                {filteredForecasts.map((forecast) => (
                   <ForecastCard
                     key={forecast.id}
                     forecast={forecast}
