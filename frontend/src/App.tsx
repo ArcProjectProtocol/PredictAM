@@ -5,29 +5,33 @@ import HomePage from './pages/HomePage'
 import ExplorePage from './pages/ExplorePage'
 import ForecastDetailsPage from './pages/ForecastDetailsPage'
 import CryptoPage from './pages/CryptoPage'
+import DashboardPage from './pages/DashboardPage'
+import PortfolioPage from './pages/PortfolioPage'
 
 function App() {
   return (
     <Routes>
-      {/* Home */}
       <Route path="/" element={<HomePage />} />
 
-      {/* All forecasts */}
+      {/* Main Dashboard */}
+      <Route path="/dashboard" element={<DashboardPage />} />
+
+      {/* Dedicated Portfolio */}
+      <Route path="/portfolio" element={<PortfolioPage />} />
+
+      {/* Explore */}
       <Route path="/explore" element={<ExplorePage />} />
 
-      {/* Individual forecast details */}
+      {/* Forecast Details */}
       <Route
         path="/explore/forecast/:id"
         element={<ForecastDetailsPage />}
       />
 
-      {/* Dedicated category pages */}
-      <Route
-        path="/explore/crypto"
-        element={<CryptoPage />}
-      />
+      {/* Crypto */}
+      <Route path="/explore/crypto" element={<CryptoPage />} />
 
-      {/* Other categories — temporary fallback */}
+      {/* Other Categories */}
       <Route
         path="/explore/:categorySlug"
         element={<ExplorePage />}
