@@ -1,12 +1,6 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import type { ElementType } from 'react'
-import {
-  Link,
-  Navigate,
-  useNavigate,
-  useParams,
-} from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import {
   Search,
@@ -17,10 +11,8 @@ import {
   X,
   ArrowUpRight,
   Flame,
-  ChevronDown,
   LayoutGrid,
   Sparkles,
-  Globe2,
   Bitcoin,
   Trophy,
   BriefcaseBusiness,
@@ -31,20 +23,17 @@ import {
   Menu,
   Activity,
   ArrowRight,
-  ChartNoAxesCombined,
   Layers3,
   CircleHelp,
   Coins,
   TrendingUp,
+  Globe2,
 } from 'lucide-react'
 
 import Navbar from '../components/layout/Navbar'
 import Footer from '../components/layout/Footer'
 
-import {
-  forecasts,
-  forecastCategories,
-} from '../data/forecasts'
+import { forecasts } from '../data/forecasts'
 
 type SortMode = 'trending' | 'latest'
 
@@ -302,15 +291,11 @@ const CATEGORY_TOPICS: Record<string, CategoryTopic[]> = {
 }
 
 type SidebarProps = {
-  categories: string[]
   activeCategory: string
-  selectedCrypto: string | null
   selectedTopic: string | null
   savedOnly: boolean
   savedCount: number
   sortMode: SortMode
-  onCategoryChange: (category: string) => void
-  onCryptoChange: (assetId: string) => void
   onTopicChange: (topic: string) => void
   onSavedChange: () => void
   onSortChange: (mode: SortMode) => void
@@ -347,23 +332,16 @@ const preferredCategories = [
 ]
 
 function SidebarContent({
-  categories,
   activeCategory,
-  selectedCrypto,
   selectedTopic,
   savedOnly,
   savedCount,
   sortMode,
-  onCategoryChange,
-  onCryptoChange,
   onTopicChange,
   onSavedChange,
   onSortChange,
   onClose,
 }: SidebarProps) {
-  const cryptoExpanded =
-    activeCategory === 'Crypto & Finance' && !savedOnly
-
   const categoryTopics = CATEGORY_TOPICS[activeCategory] || []
 
   return (
@@ -390,299 +368,321 @@ function SidebarContent({
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={() => onCategoryChange('All')}
-        className={`mb-6 flex w-full items-center gap-3 rounded-xl px-3.5 py-3.5 text-left transition ${
-          activeCategory === 'All' && !savedOnly
-            ? 'border border-[var(--border)] bg-[var(--social-bg)] text-[var(--text-h)] shadow-sm'
-            : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-        }`}
-      >
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-bg)] text-[var(--accent)]">
-          <LayoutGrid size={17} />
-        </div>
-
-        <span className="flex-1 text-sm font-bold">All markets</span>
-
-        <span className="rounded-md bg-[var(--code-bg)] px-2 py-1 text-[10px] font-bold text-[var(--text)]">
-          All
-        </span>
-      </button>
-
-      <div className="mb-2 flex items-center justify-between px-3">
+      <div className="mb-2 mt-7 flex items-center justify-between px-3">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text)] opacity-50">
-          Categories
+          Your space
         </p>
       </div>
-
-      <div className="space-y-1">
-        {categories
-          .filter((category) => category !== 'All')
-          .map((category) => {
-            const Icon = categoryIcons[category] || LayoutGrid
-            const active =
-              activeCategory === category && !savedOnly
-
-            return (
-              <div key={category}>
-                <button
-                  type="button"
-                  onClick={() => onCategoryChange(category)}
-                  className={`group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left transition ${
-                    active
-                      ? 'bg-[var(--accent-bg)] text-[var(--accent)]'
-                      : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-                  }`}
-                >
-                  <Icon
-                    size={17}
-                    className="shrink-0 transition-transform group-hover:scale-110"
-                  />
-
-                  <span className="flex-1 text-xs font-semibold">
-                    {category}
-                  </span>
-
-                  {category === 'Crypto & Finance' && (
-                    <ChevronDown
-                      size={14}
-                      className={`transition-transform ${
-                        cryptoExpanded ? 'rotate-180' : ''
-                      }`}
-                    />
-                  )}
-
-                  {active && category !== 'Crypto & Finance' && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                  )}
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {category === 'Crypto & Finance' &&
-                    cryptoExpanded && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="ml-5 mt-1 space-y-1 border-l border-[var(--border)] py-1 pl-3">
-                          {CRYPTO_ASSETS.map((asset) => {
-                            const selected =
-                              selectedCrypto === asset.id
-
-                            return (
-                              <button
-                                key={asset.id}
-                                type="button"
-                                onClick={() =>
-                                  onCryptoChange(asset.id)
-                                }
-                                className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left transition ${
-                                  selected
-                                    ? 'bg-[var(--social-bg)] text-[var(--text-h)]'
-                                    : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-                                }`}
-                              >
-                                <span
-                                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm font-bold"
-                                  style={{
-                                    color: asset.color,
-                                    backgroundColor: `${asset.color}14`,
-                                  }}
-                                >
-                                  {asset.icon}
-                                </span>
-
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-[11px] font-semibold">
-                                    {asset.name}
-                                  </span>
-                                  <span className="block text-[9px] text-[var(--text)] opacity-60">
-                                    {asset.symbol}
-                                  </span>
-                                </span>
-
-                                {selected && (
-                                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                                )}
-                              </button>
-                            )
-                          })}
-                        </div>
-                      </motion.div>
-                    )}
-                </AnimatePresence>
-              </div>
-            )
-          })}
-      </div>
-
-      {/* CATEGORY-SPECIFIC TOPICS */}
-      {activeCategory !== 'All' && categoryTopics.length > 0 && (
-        <>
-          <div className="my-5 border-t border-[var(--border)]" />
-
-          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text)] opacity-50">
-            Explore topics
-          </p>
-
-          <div className="space-y-1">
-            {categoryTopics.map((topic) => {
-              const selected = selectedTopic === topic.label
-
-              return (
-                <button
-                  key={topic.label}
-                  type="button"
-                  onClick={() => onTopicChange(topic.label)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
-                    selected
-                      ? 'bg-[var(--accent-bg)] text-[var(--accent)]'
-                      : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-                  }`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                      selected
-                        ? 'bg-[var(--accent)]'
-                        : 'bg-[var(--text)] opacity-40'
-                    }`}
-                  />
-                  <span className="flex-1 text-[11px] font-medium">
-                    {topic.label}
-                  </span>
-                  {selected && <span className="text-[10px]">✓</span>}
-                </button>
-              )
-            })}
-          </div>
-        </>
-      )}
-
-      <div className="my-6 border-t border-[var(--border)]" />
-
-      <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text)] opacity-50">
-        Your markets
-      </p>
 
       <button
         type="button"
         onClick={onSavedChange}
-        className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-3 transition ${
+        className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left transition ${
           savedOnly
             ? 'bg-[var(--accent-bg)] text-[var(--accent)]'
             : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
         }`}
       >
-        <Bookmark size={17} fill={savedOnly ? 'currentColor' : 'none'} />
-
-        <span className="flex-1 text-left text-xs font-semibold">
+        <Bookmark size={17} />
+        <span className="flex-1 text-xs font-semibold">
           Saved markets
         </span>
-
-        <span className="rounded-md bg-[var(--code-bg)] px-2 py-1 text-[10px] font-bold">
+        <span className="rounded-md bg-[var(--code-bg)] px-2 py-1 text-[10px] font-bold text-[var(--text)]">
           {savedCount}
         </span>
       </button>
 
-      <button
-        type="button"
-        onClick={() => onSortChange('trending')}
-        className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-3 transition ${
-          sortMode === 'trending'
-            ? 'text-[var(--accent)]'
-            : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-        }`}
-      >
-        <Flame size={17} />
-        <span className="text-xs font-semibold">Trending markets</span>
-      </button>
+      <div className="mb-2 mt-7 px-3">
+        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text)] opacity-50">
+          Sort markets
+        </p>
+      </div>
 
-      <button
-        type="button"
-        onClick={() => onSortChange('latest')}
-        className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-3 transition ${
-          sortMode === 'latest'
-            ? 'text-[var(--accent)]'
-            : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-        }`}
-      >
-        <Sparkles size={17} />
-        <span className="text-xs font-semibold">Recently added</span>
-      </button>
+      <div className="grid grid-cols-2 gap-2 px-1">
+        <button
+          type="button"
+          onClick={() => onSortChange('trending')}
+          className={`flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-[11px] font-semibold transition ${
+            sortMode === 'trending'
+              ? 'bg-[var(--social-bg)] text-[var(--text-h)] ring-1 ring-[var(--border)]'
+              : 'text-[var(--text)] hover:bg-[var(--social-bg)]'
+          }`}
+        >
+          <Flame size={14} />
+          Trending
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSortChange('latest')}
+          className={`flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-[11px] font-semibold transition ${
+            sortMode === 'latest'
+              ? 'bg-[var(--social-bg)] text-[var(--text-h)] ring-1 ring-[var(--border)]'
+              : 'text-[var(--text)] hover:bg-[var(--social-bg)]'
+          }`}
+        >
+          <Clock3 size={14} />
+          Latest
+        </button>
+      </div>
+
+      {categoryTopics.length > 0 && !savedOnly && (
+        <div className="mt-7">
+          <div className="mb-3 flex items-center justify-between px-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text)] opacity-50">
+              Popular topics
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2 px-2">
+            {categoryTopics.map((topic) => (
+              <button
+                key={topic.label}
+                type="button"
+                onClick={() => onTopicChange(topic.label)}
+                className={`rounded-lg border px-2.5 py-2 text-[10px] font-semibold transition ${
+                  selectedTopic === topic.label
+                    ? 'border-[var(--accent)]/40 bg-[var(--accent-bg)] text-[var(--accent)]'
+                    : 'border-[var(--border)] text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
+                }`}
+              >
+                {topic.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="mt-auto pt-8">
-        <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] p-4">
-          <div className="mb-3 flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-bg)] text-[var(--accent)]">
-              <ChartNoAxesCombined size={17} />
-            </div>
-
-            <div>
-              <p className="text-xs font-bold text-[var(--text-h)]">
-                PredictAM
-              </p>
-              <p className="text-[9px] text-[var(--text)]">
-                Forecasting ecosystem
-              </p>
-            </div>
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-4">
+          <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-bg)] text-[var(--accent)]">
+            <Sparkles size={18} />
           </div>
 
-          <p className="text-[11px] leading-5 text-[var(--text)]">
-            Create the question. Make your forecast. Build your reputation.
+          <h3 className="text-xs font-bold text-[var(--text-h)]">
+            Your insight matters
+          </h3>
+
+          <p className="mt-1.5 text-[10px] leading-relaxed text-[var(--text)]">
+            Explore questions, make forecasts, and build a track record
+            through evidence-backed insights.
           </p>
 
-          <div className="mt-3 flex items-center gap-1.5 text-[10px] font-semibold text-[var(--accent)]">
-            <Activity size={12} />
-            Explore the possibilities
-          </div>
+          <Link
+            to="/create"
+            className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 py-2.5 text-[10px] font-bold text-[#06120D] transition hover:brightness-110"
+          >
+            Create a forecast
+            <ArrowUpRight size={13} />
+          </Link>
         </div>
       </div>
     </div>
   )
 }
 
-function ExplorePage() {
-  const navigate = useNavigate()
+type ForecastItem = (typeof forecasts)[number]
+
+function getForecastDate(forecast: ForecastItem) {
+  const timestamp = new Date(forecast.deadline).getTime()
+  return Number.isNaN(timestamp) ? 0 : timestamp
+}
+
+function getForecastText(forecast: ForecastItem) {
+  return `${forecast.question} ${forecast.category} ${forecast.creator}`.toLowerCase()
+}
+
+function getTimeRemaining(deadline: string) {
+  const difference = new Date(deadline).getTime() - Date.now()
+
+  if (Number.isNaN(difference)) return 'Time not set'
+  if (difference <= 0) return 'Ended'
+
+  const days = Math.floor(difference / (1000 * 60 * 60 * 24))
+  const hours = Math.floor(
+    (difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+  )
+
+  if (days > 0) return `${days}d ${hours}h left`
+
+  const minutes = Math.floor(
+    (difference % (1000 * 60 * 60)) / (1000 * 60),
+  )
+
+  if (hours > 0) return `${hours}h ${minutes}m left`
+
+  return `${minutes}m left`
+}
+
+function ForecastCard({
+  forecast,
+  saved,
+  onToggleSave,
+  featured = false,
+}: {
+  forecast: ForecastItem
+  saved: boolean
+  onToggleSave: (id: number) => void
+  featured?: boolean
+}) {
+  const yes = Math.max(0, Math.min(100, forecast.yesPercentage))
+  const no = 100 - yes
+
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.2 }}
+      className={`group overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] transition hover:border-[var(--accent)]/30 hover:shadow-[0_14px_45px_rgba(0,0,0,0.18)] ${
+        featured ? 'lg:grid lg:grid-cols-[1.1fr_0.9fr]' : ''
+      }`}
+    >
+      <div className={`relative ${featured ? 'min-h-[220px]' : 'h-40'}`}>
+        <img
+          src={forecast.image}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+          loading="lazy"
+        />
+
+        <div className="absolute inset-0 bg-gradient-to-t from-[#07100C] via-[#07100C]/35 to-transparent" />
+
+        <div className="absolute left-4 top-4 flex items-center gap-2">
+          <span className="rounded-lg border border-white/10 bg-black/45 px-2.5 py-1.5 text-[10px] font-bold text-white backdrop-blur-md">
+            {forecast.category}
+          </span>
+
+          {featured && (
+            <span className="flex items-center gap-1 rounded-lg border border-[var(--accent)]/30 bg-[#06251B]/80 px-2.5 py-1.5 text-[10px] font-bold text-[var(--accent)] backdrop-blur-md">
+              <Sparkles size={11} />
+              Featured
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          aria-label={saved ? 'Remove saved market' : 'Save market'}
+          onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            onToggleSave(forecast.id)
+          }}
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-black/45 text-white backdrop-blur-md transition hover:bg-black/70"
+        >
+          <Bookmark
+            size={16}
+            fill={saved ? YES_COLOR : 'none'}
+            color={saved ? YES_COLOR : 'currentColor'}
+          />
+        </button>
+
+        <div className="absolute bottom-4 left-4 right-4">
+          <p className="mb-2 flex items-center gap-2 text-[10px] font-medium text-white/65">
+            <span className="flex items-center gap-1">
+              <Users size={12} />
+              {forecast.participants.toLocaleString()} forecasts
+            </span>
+            <span className="h-1 w-1 rounded-full bg-white/40" />
+            <span className="flex items-center gap-1">
+              <Clock3 size={12} />
+              {getTimeRemaining(forecast.deadline)}
+            </span>
+          </p>
+
+          <Link
+            to={`/explore/forecast/${forecast.id}`}
+            className={`block font-bold leading-snug text-white transition group-hover:text-[var(--accent)] ${
+              featured ? 'text-xl sm:text-2xl' : 'text-base'
+            }`}
+          >
+            {forecast.question}
+          </Link>
+        </div>
+      </div>
+
+      <div className={`p-4 ${featured ? 'flex flex-col justify-center p-5 lg:p-6' : ''}`}>
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text)] opacity-55">
+            Current sentiment
+          </span>
+          <span className="text-[10px] text-[var(--text)]">
+            by {forecast.creator}
+          </span>
+        </div>
+
+        <div className="mb-2 flex items-end justify-between">
+          <div>
+            <p className="text-[10px] font-semibold text-[var(--text)]">
+              YES
+            </p>
+            <p className="text-2xl font-black tabular-nums text-[#00D6A0]">
+              {yes}%
+            </p>
+          </div>
+
+          <div className="text-right">
+            <p className="text-[10px] font-semibold text-[var(--text)]">
+              NO
+            </p>
+            <p className="text-2xl font-black tabular-nums text-[#EF4444]">
+              {no}%
+            </p>
+          </div>
+        </div>
+
+        <div className="flex h-2 overflow-hidden rounded-full bg-[var(--border)]">
+          <div
+            className="h-full rounded-full transition-all"
+            style={{
+              width: `${yes}%`,
+              backgroundColor: YES_COLOR,
+            }}
+          />
+          <div
+            className="h-full rounded-full transition-all"
+            style={{
+              width: `${no}%`,
+              backgroundColor: NO_COLOR,
+            }}
+          />
+        </div>
+
+        <Link
+          to={`/explore/forecast/${forecast.id}`}
+          className="mt-5 flex items-center justify-between rounded-xl border border-[var(--border)] px-3.5 py-3 text-xs font-bold text-[var(--text-h)] transition hover:border-[var(--accent)]/40 hover:bg-[var(--accent-bg)] hover:text-[var(--accent)]"
+        >
+          View analysis
+          <ArrowUpRight size={15} />
+        </Link>
+      </div>
+    </motion.article>
+  )
+}
+
+export default function ExplorePage() {
   const { categorySlug } = useParams()
+  const navigate = useNavigate()
 
   const [search, setSearch] = useState('')
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [selectedCrypto, setSelectedCrypto] = useState<string | null>(null)
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null)
-  const [sortMode, setSortMode] = useState<SortMode>('trending')
-  const [showFilters, setShowFilters] = useState(false)
+  const [selectedCrypto, setSelectedCrypto] = useState<string | null>(null)
   const [savedOnly, setSavedOnly] = useState(false)
   const [savedMarkets, setSavedMarkets] = useState<number[]>([])
+  const [sortMode, setSortMode] = useState<SortMode>('trending')
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
 
   const activeCategory = categorySlug
     ? SLUG_CATEGORIES[categorySlug] || 'All'
     : 'All'
 
-  const validCategorySlug =
-    !categorySlug || Boolean(SLUG_CATEGORIES[categorySlug])
-
-  const categories = useMemo(() => {
-    return preferredCategories.filter(
-      (category) =>
-        category === 'All' || forecastCategories.includes(category),
-    )
-  }, [])
-
-  // Keep local filters synchronized when the URL changes.
-  // Opening /explore/crypto now shows all crypto forecasts.
   useEffect(() => {
     setSelectedTopic(null)
     setSavedOnly(false)
     setSearch('')
-    setSearchOpen(false)
 
-    // Do not automatically select Bitcoin when entering Crypto & Finance.
-    // Preserve an asset selection while staying in the crypto category.
     if (categorySlug !== 'crypto') {
       setSelectedCrypto(null)
     }
@@ -690,89 +690,164 @@ function ExplorePage() {
     setMobileSidebarOpen(false)
   }, [categorySlug])
 
-  const activeAsset = CRYPTO_ASSETS.find(
-    (asset) => asset.id === selectedCrypto,
-  )
+  const categories = useMemo(() => {
+    const available = Array.from(
+      new Set(forecasts.map((forecast) => forecast.category)),
+    )
 
-  const activeTopic = CATEGORY_TOPICS[activeCategory]?.find(
-    (topic) => topic.label === selectedTopic,
-  )
+    return [
+      'All',
+      ...preferredCategories.filter(
+        (category) =>
+          category !== 'All' && available.includes(category),
+      ),
+      ...available.filter(
+        (category) => !preferredCategories.includes(category),
+      ),
+    ]
+  }, [])
 
-  const filteredForecasts = useMemo(() => {
-    const searchTerm = search.toLowerCase().trim()
+  const categoryForecasts = useMemo(() => {
+    if (activeCategory === 'All') return forecasts
 
-    let results = forecasts.filter((forecast) => {
-      const question = forecast.question.toLowerCase()
-      const category = forecast.category.toLowerCase()
-      const creator = forecast.creator.toLowerCase()
-
-      const matchesCategory =
-        activeCategory === 'All' ||
-        forecast.category === activeCategory
-
-      const matchesCrypto =
-        activeCategory !== 'Crypto & Finance' ||
-        !selectedCrypto ||
-        CRYPTO_ASSETS.find((asset) => asset.id === selectedCrypto)
-          ?.keywords.some((keyword) => question.includes(keyword))
-
-      const matchesTopic =
-        !activeTopic ||
-        activeTopic.keywords.some(
-          (keyword) =>
-            question.includes(keyword.toLowerCase()) ||
-            category.includes(keyword.toLowerCase()),
-        )
-
-      const matchesSearch =
-        question.includes(searchTerm) ||
-        category.includes(searchTerm) ||
-        creator.includes(searchTerm)
-
-      const matchesSaved =
-        !savedOnly || savedMarkets.includes(forecast.id)
-
-      return (
-        matchesCategory &&
-        matchesCrypto &&
-        matchesTopic &&
-        matchesSearch &&
-        matchesSaved
+    if (activeCategory === 'Crypto & Finance') {
+      return forecasts.filter((forecast) =>
+        ['Crypto & Finance', 'Crypto', 'Finance'].includes(
+          forecast.category,
+        ),
       )
-    })
-
-    if (sortMode === 'trending') {
-      results = [...results].sort(
-        (a, b) => b.participants - a.participants,
-      )
-    } else {
-      results = [...results].reverse()
     }
 
-    return results
+    return forecasts.filter(
+      (forecast) => forecast.category === activeCategory,
+    )
+  }, [activeCategory])
+
+  const filteredForecasts = useMemo(() => {
+    let result = [...categoryForecasts]
+
+    if (savedOnly) {
+      result = result.filter((forecast) =>
+        savedMarkets.includes(forecast.id),
+      )
+    }
+
+    if (selectedTopic) {
+      const topic = (
+        CATEGORY_TOPICS[activeCategory] || []
+      ).find((item) => item.label === selectedTopic)
+
+      if (topic) {
+        result = result.filter((forecast) => {
+          const content = getForecastText(forecast)
+
+          return topic.keywords.some((keyword) =>
+            content.includes(keyword.toLowerCase()),
+          )
+        })
+      }
+    }
+
+    if (selectedCrypto) {
+      const asset = CRYPTO_ASSETS.find(
+        (item) => item.id === selectedCrypto,
+      )
+
+      if (asset) {
+        result = result.filter((forecast) => {
+          const content = getForecastText(forecast)
+
+          return asset.keywords.some((keyword) =>
+            content.includes(keyword.toLowerCase()),
+          )
+        })
+      }
+    }
+
+    if (search.trim()) {
+      const query = search.toLowerCase().trim()
+
+      result = result.filter((forecast) =>
+        getForecastText(forecast).includes(query),
+      )
+    }
+
+    if (sortMode === 'trending') {
+      result.sort((a, b) => b.participants - a.participants)
+    } else {
+      result.sort(
+        (a, b) => getForecastDate(b) - getForecastDate(a),
+      )
+    }
+
+    return result
   }, [
-    activeCategory,
-    selectedCrypto,
-    activeTopic,
-    search,
-    sortMode,
+    categoryForecasts,
     savedOnly,
     savedMarkets,
+    selectedTopic,
+    selectedCrypto,
+    search,
+    sortMode,
+    activeCategory,
   ])
 
+  const discoveryForecasts = useMemo(
+    () =>
+      [...categoryForecasts]
+        .sort((a, b) => b.participants - a.participants)
+        .slice(0, 4),
+    [categoryForecasts],
+  )
+
+  const discoveryCategories = useMemo(() => {
+    return categories
+      .filter((category) => category !== 'All')
+      .map((category) => ({
+        name: category,
+        count:
+          category === 'Crypto & Finance'
+            ? forecasts.filter((forecast) =>
+                ['Crypto & Finance', 'Crypto', 'Finance'].includes(
+                  forecast.category,
+                ),
+              ).length
+            : forecasts.filter(
+                (forecast) => forecast.category === category,
+              ).length,
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6)
+  }, [categories])
+
+  const showFeatured =
+    !savedOnly &&
+    !search.trim() &&
+    !selectedTopic &&
+    !selectedCrypto &&
+    filteredForecasts.length > 0
+
+  const featuredForecast = showFeatured
+    ? filteredForecasts[0]
+    : null
+
+  const marketForecasts = showFeatured
+    ? filteredForecasts.slice(1)
+    : filteredForecasts
+
   const toggleSaved = (id: number) => {
-    setSavedMarkets((previous) =>
-      previous.includes(id)
-        ? previous.filter((item) => item !== id)
-        : [...previous, id],
+    setSavedMarkets((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
     )
   }
 
   const changeCategory = (category: string) => {
-    setSavedOnly(false)
     setSelectedTopic(null)
-    setSearch('')
     setSelectedCrypto(null)
+    setSavedOnly(false)
+    setSearch('')
     setMobileSidebarOpen(false)
 
     if (category === 'All') {
@@ -780,756 +855,632 @@ function ExplorePage() {
       return
     }
 
-    const slug = CATEGORY_SLUGS[category]
+    const slug =
+      CATEGORY_SLUGS[category] ||
+      category.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
-    if (slug) {
-      navigate(`/explore/${slug}`)
-    }
-  }
-
-  const changeCrypto = (assetId: string) => {
-    setSelectedCrypto(assetId)
-    setSelectedTopic(null)
-    setSavedOnly(false)
-    setMobileSidebarOpen(false)
-
-    if (categorySlug !== 'crypto') {
-      navigate('/explore/crypto')
-    }
+    navigate(`/explore/${slug}`)
   }
 
   const changeTopic = (topic: string) => {
     setSelectedTopic((current) =>
       current === topic ? null : topic,
     )
+    setSelectedCrypto(null)
     setSavedOnly(false)
-    setMobileSidebarOpen(false)
   }
 
-  // Clearing filters inside Crypto & Finance restores ALL crypto forecasts.
+  const changeCrypto = (assetId: string) => {
+    setSelectedCrypto((current) =>
+      current === assetId ? null : assetId,
+    )
+    setSelectedTopic(null)
+    setSavedOnly(false)
+  }
+
   const clearFilters = () => {
     setSearch('')
     setSelectedTopic(null)
     setSelectedCrypto(null)
-    setSortMode('trending')
     setSavedOnly(false)
+    setSortMode('trending')
+
+    if (activeCategory !== 'All') {
+      navigate('/explore')
+    }
   }
 
   const sidebarProps: SidebarProps = {
-    categories,
     activeCategory,
-    selectedCrypto,
     selectedTopic,
     savedOnly,
     savedCount: savedMarkets.length,
     sortMode,
-    onCategoryChange: changeCategory,
-    onCryptoChange: changeCrypto,
     onTopicChange: changeTopic,
     onSavedChange: () => {
-      setSavedOnly((value) => !value)
+      setSavedOnly((current) => !current)
+      setSelectedTopic(null)
+      setSelectedCrypto(null)
       setMobileSidebarOpen(false)
     },
-    onSortChange: (mode) => {
-      setSortMode(mode)
-      setMobileSidebarOpen(false)
-    },
+    onSortChange: setSortMode,
+    onClose: () => setMobileSidebarOpen(false),
   }
 
-  const pageTitle = savedOnly
-    ? 'Saved markets'
-    : activeCategory === 'All'
-      ? 'Explore markets'
-      : activeCategory === 'Crypto & Finance' && activeAsset
-        ? `${activeAsset.name} markets`
-        : activeCategory
+  const activeCrypto = CRYPTO_ASSETS.find(
+    (asset) => asset.id === selectedCrypto,
+  )
 
-  if (!validCategorySlug) {
-    return <Navigate to="/explore" replace />
-  }
+  const activeFilters =
+    Boolean(search.trim()) ||
+    Boolean(selectedTopic) ||
+    Boolean(selectedCrypto) ||
+    savedOnly
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[var(--bg)]">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <Navbar />
 
-      <div className="mx-auto max-w-[1900px] px-3 pb-12 pt-5 sm:px-5 lg:px-7 xl:px-8">
-        <div className="flex items-start gap-6 xl:gap-8">
-          {/* DESKTOP SIDEBAR */}
-          <aside className="sticky top-24 hidden h-[calc(100vh-112px)] w-[220px] shrink-0 overflow-y-auto border-r border-[var(--border)] pr-5 scrollbar-none lg:block xl:w-[235px]">
-            <SidebarContent {...sidebarProps} />
+      <main className="mx-auto max-w-[1600px] px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div>
+            <div className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+              PredictAM discovery
+            </div>
+
+            <h1 className="text-3xl font-black tracking-tight text-[var(--text-h)] sm:text-4xl">
+              Explore forecasts
+            </h1>
+
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text)]">
+              Discover questions shaping the future. Explore different
+              perspectives and build your forecasting reputation.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] px-4 py-3 sm:flex">
+              <Activity size={16} className="text-[var(--accent)]" />
+              <div>
+                <p className="text-[10px] text-[var(--text)]">
+                  Available forecasts
+                </p>
+                <p className="text-sm font-bold text-[var(--text-h)]">
+                  {forecasts.length}
+                </p>
+              </div>
+            </div>
+
+            <Link
+              to="/create"
+              className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-xs font-bold text-[#06120D] transition hover:brightness-110"
+            >
+              Create forecast
+              <ArrowUpRight size={15} />
+            </Link>
+          </div>
+        </div>
+
+        <div className="mb-7 rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-3 sm:p-4">
+          <div className="flex flex-col gap-3 lg:flex-row">
+            <div className="relative flex-1">
+              <Search
+                size={17}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text)] opacity-50"
+              />
+
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    setSearch('')
+                  }
+                }}
+                placeholder="Search forecasts, topics, or creators..."
+                className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-11 pr-11 text-sm text-[var(--text-h)] outline-none transition placeholder:text-[var(--text)]/40 focus:border-[var(--accent)]/50"
+              />
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label="Clear search"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--text)] transition hover:text-[var(--text-h)]"
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[var(--border)] px-4 text-xs font-bold text-[var(--text-h)] transition hover:bg-[var(--social-bg)] xl:hidden"
+            >
+              <Menu size={16} />
+              Browse categories
+            </button>
+          </div>
+
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            {categories.map((category) => {
+              const Icon = categoryIcons[category] || Layers3
+              const selected = activeCategory === category
+
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => changeCategory(category)}
+                  className={`flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition ${
+                    selected
+                      ? 'border-[var(--accent)]/30 bg-[var(--accent-bg)] text-[var(--accent)]'
+                      : 'border-[var(--border)] text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
+                  }`}
+                >
+                  <Icon size={14} />
+                  {category}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[220px_minmax(0,1fr)_260px]">
+          <aside className="hidden xl:block">
+            <div className="sticky top-24 rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-3">
+              <SidebarContent {...sidebarProps} onClose={undefined} />
+
+              {activeCategory === 'Crypto & Finance' && (
+                <div className="mt-7 border-t border-[var(--border)] pt-5">
+                  <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text)] opacity-50">
+                    Crypto assets
+                  </p>
+
+                  <div className="space-y-1">
+                    {CRYPTO_ASSETS.map((asset) => (
+                      <button
+                        key={asset.id}
+                        type="button"
+                        onClick={() => changeCrypto(asset.id)}
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                          selectedCrypto === asset.id
+                            ? 'bg-[var(--accent-bg)]'
+                            : 'hover:bg-[var(--social-bg)]'
+                        }`}
+                      >
+                        <span
+                          className="flex h-7 w-7 items-center justify-center rounded-lg text-sm font-bold"
+                          style={{
+                            color: asset.color,
+                            backgroundColor: `${asset.color}18`,
+                          }}
+                        >
+                          {asset.icon}
+                        </span>
+
+                        <span className="flex-1 text-xs font-semibold text-[var(--text-h)]">
+                          {asset.name}
+                        </span>
+
+                        <span className="text-[10px] text-[var(--text)]">
+                          {asset.symbol}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </aside>
 
-          {/* MAIN CONTENT */}
-          <div className="min-w-0 flex-1">
-            {/* TOP HEADER */}
-            <section className="mb-6">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <button
-                    type="button"
-                    aria-label="Open market navigation"
-                    onClick={() => setMobileSidebarOpen(true)}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--code-bg)] text-[var(--text-h)] transition hover:border-[var(--accent)] lg:hidden"
-                  >
-                    <Menu size={19} />
-                  </button>
+          <AnimatePresence>
+            {mobileSidebarOpen && (
+              <>
+                <motion.button
+                  type="button"
+                  aria-label="Close category menu"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setMobileSidebarOpen(false)}
+                  className="fixed inset-0 z-40 bg-black/70 xl:hidden"
+                />
 
-                  <div className="min-w-0">
-                    <div className="mb-1 flex items-center gap-2">
-                      <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent)]" />
-                        Discover
-                      </span>
-                    </div>
+                <motion.aside
+                  initial={{ x: '-100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '-100%' }}
+                  transition={{ type: 'spring', damping: 28 }}
+                  className="fixed inset-y-0 left-0 z-50 w-[300px] max-w-[85vw] overflow-y-auto border-r border-[var(--border)] bg-[var(--bg)] p-4 xl:hidden"
+                >
+                  <SidebarContent {...sidebarProps} />
 
-                    <h1 className="truncate text-xl font-bold tracking-tight text-[var(--text-h)] sm:text-2xl lg:text-3xl">
-                      {pageTitle}
-                    </h1>
+                  {activeCategory === 'Crypto & Finance' && (
+                    <div className="mt-7 border-t border-[var(--border)] pt-5">
+                      <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text)] opacity-50">
+                        Crypto assets
+                      </p>
 
-                    <p className="mt-1 hidden text-xs text-[var(--text)] sm:block">
-                      Discover possibilities and explore what happens next.
-                    </p>
-                  </div>
-                </div>
-
-                {/* HEADER ACTIONS */}
-                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                  <button
-                    type="button"
-                    aria-label="Search markets"
-                    onClick={() => setSearchOpen((value) => !value)}
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl border transition ${
-                      searchOpen
-                        ? 'border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--accent)]'
-                        : 'border-transparent text-[var(--text)] hover:border-[var(--border)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-                    }`}
-                  >
-                    {searchOpen ? <X size={18} /> : <Search size={18} />}
-                  </button>
-
-                  <div className="relative">
-                    <button
-                      type="button"
-                      aria-label="Market filters"
-                      onClick={() => setShowFilters((value) => !value)}
-                      className={`flex h-10 w-10 items-center justify-center rounded-xl border transition ${
-                        showFilters
-                          ? 'border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--accent)]'
-                          : 'border-transparent text-[var(--text)] hover:border-[var(--border)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-                      }`}
-                    >
-                      <SlidersHorizontal size={18} />
-                    </button>
-
-                    <AnimatePresence>
-                      {showFilters && (
-                        <>
-                          <button
-                            type="button"
-                            aria-label="Close filters"
-                            onClick={() => setShowFilters(false)}
-                            className="fixed inset-0 z-30 cursor-default"
-                          />
-
-                          <motion.div
-                            initial={{ opacity: 0, y: 8, scale: 0.97 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                            className="absolute right-0 top-12 z-40 w-56 rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-2 shadow-2xl"
-                          >
-                            <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text)] opacity-60">
-                              Sort markets
-                            </p>
-
-                            {[
-                              {
-                                value: 'trending',
-                                label: 'Trending',
-                                icon: Flame,
-                              },
-                              {
-                                value: 'latest',
-                                label: 'Recently added',
-                                icon: Sparkles,
-                              },
-                            ].map((option) => {
-                              const Icon = option.icon
-
-                              return (
-                                <button
-                                  key={option.value}
-                                  type="button"
-                                  onClick={() => {
-                                    setSortMode(option.value as SortMode)
-                                    setShowFilters(false)
-                                  }}
-                                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs transition ${
-                                    sortMode === option.value
-                                      ? 'bg-[var(--accent-bg)] font-semibold text-[var(--accent)]'
-                                      : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-                                  }`}
-                                >
-                                  <Icon size={15} />
-                                  <span className="flex-1">
-                                    {option.label}
-                                  </span>
-                                  {sortMode === option.value && <span>✓</span>}
-                                </button>
-                              )
-                            })}
-                          </motion.div>
-                        </>
-                      )}
-                    </AnimatePresence>
-                  </div>
-
-                  <button
-                    type="button"
-                    aria-label="Show saved markets"
-                    onClick={() => setSavedOnly((value) => !value)}
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl border transition ${
-                      savedOnly
-                        ? 'border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--accent)]'
-                        : 'border-transparent text-[var(--text)] hover:border-[var(--border)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-                    }`}
-                  >
-                    <Bookmark
-                      size={18}
-                      fill={savedOnly ? 'currentColor' : 'none'}
-                    />
-                  </button>
-                </div>
-              </div>
-
-              {/* SEARCH */}
-              <AnimatePresence>
-                {searchOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0, y: -5 }}
-                    animate={{ opacity: 1, height: 'auto', y: 0 }}
-                    exit={{ opacity: 0, height: 0, y: -5 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="mt-5 flex h-12 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--code-bg)] px-4 transition focus-within:border-[var(--accent)]">
-                      <Search
-                        size={17}
-                        className="shrink-0 text-[var(--text)]"
-                      />
-
-                      <input
-                        autoFocus
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search markets, topics or creators..."
-                        className="w-full bg-transparent text-sm text-[var(--text-h)] outline-none placeholder:text-[var(--text)]"
-                      />
-
-                      {search && (
+                      {CRYPTO_ASSETS.map((asset) => (
                         <button
+                          key={asset.id}
                           type="button"
-                          onClick={() => setSearch('')}
-                          className="text-[var(--text)] transition hover:text-[var(--text-h)]"
+                          onClick={() => {
+                            changeCrypto(asset.id)
+                            setMobileSidebarOpen(false)
+                          }}
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-[var(--social-bg)]"
                         >
-                          <X size={16} />
-                        </button>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </section>
-
-            {/* CATEGORY NAVIGATION */}
-            <section className="mb-6">
-              <div className="flex items-center gap-2 overflow-x-auto border-b border-[var(--border)] pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {categories.map((category) => {
-                  const active =
-                    activeCategory === category && !savedOnly
-
-                  return (
-                    <button
-                      key={category}
-                      type="button"
-                      onClick={() => changeCategory(category)}
-                      className={`shrink-0 cursor-pointer rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
-                        active
-                          ? 'bg-[var(--social-bg)] text-[var(--text-h)]'
-                          : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  )
-                })}
-              </div>
-
-              {/* CRYPTO ASSET SELECTOR */}
-              <AnimatePresence>
-                {activeCategory === 'Crypto & Finance' && !savedOnly && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0, y: -5 }}
-                    animate={{ opacity: 1, height: 'auto', y: 0 }}
-                    exit={{ opacity: 0, height: 0, y: -5 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="flex items-center gap-2 overflow-x-auto py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      {CRYPTO_ASSETS.map((asset) => {
-                        const selected = selectedCrypto === asset.id
-
-                        return (
-                          <button
-                            key={asset.id}
-                            type="button"
-                            onClick={() => changeCrypto(asset.id)}
-                            className={`flex shrink-0 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 transition ${
-                              selected
-                                ? 'border-[var(--accent)] bg-[var(--accent-bg)]'
-                                : 'border-[var(--border)] bg-[var(--code-bg)] hover:border-[var(--accent-border)]'
-                            }`}
+                          <span
+                            style={{ color: asset.color }}
+                            className="text-lg font-bold"
                           >
-                            <span
-                              className="flex h-7 w-7 items-center justify-center rounded-lg text-sm font-bold"
-                              style={{
-                                color: asset.color,
-                                backgroundColor: `${asset.color}14`,
-                              }}
-                            >
-                              {asset.icon}
-                            </span>
-
-                            <span className="text-left">
-                              <span
-                                className={`block text-xs font-bold ${
-                                  selected
-                                    ? 'text-[var(--accent)]'
-                                    : 'text-[var(--text-h)]'
-                                }`}
-                              >
-                                {asset.symbol}
-                              </span>
-                              <span className="block text-[9px] text-[var(--text)]">
-                                {asset.name}
-                              </span>
-                            </span>
-                          </button>
-                        )
-                      })}
+                            {asset.icon}
+                          </span>
+                          <span className="text-xs font-semibold text-[var(--text-h)]">
+                            {asset.name}
+                          </span>
+                          <span className="ml-auto text-[10px] text-[var(--text)]">
+                            {asset.symbol}
+                          </span>
+                        </button>
+                      ))}
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </section>
+                  )}
+                </motion.aside>
+              </>
+            )}
+          </AnimatePresence>
 
-            {/* MARKET OVERVIEW */}
-            <section className="mb-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] p-3.5 sm:p-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="text-[10px] font-semibold text-[var(--text)] sm:text-xs">
-                    Total markets
-                  </span>
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-bg)] text-[var(--accent)]">
-                    <Layers3 size={15} />
-                  </div>
+          <section className="min-w-0">
+            <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-4">
+                <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-bg)] text-[var(--accent)]">
+                  <Layers3 size={16} />
                 </div>
-
-                <p className="text-xl font-bold tabular-nums text-[var(--text-h)] sm:text-2xl">
-                  {filteredForecasts.length.toLocaleString()}
+                <p className="text-[10px] text-[var(--text)]">
+                  Available forecasts
                 </p>
-
-                <p className="mt-1 text-[9px] text-[var(--text)] sm:text-[10px]">
-                  {activeAsset
-                    ? `${activeAsset.name} forecasts`
-                    : 'Available in this view'}
+                <p className="mt-1 text-xl font-black text-[var(--text-h)]">
+                  {filteredForecasts.length}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] p-3.5 sm:p-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="text-[10px] font-semibold text-[var(--text)] sm:text-xs">
-                    Participants
-                  </span>
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--social-bg)] text-[var(--text)]">
-                    <Users size={15} />
-                  </div>
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-4">
+                <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-[#00D6A0]/10 text-[#00D6A0]">
+                  <Users size={16} />
                 </div>
-
-                <p className="text-xl font-bold tabular-nums text-[var(--text-h)] sm:text-2xl">
+                <p className="text-[10px] text-[var(--text)]">
+                  Community forecasts
+                </p>
+                <p className="mt-1 text-xl font-black text-[var(--text-h)]">
                   {filteredForecasts
                     .reduce(
-                      (total, forecast) => total + forecast.participants,
+                      (total, forecast) =>
+                        total + forecast.participants,
                       0,
                     )
                     .toLocaleString()}
                 </p>
-
-                <p className="mt-1 text-[9px] text-[var(--text)] sm:text-[10px]">
-                  Across listed markets
-                </p>
               </div>
 
-              <div className="col-span-2 rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] p-3.5 sm:col-span-1 sm:p-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="text-[10px] font-semibold text-[var(--text)] sm:text-xs">
-                    Your saved markets
-                  </span>
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--social-bg)] text-[var(--text)]">
-                    <Bookmark size={15} />
-                  </div>
+              <div className="col-span-2 rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-4 sm:col-span-1">
+                <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-[#F7931A]/10 text-[#F7931A]">
+                  <TrendingUp size={16} />
                 </div>
-
-                <p className="text-xl font-bold tabular-nums text-[var(--text-h)] sm:text-2xl">
-                  {savedMarkets.length}
+                <p className="text-[10px] text-[var(--text)]">
+                  Discovery mode
                 </p>
-
-                <p className="mt-1 text-[9px] text-[var(--text)] sm:text-[10px]">
-                  Bookmarked for later
+                <p className="mt-1 text-xl font-black text-[var(--text-h)]">
+                  {sortMode === 'trending' ? 'Trending' : 'Latest'}
                 </p>
               </div>
-            </section>
+            </div>
 
-            {/* MARKET GRID HEADER */}
-            <section className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-bg)] text-[var(--accent)]">
-                  {sortMode === 'trending' ? (
-                    <Flame size={16} />
-                  ) : (
-                    <Sparkles size={16} />
-                  )}
-                </div>
-
-                <div className="min-w-0">
-                  <h2 className="truncate text-base font-bold text-[var(--text-h)] sm:text-lg">
-                    {search
-                      ? 'Search results'
-                      : savedOnly
-                        ? 'Your bookmarks'
-                        : selectedTopic
-                          ? selectedTopic
-                          : activeAsset
-                            ? `${activeAsset.name} forecasts`
-                            : activeCategory === 'All'
-                              ? 'Popular markets'
-                              : activeCategory}
-                  </h2>
-                  <p className="text-[10px] text-[var(--text)]">
-                    Explore forecasts from the community
-                  </p>
-                </div>
-
-                <span className="rounded-lg bg-[var(--social-bg)] px-2.5 py-1 text-[10px] font-bold text-[var(--text)]">
-                  {filteredForecasts.length}
+            {(activeFilters || activeCategory !== 'All') && (
+              <div className="mb-5 flex flex-wrap items-center gap-2">
+                <span className="mr-1 text-[10px] font-semibold text-[var(--text)]">
+                  Showing:
                 </span>
-              </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setSortMode((current) =>
-                    current === 'trending' ? 'latest' : 'trending',
-                  )
-                }
-                className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--code-bg)] px-3 py-2 text-[10px] font-semibold text-[var(--text)] transition hover:text-[var(--text-h)] sm:text-xs"
-              >
-                {sortMode === 'trending' ? (
-                  <>
-                    <Flame size={14} />
-                    Trending
-                  </>
-                ) : (
-                  <>
-                    <Sparkles size={14} />
-                    Latest
-                  </>
+                {activeCategory !== 'All' && (
+                  <span className="rounded-lg border border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--text-h)]">
+                    {activeCategory}
+                  </span>
                 )}
-                <ChevronDown size={13} />
-              </button>
-            </section>
 
-            {/* MARKETS GRID */}
-            {filteredForecasts.length > 0 ? (
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3 2xl:gap-4">
-                {filteredForecasts.map((forecast, index) => {
-                  const isSaved = savedMarkets.includes(forecast.id)
-                  const yesPercentage = Math.max(
-                    0,
-                    Math.min(100, forecast.yesPercentage),
-                  )
-                  const noPercentage = 100 - yesPercentage
+                {selectedTopic && (
+                  <span className="rounded-lg border border-[var(--accent)]/20 bg-[var(--accent-bg)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--accent)]">
+                    {selectedTopic}
+                  </span>
+                )}
 
-                  return (
-                    <motion.article
-                      key={forecast.id}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.3,
-                        delay: Math.min(index * 0.025, 0.2),
-                      }}
-                      className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] transition duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-[0_14px_45px_rgba(0,0,0,0.18)]"
-                    >
-                      {/* CARD HEADER */}
-                      <div className="flex items-start gap-3 p-4 pb-3">
-                        <Link
-                          to={`/explore/forecast/${forecast.id}`}
-                          className="flex min-w-0 flex-1 items-start gap-3"
-                        >
-                          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--social-bg)]">
-                            <img
-                              src={forecast.image}
-                              alt=""
-                              loading="lazy"
-                              className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
-                            />
-                          </div>
+                {activeCrypto && (
+                  <span className="rounded-lg border border-[var(--accent)]/20 bg-[var(--accent-bg)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--accent)]">
+                    {activeCrypto.name}
+                  </span>
+                )}
 
-                          <div className="min-w-0 flex-1">
-                            <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                              <span className="max-w-full truncate text-[10px] font-bold uppercase tracking-wide text-[var(--accent)]">
-                                {forecast.category}
-                              </span>
+                {savedOnly && (
+                  <span className="rounded-lg border border-[var(--accent)]/20 bg-[var(--accent-bg)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--accent)]">
+                    Saved markets
+                  </span>
+                )}
 
-                              {index === 0 && sortMode === 'trending' && (
-                                <span className="flex shrink-0 items-center gap-1 rounded-md bg-[var(--accent-bg)] px-1.5 py-0.5 text-[8px] font-bold tracking-wide text-[var(--accent)]">
-                                  <Flame size={10} />
-                                  TRENDING
-                                </span>
-                              )}
-                            </div>
-
-                            <h3 className="line-clamp-2 text-sm font-bold leading-[1.45] text-[var(--text-h)] transition group-hover:text-[var(--accent)]">
-                              {forecast.question}
-                            </h3>
-                          </div>
-                        </Link>
-
-                        <button
-                          type="button"
-                          aria-label={
-                            isSaved ? 'Remove bookmark' : 'Save market'
-                          }
-                          onClick={() => toggleSaved(forecast.id)}
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
-                            isSaved
-                              ? 'bg-[var(--accent-bg)] text-[var(--accent)]'
-                              : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
-                          }`}
-                        >
-                          <Bookmark
-                            size={17}
-                            fill={isSaved ? 'currentColor' : 'none'}
-                          />
-                        </button>
-                      </div>
-
-                      {/* SENTIMENT */}
-                      <div className="px-4 pb-4">
-                        <div className="mb-2.5 flex items-center justify-between">
-                          <span className="text-[10px] font-medium text-[var(--text)]">
-                            Community sentiment
-                          </span>
-
-                          <span className="text-xs font-bold tabular-nums text-[var(--text-h)]">
-                            {yesPercentage}%{' '}
-                            <span style={{ color: YES_COLOR }}>YES</span>
-                          </span>
-                        </div>
-
-                        <div className="flex h-2 overflow-hidden rounded-full bg-[var(--social-bg)]">
-                          <div
-                            className="h-full rounded-full transition-all duration-700"
-                            style={{
-                              width: `${yesPercentage}%`,
-                              backgroundColor: YES_COLOR,
-                            }}
-                          />
-                          <div
-                            className="h-full transition-all duration-700"
-                            style={{
-                              width: `${noPercentage}%`,
-                              backgroundColor: NO_COLOR,
-                            }}
-                          />
-                        </div>
-
-                        {/* OUTCOME ROWS */}
-                        <div className="mt-4 grid grid-cols-2 gap-2">
-                          <Link
-                            to={`/explore/forecast/${forecast.id}`}
-                            className="flex min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-3 transition hover:brightness-110"
-                            style={{
-                              backgroundColor: 'rgba(0,214,160,0.07)',
-                              borderColor: 'rgba(0,214,160,0.2)',
-                            }}
-                          >
-                            <span
-                              className="text-xs font-bold"
-                              style={{ color: YES_COLOR }}
-                            >
-                              Yes
-                            </span>
-
-                            <span
-                              className="text-sm font-bold tabular-nums"
-                              style={{ color: YES_COLOR }}
-                            >
-                              {yesPercentage}%
-                            </span>
-                          </Link>
-
-                          <Link
-                            to={`/explore/forecast/${forecast.id}`}
-                            className="flex min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-3 transition hover:brightness-110"
-                            style={{
-                              backgroundColor: 'rgba(239,68,68,0.07)',
-                              borderColor: 'rgba(239,68,68,0.2)',
-                            }}
-                          >
-                            <span
-                              className="text-xs font-bold"
-                              style={{ color: NO_COLOR }}
-                            >
-                              No
-                            </span>
-
-                            <span
-                              className="text-sm font-bold tabular-nums"
-                              style={{ color: NO_COLOR }}
-                            >
-                              {noPercentage}%
-                            </span>
-                          </Link>
-                        </div>
-                      </div>
-
-                      {/* CARD FOOTER */}
-                      <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--border)] px-4 py-3">
-                        <div className="flex min-w-0 items-center gap-3 text-[10px] text-[var(--text)]">
-                          <span className="flex shrink-0 items-center gap-1.5">
-                            <Users size={13} />
-                            {forecast.participants.toLocaleString()}
-                          </span>
-
-                          <span className="flex min-w-0 items-center gap-1.5">
-                            <Clock3 size={13} className="shrink-0" />
-                            <span className="truncate">
-                              {forecast.deadline}
-                            </span>
-                          </span>
-                        </div>
-
-                        <Link
-                          to={`/explore/forecast/${forecast.id}`}
-                          aria-label="Open market"
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text)] transition hover:bg-[var(--accent-bg)] hover:text-[var(--accent)]"
-                        >
-                          <ArrowUpRight size={16} />
-                        </Link>
-                      </div>
-                    </motion.article>
-                  )
-                })}
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-dashed border-[var(--border)] px-5 py-16 text-center">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--social-bg)] text-[var(--text)]">
-                  {activeAsset ? (
-                    <Coins size={25} />
-                  ) : (
-                    <Search size={25} />
-                  )}
-                </div>
-
-                <h3 className="text-lg font-bold text-[var(--text-h)]">
-                  {activeAsset
-                    ? `No ${activeAsset.name} forecasts yet`
-                    : selectedTopic
-                      ? `No ${selectedTopic} forecasts yet`
-                      : 'No markets found'}
-                </h3>
-
-                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--text)]">
-                  {activeAsset
-                    ? `There are currently no ${activeAsset.name} forecasts available. When a matching forecast is added, it will appear here.`
-                    : selectedTopic
-                      ? `There are currently no forecasts matching ${selectedTopic}. Try another topic or clear your filters.`
-                      : "We couldn't find any markets matching your search or filters. Try a different category or clear your filters."}
-                </p>
-
-                {activeAsset && (
-                  <p className="mt-3 text-xs text-[var(--text)] opacity-60">
-                    <TrendingUp className="mr-1 inline" size={13} />
-                    {activeAsset.symbol} asset selected
-                  </p>
+                {search.trim() && (
+                  <span className="rounded-lg border border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1.5 text-[10px] text-[var(--text-h)]">
+                    Search: {search}
+                  </span>
                 )}
 
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--accent-bg)] px-4 py-2.5 text-xs font-bold text-[var(--accent)] transition hover:brightness-110"
+                  className="ml-auto flex items-center gap-1 text-[10px] font-bold text-[var(--text)] transition hover:text-[var(--accent)]"
                 >
+                  <X size={12} />
                   Clear filters
-                  <ArrowRight size={14} />
                 </button>
               </div>
             )}
 
-            {/* FOOTNOTE */}
-            <div className="mt-8 flex flex-col items-center justify-center gap-2 border-t border-[var(--border)] pt-5 text-center">
-              <div className="flex items-center gap-2 text-[var(--text)]">
-                <CircleHelp size={13} />
-                <span className="text-[10px] font-semibold">
-                  About these markets
-                </span>
+            {featuredForecast && (
+              <div className="mb-7">
+                <div className="mb-3 flex items-center justify-between">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+                      Editor's discovery
+                    </p>
+                    <h2 className="mt-1 text-lg font-bold text-[var(--text-h)]">
+                      Featured forecast
+                    </h2>
+                  </div>
+
+                  <span className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--text)]">
+                    <Sparkles size={12} className="text-[var(--accent)]" />
+                    Explore
+                  </span>
+                </div>
+
+                <ForecastCard
+                  forecast={featuredForecast}
+                  saved={savedMarkets.includes(featuredForecast.id)}
+                  onToggleSave={toggleSaved}
+                  featured
+                />
+              </div>
+            )}
+
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text)] opacity-50">
+                  Discover what's next
+                </p>
+                <h2 className="mt-1 text-lg font-bold text-[var(--text-h)]">
+                  {savedOnly
+                    ? 'Your saved markets'
+                    : search.trim()
+                      ? 'Search results'
+                      : selectedTopic
+                        ? selectedTopic
+                        : activeCrypto
+                          ? `${activeCrypto.name} forecasts`
+                          : activeCategory === 'All'
+                            ? 'Explore all forecasts'
+                            : activeCategory}
+                </h2>
               </div>
 
-              <p className="max-w-xl text-[10px] leading-5 text-[var(--text)] opacity-70">
-                Market percentages and participant counts are illustrative demo
-                data. They do not represent live trading prices or verified
-                market volume.
+              <div className="flex items-center gap-2 text-[10px] text-[var(--text)]">
+                <SlidersHorizontal size={13} />
+                {sortMode === 'trending' ? 'Most active' : 'Recently added'}
+              </div>
+            </div>
+
+            {marketForecasts.length > 0 ? (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {marketForecasts.map((forecast) => (
+                  <ForecastCard
+                    key={forecast.id}
+                    forecast={forecast}
+                    saved={savedMarkets.includes(forecast.id)}
+                    onToggleSave={toggleSaved}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card-bg)] px-5 py-16 text-center">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--social-bg)] text-[var(--text)]">
+                  <CircleHelp size={24} />
+                </div>
+
+                <h3 className="text-base font-bold text-[var(--text-h)]">
+                  No forecasts found
+                </h3>
+
+                <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-[var(--text)]">
+                  There are no forecasts matching these filters right now.
+                  Try another search or explore a different category.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="mt-5 rounded-xl bg-[var(--accent)] px-5 py-3 text-xs font-bold text-[#06120D] transition hover:brightness-110"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+
+            <div className="mt-6 flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] p-4">
+              <CircleHelp
+                size={15}
+                className="mt-0.5 shrink-0 text-[var(--text)]"
+              />
+              <p className="text-[10px] leading-relaxed text-[var(--text)]">
+                Forecast participation and sentiment figures shown here
+                are illustrative demo data. They are not live protocol
+                activity or verified community forecasts.
               </p>
             </div>
-          </div>
+          </section>
+
+          <aside className="hidden space-y-5 xl:block">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-4">
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--text)] opacity-50">
+                    Browse
+                  </p>
+                  <h3 className="mt-1 text-sm font-bold text-[var(--text-h)]">
+                    Popular categories
+                  </h3>
+                </div>
+                <Globe2 size={17} className="text-[var(--accent)]" />
+              </div>
+
+              <div className="space-y-1">
+                {discoveryCategories.map((category) => {
+                  const Icon =
+                    categoryIcons[category.name] || Layers3
+
+                  return (
+                    <button
+                      key={category.name}
+                      type="button"
+                      onClick={() => changeCategory(category.name)}
+                      className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-[var(--social-bg)]"
+                    >
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--social-bg)] text-[var(--text)]">
+                        <Icon size={15} />
+                      </span>
+
+                      <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-[var(--text-h)]">
+                        {category.name}
+                      </span>
+
+                      <span className="text-[10px] tabular-nums text-[var(--text)]">
+                        {category.count}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-4">
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--text)] opacity-50">
+                    Community
+                  </p>
+                  <h3 className="mt-1 text-sm font-bold text-[var(--text-h)]">
+                    Popular forecasts
+                  </h3>
+                </div>
+                <Flame size={17} className="text-orange-400" />
+              </div>
+
+              <div className="space-y-4">
+                {discoveryForecasts.map((forecast, index) => (
+                  <Link
+                    key={forecast.id}
+                    to={`/explore/forecast/${forecast.id}`}
+                    className="group flex gap-3"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--social-bg)] text-[10px] font-black text-[var(--text)]">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2 block text-[11px] font-semibold leading-relaxed text-[var(--text-h)] transition group-hover:text-[var(--accent)]">
+                        {forecast.question}
+                      </span>
+
+                      <span className="mt-1.5 flex items-center gap-1.5 text-[10px] text-[var(--text)]">
+                        <Users size={11} />
+                        {forecast.participants.toLocaleString()} forecasts
+                      </span>
+                    </span>
+
+                    <ArrowUpRight
+                      size={13}
+                      className="mt-1 shrink-0 text-[var(--text)] opacity-40 transition group-hover:text-[var(--accent)] group-hover:opacity-100"
+                    />
+                  </Link>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => changeCategory('All')}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] py-2.5 text-[10px] font-bold text-[var(--text)] transition hover:border-[var(--accent)]/30 hover:text-[var(--accent)]"
+              >
+                Explore all forecasts
+                <ArrowRight size={13} />
+              </button>
+            </div>
+
+            <div className="relative overflow-hidden rounded-2xl border border-[var(--accent)]/20 bg-[var(--card-bg)] p-5">
+              <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-[var(--accent)]/10 blur-2xl" />
+
+              <div className="relative">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-bg)] text-[var(--accent)]">
+                  <Sparkles size={19} />
+                </div>
+
+                <h3 className="text-sm font-bold text-[var(--text-h)]">
+                  Have a question worth exploring?
+                </h3>
+
+                <p className="mt-2 text-[10px] leading-relaxed text-[var(--text)]">
+                  Create a forecast, invite perspectives, and contribute
+                  to a community built around better predictions.
+                </p>
+
+                <Link
+                  to="/create"
+                  className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 py-3 text-[10px] font-bold text-[#06120D] transition hover:brightness-110"
+                >
+                  Create a forecast
+                  <ArrowUpRight size={13} />
+                </Link>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-4">
+              <div className="flex items-center gap-2">
+                <Coins size={15} className="text-[var(--accent)]" />
+                <h3 className="text-xs font-bold text-[var(--text-h)]">
+                  Built on Arc
+                </h3>
+              </div>
+
+              <p className="mt-2 text-[10px] leading-relaxed text-[var(--text)]">
+                PredictAM is building a creator-driven forecasting
+                ecosystem focused on evidence, transparency, and
+                reputation.
+              </p>
+
+              <a
+                href="https://arc.network/"
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-[var(--accent)] hover:underline"
+              >
+                Discover Arc
+                <ArrowUpRight size={12} />
+              </a>
+            </div>
+          </aside>
         </div>
-      </div>
-
-      {/* MOBILE SIDEBAR DRAWER */}
-      <AnimatePresence>
-        {mobileSidebarOpen && (
-          <>
-            <motion.button
-              type="button"
-              aria-label="Close navigation"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileSidebarOpen(false)}
-              className="fixed inset-0 z-[70] cursor-default bg-black/70 backdrop-blur-sm lg:hidden"
-            />
-
-            <motion.aside
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{
-                type: 'spring',
-                stiffness: 320,
-                damping: 32,
-              }}
-              className="fixed bottom-0 left-0 top-0 z-[80] flex w-[min(310px,85vw)] flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--bg)] p-5 shadow-2xl lg:hidden"
-            >
-              <SidebarContent
-                {...sidebarProps}
-                onClose={() => setMobileSidebarOpen(false)}
-              />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      </main>
 
       <Footer />
-    </main>
+    </div>
   )
 }
-
-export default ExplorePage

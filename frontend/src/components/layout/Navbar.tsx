@@ -20,6 +20,11 @@ const navLinks = [
   { label: 'For creators', href: '/#for-creators' },
 ]
 
+const dashboardNavLinks = [
+  { label: 'Home', href: '/', icon: House },
+  { label: 'Explore', href: '/explore', icon: Compass },
+]
+
 const SECTION_IDS = [
   'how-it-works',
   'explore',
@@ -37,6 +42,10 @@ function Navbar() {
   const isHome = location.pathname === '/'
   const isExplore = location.pathname.startsWith('/explore')
 
+  const visibleNavLinks = isExplore
+    ? dashboardNavLinks
+    : navLinks
+
   const closeMenu = () => setIsOpen(false)
 
   const openSignIn = () => {
@@ -48,7 +57,6 @@ function Navbar() {
     setIsSignInOpen(false)
   }
 
-  // Scroll to a homepage section.
   const scrollToSection = (sectionId: string) => {
     const section = document.getElementById(sectionId)
 
@@ -64,7 +72,6 @@ function Navbar() {
     })
   }
 
-  // Handle navigation across routes.
   const handleNavigation = (href: string) => {
     closeMenu()
 
@@ -100,7 +107,6 @@ function Navbar() {
     }
   }
 
-  // Handle navigation to homepage sections.
   useEffect(() => {
     if (!isHome || !location.hash) return
 
@@ -113,7 +119,6 @@ function Navbar() {
     return () => window.clearTimeout(timeout)
   }, [isHome, location.hash, location.pathname])
 
-  // Track the currently visible homepage section.
   useEffect(() => {
     if (!isHome) {
       setActiveSection(isExplore ? 'explore-page' : '')
@@ -150,8 +155,6 @@ function Navbar() {
           }
         }
 
-        // If the last section is close to the bottom of the page,
-        // activate it even when its top hasn't reached the threshold.
         const isNearPageBottom =
           window.innerHeight + window.scrollY >=
           document.documentElement.scrollHeight - 80
@@ -159,7 +162,10 @@ function Navbar() {
         if (isNearPageBottom) {
           const lastVisibleSection = [...sections]
             .reverse()
-            .find((section) => section.getBoundingClientRect().top < window.innerHeight)
+            .find(
+              (section) =>
+                section.getBoundingClientRect().top < window.innerHeight,
+            )
 
           if (lastVisibleSection) {
             currentSection = lastVisibleSection.id
@@ -185,17 +191,13 @@ function Navbar() {
     }
   }, [isHome, isExplore, location.pathname])
 
-  // Determine the active navigation item.
   const isActiveLink = (href: string) => {
     if (href === '/') {
       return isHome && !activeSection
     }
 
     if (href === '/explore') {
-      return (
-        isExplore ||
-        (isHome && activeSection === 'explore')
-      )
+      return isExplore || (isHome && activeSection === 'explore')
     }
 
     if (href === '/#how-it-works') {
@@ -209,8 +211,8 @@ function Navbar() {
     return false
   }
 
-  const currentPage = isExplore && !isHome
-    ? 'Explore forecasts'
+  const currentPage = isExplore
+    ? 'Explore dashboard'
     : activeSection === 'how-it-works'
       ? 'How it works'
       : activeSection === 'explore'
@@ -221,7 +223,7 @@ function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-white/[0.07] bg-[#080D0B]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 w-full border-b border-white/[0.07] bg-[#080D0B]/95 backdrop-blur-xl">
         <nav className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-14">
 
           {/* Logo */}
@@ -253,7 +255,7 @@ function Navbar() {
 
           {/* Desktop navigation */}
           <div className="hidden items-center gap-2 md:flex">
-            {navLinks.map((link) => {
+            {visibleNavLinks.map((link) => {
               const active = isActiveLink(link.href)
 
               return (
@@ -334,7 +336,7 @@ function Navbar() {
             >
               <div className="flex flex-col gap-1 px-5 py-5">
 
-                {/* Current page indicator */}
+                {/* Current page */}
                 <div className="mb-3 flex items-center justify-between rounded-xl border border-[#00D6A0]/20 bg-[#00D6A0]/[0.06] px-3 py-3">
                   <div>
                     <p className="text-[9px] font-semibold uppercase tracking-[1.5px] text-[#A5B5AE]">
@@ -350,7 +352,7 @@ function Navbar() {
                 </div>
 
                 {/* Mobile links */}
-                {navLinks.map((link) => {
+                {visibleNavLinks.map((link) => {
                   const active = isActiveLink(link.href)
 
                   return (
