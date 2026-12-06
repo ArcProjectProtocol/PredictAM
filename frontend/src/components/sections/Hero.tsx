@@ -1,5 +1,5 @@
+
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { PointerEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   ArrowLeft,
@@ -109,7 +109,7 @@ function ProbabilityChart({
       .join(' ')
 
   const handlePointerMove = (
-    event: PointerEvent<SVGSVGElement>,
+    event: React.PointerEvent<SVGSVGElement>,
   ) => {
     const rect = event.currentTarget.getBoundingClientRect()
     const relativeX = event.clientX - rect.left
@@ -519,7 +519,6 @@ function Leaderboard({
 function Hero() {
   const [activeCategory, setActiveCategory] = useState('Trending')
   const [activeIndex, setActiveIndex] = useState(0)
-  const [savedMarkets, setSavedMarkets] = useState<number[]>([])
   const [isPaused, setIsPaused] = useState(false)
 
   const markets = useMemo(() => {
@@ -618,23 +617,13 @@ function Hero() {
     }
   }
 
-  const toggleSaved = (id: number) => {
-    setSavedMarkets((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id],
-    )
-  }
-
   const totalParticipants = forecasts.reduce(
     (total, item) => total + item.participants,
     0,
   )
 
-  const mobileMarkets = markets.slice(0, 8)
-
   return (
-    <section className="min-h-[650px] overflow-hidden bg-[#F5F3ED] px-3 pb-24 pt-2 sm:px-7 sm:pb-10 lg:px-10">
+    <section className="min-h-0 overflow-hidden bg-[#F5F3ED] px-3 pb-2 pt-2 sm:px-7 sm:pb-8 lg:px-10">
       <div className="mx-auto max-w-[1630px]">
         {/* DESKTOP CATEGORY NAVIGATION */}
         <div className="hidden md:block">
@@ -650,7 +639,7 @@ function Hero() {
         </div>
 
         {/* MOBILE CATEGORY NAVIGATION */}
-        <div className="-mx-3 mb-5 md:hidden">
+        <div className="-mx-3 mb-3 md:hidden">
           <CategoryNavigation
             activeCategory={activeCategory}
             onChange={changeCategory}
@@ -658,9 +647,9 @@ function Hero() {
         </div>
 
         {/* MOBILE FEATURED CAROUSEL */}
-        <div className="mb-7 md:hidden">
+        <div className="mb-2 md:hidden">
           <div
-            className="-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             onTouchStart={() => setIsPaused(true)}
             onTouchEnd={() => setIsPaused(false)}
           >
@@ -773,7 +762,7 @@ function Hero() {
             ))}
           </div>
 
-          <div className="mt-3 flex justify-center gap-1.5">
+          <div className="mt-2 flex justify-center gap-1.5">
             {markets.slice(0, 6).map((item, index) => (
               <span
                 key={item.id}
@@ -785,148 +774,6 @@ function Hero() {
               />
             ))}
           </div>
-        </div>
-
-        {/* MOBILE ALL MARKETS */}
-        <div className="mb-8 md:hidden">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xl font-bold tracking-tight text-[#202923]">
-              All markets
-            </h2>
-
-            <Link
-              to="/explore"
-              aria-label="Filter markets"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#68736C] transition hover:bg-white"
-            >
-              <SlidersHorizontal size={19} />
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {mobileMarkets.map((item) => (
-              <div
-                key={item.id}
-                className="overflow-hidden rounded-[17px] border border-[#E5E2D9] bg-white"
-              >
-                <div className="p-3.5">
-                  <div className="flex items-start gap-3">
-                    <Link
-                      to={`/explore/${item.id}`}
-                      className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-[#F1F0E9]"
-                    >
-                      <img
-                        src={item.image}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    </Link>
-
-                    <Link
-                      to={`/explore/${item.id}`}
-                      className="min-w-0 flex-1"
-                    >
-                      <div className="mb-1 flex items-center gap-2">
-                        <span className="text-[10px] font-semibold text-[#008A66]">
-                          {item.category}
-                        </span>
-
-                        {item.id === markets[0]?.id && (
-                          <span className="flex items-center gap-1 text-[9px] font-bold text-[#008A66]">
-                            <Flame size={10} />
-                            TRENDING
-                          </span>
-                        )}
-                      </div>
-
-                      <h3 className="line-clamp-2 text-[13px] font-semibold leading-snug text-[#202923]">
-                        {item.question}
-                      </h3>
-                    </Link>
-
-                    <button
-                      onClick={() => toggleSaved(item.id)}
-                      aria-label="Save market"
-                      className={`shrink-0 p-1 ${
-                        savedMarkets.includes(item.id)
-                          ? 'text-[#00A87D]'
-                          : 'text-[#89928B]'
-                      }`}
-                    >
-                      <Bookmark
-                        size={17}
-                        fill={
-                          savedMarkets.includes(item.id)
-                            ? 'currentColor'
-                            : 'none'
-                        }
-                      />
-                    </button>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] text-[#89928B]">
-                        {item.deadline}
-                      </p>
-
-                      <p
-                        className="mt-1 text-xs font-bold tabular-nums"
-                        style={{ color: YES_COLOR }}
-                      >
-                        {item.yesPercentage}%{' '}
-                        <span className="font-normal text-[#89928B]">
-                          YES
-                        </span>
-                      </p>
-                    </div>
-
-                    <Link
-                      to={`/explore/${item.id}`}
-                      className="min-w-[68px] rounded-lg px-3 py-2 text-center text-xs font-bold"
-                      style={{
-                        backgroundColor: 'rgba(0, 168, 125, 0.09)',
-                        color: YES_COLOR,
-                      }}
-                    >
-                      Yes
-                    </Link>
-
-                    <Link
-                      to={`/explore/${item.id}`}
-                      className="min-w-[68px] rounded-lg px-3 py-2 text-center text-xs font-bold"
-                      style={{
-                        backgroundColor: 'rgba(239, 68, 68, 0.08)',
-                        color: NO_COLOR,
-                      }}
-                    >
-                      No
-                    </Link>
-                  </div>
-
-                  <div className="mt-3 flex items-center justify-between border-t border-[#EEECE6] pt-3 text-[10px] text-[#89928B]">
-                    <span className="flex items-center gap-1">
-                      <Users size={11} />
-                      {item.participants.toLocaleString()} participants
-                    </span>
-
-                    <span className="flex items-center gap-1">
-                      <Clock3 size={11} />
-                      {item.deadline}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <Link
-            to="/explore"
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#E5E2D9] bg-white py-3 text-xs font-bold text-[#334039] transition hover:border-[#00A87D]"
-          >
-            Explore all markets
-            <ArrowUpRight size={14} />
-          </Link>
         </div>
 
         {/* DESKTOP FEATURED AREA */}
