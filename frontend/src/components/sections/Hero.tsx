@@ -519,7 +519,6 @@ function Leaderboard({
 function Hero() {
   const [activeCategory, setActiveCategory] = useState('Trending')
   const [activeIndex, setActiveIndex] = useState(0)
-  const [savedMarkets, setSavedMarkets] = useState<number[]>([])
   const [isPaused, setIsPaused] = useState(false)
 
   const markets = useMemo(() => {
