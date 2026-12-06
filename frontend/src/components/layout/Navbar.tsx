@@ -1,55 +1,20 @@
 
-import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowUpRight,
-  Menu,
-  X,
-  ChevronDown,
-  House,
-  Compass,
+  Search,
 } from 'lucide-react'
 
 import SignInModal from '../auth/SignInModal'
 
-const navLinks = [
-  { label: 'Home', href: '/', icon: House },
-  { label: 'How it works', href: '/#how-it-works' },
-  { label: 'Explore', href: '/explore', icon: Compass },
-  { label: 'For creators', href: '/#for-creators' },
-]
-
-const dashboardNavLinks = [
-  { label: 'Home', href: '/', icon: House },
-  { label: 'Explore', href: '/explore', icon: Compass },
-]
-
-const SECTION_IDS = [
-  'how-it-works',
-  'explore',
-  'for-creators',
-]
-
 function Navbar() {
-  const [isOpen, setIsOpen] = useState(false)
+  const [search, setSearch] = useState('')
   const [isSignInOpen, setIsSignInOpen] = useState(false)
-  const [activeSection, setActiveSection] = useState('')
 
-  const location = useLocation()
   const navigate = useNavigate()
 
-  const isHome = location.pathname === '/'
-  const isExplore = location.pathname.startsWith('/explore')
-
-  const visibleNavLinks = isExplore
-    ? dashboardNavLinks
-    : navLinks
-
-  const closeMenu = () => setIsOpen(false)
-
   const openSignIn = () => {
-    closeMenu()
     setIsSignInOpen(true)
   }
 
@@ -57,188 +22,27 @@ function Navbar() {
     setIsSignInOpen(false)
   }
 
-  const scrollToSection = (sectionId: string) => {
-    const section = document.getElementById(sectionId)
+  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
 
-    if (!section) return
+    const query = search.trim()
 
-    const navbarHeight = 76
-    const sectionPosition =
-      section.getBoundingClientRect().top + window.scrollY
-
-    window.scrollTo({
-      top: Math.max(0, sectionPosition - navbarHeight),
-      behavior: 'smooth',
-    })
-  }
-
-  const handleNavigation = (href: string) => {
-    closeMenu()
-
-    if (href === '/') {
-      if (!isHome) {
-        navigate('/')
-        return
-      }
-
-      window.history.replaceState(null, '', '/')
-      setActiveSection('')
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-      return
-    }
-
-    if (href === '/explore') {
+    if (!query) {
       navigate('/explore')
       return
     }
 
-    const sectionId = href.split('#')[1]
-
-    if (!sectionId) return
-
-    if (isHome) {
-      if (location.hash === `#${sectionId}`) {
-        scrollToSection(sectionId)
-      } else {
-        navigate(`/#${sectionId}`)
-      }
-    } else {
-      navigate(`/#${sectionId}`)
-    }
+    navigate(`/explore?search=${encodeURIComponent(query)}`)
   }
-
-  useEffect(() => {
-    if (!isHome || !location.hash) return
-
-    const sectionId = location.hash.slice(1)
-
-    const timeout = window.setTimeout(() => {
-      scrollToSection(sectionId)
-    }, 300)
-
-    return () => window.clearTimeout(timeout)
-  }, [isHome, location.hash, location.pathname])
-
-  useEffect(() => {
-    if (!isHome) {
-      setActiveSection(isExplore ? 'explore-page' : '')
-      return
-    }
-
-    let ticking = false
-
-    const updateActiveSection = () => {
-      if (ticking) return
-
-      ticking = true
-
-      window.requestAnimationFrame(() => {
-        const activationPoint = 180
-
-        if (window.scrollY < 180) {
-          setActiveSection('')
-          ticking = false
-          return
-        }
-
-        const sections = SECTION_IDS
-          .map((id) => document.getElementById(id))
-          .filter((section): section is HTMLElement => section !== null)
-
-        let currentSection = ''
-
-        for (const section of sections) {
-          const rect = section.getBoundingClientRect()
-
-          if (rect.top <= activationPoint) {
-            currentSection = section.id
-          }
-        }
-
-        const isNearPageBottom =
-          window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 80
-
-        if (isNearPageBottom) {
-          const lastVisibleSection = [...sections]
-            .reverse()
-            .find(
-              (section) =>
-                section.getBoundingClientRect().top < window.innerHeight,
-            )
-
-          if (lastVisibleSection) {
-            currentSection = lastVisibleSection.id
-          }
-        }
-
-        setActiveSection(currentSection)
-        ticking = false
-      })
-    }
-
-    updateActiveSection()
-
-    window.addEventListener('scroll', updateActiveSection, {
-      passive: true,
-    })
-
-    window.addEventListener('resize', updateActiveSection)
-
-    return () => {
-      window.removeEventListener('scroll', updateActiveSection)
-      window.removeEventListener('resize', updateActiveSection)
-    }
-  }, [isHome, isExplore, location.pathname])
-
-  const isActiveLink = (href: string) => {
-    if (href === '/') {
-      return isHome && !activeSection
-    }
-
-    if (href === '/explore') {
-      return isExplore || (isHome && activeSection === 'explore')
-    }
-
-    if (href === '/#how-it-works') {
-      return isHome && activeSection === 'how-it-works'
-    }
-
-    if (href === '/#for-creators') {
-      return isHome && activeSection === 'for-creators'
-    }
-
-    return false
-  }
-
-  const currentPage = isExplore
-    ? 'Explore dashboard'
-    : activeSection === 'how-it-works'
-      ? 'How it works'
-      : activeSection === 'explore'
-        ? 'Explore forecasts'
-        : activeSection === 'for-creators'
-          ? 'For creators'
-          : 'Home'
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-white/[0.07] bg-[#080D0B]/95 backdrop-blur-xl">
-        <nav className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-14">
+      <header className="sticky top-0 z-50 w-full border-b border-[#E5E2D9] bg-[#F5F3ED]/95 backdrop-blur-xl">
+        <nav className="mx-auto flex h-[76px] max-w-[1440px] items-center gap-4 px-5 sm:px-8 lg:px-14">
 
           {/* Logo */}
           <Link
             to="/"
-            onClick={(event) => {
-              closeMenu()
-
-              if (isHome) {
-                event.preventDefault()
-                window.history.replaceState(null, '', '/')
-                setActiveSection('')
-                window.scrollTo({ top: 0, behavior: 'smooth' })
-              }
-            }}
             className="flex shrink-0 items-center gap-2.5"
             aria-label="PredictAM home"
           >
@@ -248,165 +52,60 @@ function Navbar() {
               </span>
             </div>
 
-            <span className="text-[21px] font-bold tracking-[-1px] text-white">
-              Predict<span className="text-[#00D6A0]">AM</span>
+            <span className="text-[21px] font-bold tracking-[-1px] text-[#202923]">
+              Predict<span className="text-[#00A87D]">AM</span>
             </span>
           </Link>
 
-          {/* Desktop navigation */}
-          <div className="hidden items-center gap-2 md:flex">
-            {visibleNavLinks.map((link) => {
-              const active = isActiveLink(link.href)
+          {/* Search */}
+          <form
+            onSubmit={handleSearch}
+            className="mx-auto hidden md:flex h-11 w-full max-w-[480px] items-center gap-3 rounded-full border border-[#E5E2D9] bg-white px-4 transition-all duration-200 focus-within:border-[#00A87D]/50 focus-within:shadow-[0_0_0_3px_rgba(0,168,125,0.07)]"
+          >
+            <Search
+              size={18}
+              className="shrink-0 text-[#89928B]"
+            />
 
-              return (
-                <button
-                  key={link.label}
-                  type="button"
-                  onClick={() => handleNavigation(link.href)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`relative flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-[12px] font-semibold transition-all duration-200 ${
-                    active
-                      ? 'bg-[#00D6A0]/10 text-[#00D6A0]'
-                      : 'text-[#A5B5AE] hover:bg-white/[0.04] hover:text-white'
-                  }`}
-                >
-                  {link.icon && <link.icon size={14} />}
-                  {link.label}
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search forecasts..."
+              aria-label="Search forecasts"
+              className="h-full w-full bg-transparent text-[13px] font-medium text-[#202923] outline-none placeholder:text-[#9AA39D]"
+            />
 
-                  {active && (
-                    <motion.span
-                      layoutId="navbar-active-indicator"
-                      className="absolute -bottom-[1px] left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-full bg-[#00D6A0]"
-                      transition={{ duration: 0.2 }}
-                    />
-                  )}
-                </button>
-              )
-            })}
-          </div>
+            <button
+              type="submit"
+              aria-label="Submit search"
+              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#89928B] transition-colors hover:bg-[#F5F3ED] hover:text-[#00A87D]"
+            >
+              <ArrowUpRight size={16} />
+            </button>
+          </form>
 
-          {/* Desktop actions */}
-          <div className="hidden items-center gap-4 md:flex">
+          {/* Authentication */}
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={openSignIn}
-              className="cursor-pointer rounded-full px-4 py-2.5 text-[13px] font-semibold text-[#A5B5AE] transition-colors hover:bg-white/5 hover:text-white"
+              className="cursor-pointer rounded-full px-3 py-2.5 text-[13px] font-semibold text-[#48544D] transition-colors hover:bg-white hover:text-[#00A87D] sm:px-4"
             >
               Sign in
             </button>
 
-            <Link
-              to="/explore"
-              className={`group flex h-10 items-center gap-2 rounded-full px-5 text-[13px] font-bold transition-all duration-300 ${
-                isExplore
-                  ? 'border border-[#00D6A0]/40 bg-[#00D6A0]/10 text-[#00D6A0]'
-                  : 'bg-[#00D6A0] text-[#080D0B] hover:bg-[#36E9B9] hover:shadow-[0_0_25px_rgba(0,214,160,0.2)]'
-              }`}
+            <button
+              type="button"
+              onClick={openSignIn}
+              className="flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[#00D6A0] px-4 text-[12px] font-bold text-[#080D0B] transition-all duration-200 hover:bg-[#36E9B9] hover:shadow-[0_4px_15px_rgba(0,168,125,0.15)] sm:px-5 sm:text-[13px]"
             >
-              {isExplore ? 'Browsing forecasts' : 'Explore forecasts'}
-
-              <ArrowUpRight
-                size={15}
-                className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
-            </Link>
+              Sign up
+              <ArrowUpRight size={15} />
+            </button>
           </div>
 
-          {/* Mobile menu button */}
-          <button
-            type="button"
-            onClick={() => setIsOpen((previous) => !previous)}
-            aria-label={isOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={isOpen}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-white/10 text-white transition hover:border-[#00D6A0]/40 hover:text-[#00D6A0] md:hidden"
-          >
-            {isOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
         </nav>
-
-        {/* Mobile navigation */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25 }}
-              className="overflow-hidden border-t border-white/[0.07] bg-[#080D0B] md:hidden"
-            >
-              <div className="flex flex-col gap-1 px-5 py-5">
-
-                {/* Current page */}
-                <div className="mb-3 flex items-center justify-between rounded-xl border border-[#00D6A0]/20 bg-[#00D6A0]/[0.06] px-3 py-3">
-                  <div>
-                    <p className="text-[9px] font-semibold uppercase tracking-[1.5px] text-[#A5B5AE]">
-                      You are viewing
-                    </p>
-
-                    <p className="mt-1 text-sm font-bold text-[#00D6A0]">
-                      {currentPage}
-                    </p>
-                  </div>
-
-                  <span className="h-2 w-2 rounded-full bg-[#00D6A0]" />
-                </div>
-
-                {/* Mobile links */}
-                {visibleNavLinks.map((link) => {
-                  const active = isActiveLink(link.href)
-
-                  return (
-                    <button
-                      key={link.label}
-                      type="button"
-                      onClick={() => handleNavigation(link.href)}
-                      aria-current={active ? 'page' : undefined}
-                      className={`flex cursor-pointer items-center justify-between rounded-xl px-3 py-3.5 text-left text-sm font-medium transition-colors ${
-                        active
-                          ? 'bg-[#00D6A0]/10 text-[#00D6A0]'
-                          : 'text-[#A5B5AE] hover:bg-white/[0.04] hover:text-[#00D6A0]'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        {link.icon && <link.icon size={16} />}
-                        {link.label}
-                      </span>
-
-                      {active ? (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#00D6A0]" />
-                      ) : (
-                        <ChevronDown
-                          size={15}
-                          className="-rotate-90"
-                        />
-                      )}
-                    </button>
-                  )
-                })}
-
-                {/* Mobile actions */}
-                <div className="mt-3 flex flex-col gap-3 border-t border-white/[0.07] pt-4">
-                  <button
-                    type="button"
-                    onClick={openSignIn}
-                    className="cursor-pointer py-2 text-left text-sm font-semibold text-[#A5B5AE] transition-colors hover:text-white"
-                  >
-                    Sign in
-                  </button>
-
-                  <Link
-                    to="/explore"
-                    onClick={closeMenu}
-                    className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#00D6A0] text-sm font-bold text-[#080D0B]"
-                  >
-                    Explore forecasts
-                    <ArrowUpRight size={16} />
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </header>
 
       {/* Sign-in modal */}
