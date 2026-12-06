@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react'
 import type { ElementType } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -384,9 +385,7 @@ function SidebarContent({
         }`}
       >
         <Bookmark size={17} />
-        <span className="flex-1 text-xs font-semibold">
-          Saved markets
-        </span>
+        <span className="flex-1 text-xs font-semibold">Saved markets</span>
         <span className="rounded-md bg-[var(--code-bg)] px-2 py-1 text-[10px] font-bold text-[var(--text)]">
           {savedCount}
         </span>
@@ -525,8 +524,10 @@ function ForecastCard({
   onToggleSave: (id: number) => void
   featured?: boolean
 }) {
+  const navigate = useNavigate()
   const yes = Math.max(0, Math.min(100, forecast.yesPercentage))
   const no = 100 - yes
+  const analysisPath = `/explore/forecast/${forecast.id}`
 
   return (
     <motion.article
@@ -570,7 +571,7 @@ function ForecastCard({
             event.stopPropagation()
             onToggleSave(forecast.id)
           }}
-          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-black/45 text-white backdrop-blur-md transition hover:bg-black/70"
+          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-black/45 text-white backdrop-blur-md transition hover:bg-black/70"
         >
           <Bookmark
             size={16}
@@ -593,7 +594,7 @@ function ForecastCard({
           </p>
 
           <Link
-            to={`/explore/forecast/${forecast.id}`}
+            to={analysisPath}
             className={`block font-bold leading-snug text-white transition group-hover:text-[var(--accent)] ${
               featured ? 'text-xl sm:text-2xl' : 'text-base'
             }`}
@@ -613,24 +614,40 @@ function ForecastCard({
           </span>
         </div>
 
-        <div className="mb-2 flex items-end justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-[var(--text)]">
+        <div className="mb-2 grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => navigate(analysisPath, { state: { selectedSide: 'YES' } })}
+            aria-label={`View analysis and select YES for ${forecast.question}`}
+            className="group/yes rounded-xl border border-[#00D6A0]/20 bg-[#00D6A0]/[0.06] p-3 text-left transition hover:border-[#00D6A0]/60 hover:bg-[#00D6A0]/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D6A0]"
+          >
+            <span className="block text-[10px] font-bold text-[#00D6A0]">
               YES
-            </p>
-            <p className="text-2xl font-black tabular-nums text-[#00D6A0]">
+            </span>
+            <span className="mt-0.5 block text-2xl font-black tabular-nums text-[#00D6A0] transition group-hover/yes:scale-105">
               {yes}%
-            </p>
-          </div>
+            </span>
+            <span className="mt-1 block text-[9px] font-semibold text-[#00D6A0]/65">
+              View YES analysis
+            </span>
+          </button>
 
-          <div className="text-right">
-            <p className="text-[10px] font-semibold text-[var(--text)]">
+          <button
+            type="button"
+            onClick={() => navigate(analysisPath, { state: { selectedSide: 'NO' } })}
+            aria-label={`View analysis and select NO for ${forecast.question}`}
+            className="group/no rounded-xl border border-[#EF4444]/20 bg-[#EF4444]/[0.06] p-3 text-right transition hover:border-[#EF4444]/60 hover:bg-[#EF4444]/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]"
+          >
+            <span className="block text-[10px] font-bold text-[#EF4444]">
               NO
-            </p>
-            <p className="text-2xl font-black tabular-nums text-[#EF4444]">
+            </span>
+            <span className="mt-0.5 block text-2xl font-black tabular-nums text-[#EF4444] transition group-hover/no:scale-105">
               {no}%
-            </p>
-          </div>
+            </span>
+            <span className="mt-1 block text-[9px] font-semibold text-[#EF4444]/65">
+              View NO analysis
+            </span>
+          </button>
         </div>
 
         <div className="flex h-2 overflow-hidden rounded-full bg-[var(--border)]">
@@ -651,7 +668,7 @@ function ForecastCard({
         </div>
 
         <Link
-          to={`/explore/forecast/${forecast.id}`}
+          to={analysisPath}
           className="mt-5 flex items-center justify-between rounded-xl border border-[var(--border)] px-3.5 py-3 text-xs font-bold text-[var(--text-h)] transition hover:border-[var(--accent)]/40 hover:bg-[var(--accent-bg)] hover:text-[var(--accent)]"
         >
           View analysis
@@ -974,9 +991,7 @@ export default function ExplorePage() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
-                    setSearch('')
-                  }
+                  if (event.key === 'Escape') setSearch('')
                 }}
                 placeholder="Search forecasts, topics, or creators..."
                 className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-11 pr-11 text-sm text-[var(--text-h)] outline-none transition placeholder:text-[var(--text)]/40 focus:border-[var(--accent)]/50"
