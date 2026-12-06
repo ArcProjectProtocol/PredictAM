@@ -17,7 +17,7 @@ function HomePage() {
       <main>
         <Hero />
 
-        <div id="explore" className="scroll-mt-[76px]">
+        <div id="explore" className="scroll-mt-[76px] pb-[76rem]">
           <ExploreForecasts />
         </div>
 
