@@ -1,4 +1,3 @@
-
 import { Routes, Route } from 'react-router-dom'
 
 import HomePage from './pages/HomePage'
@@ -8,35 +7,41 @@ import CryptoPage from './pages/CryptoPage'
 import DashboardPage from './pages/DashboardPage'
 import PortfolioPage from './pages/PortfolioPage'
 
+import HowItWorksModal from './components/onboarding/HowItWorksModal'
+
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
+    <>
+      <HowItWorksModal />
 
-      {/* Main Dashboard */}
-      <Route path="/dashboard" element={<DashboardPage />} />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
 
-      {/* Dedicated Portfolio */}
-      <Route path="/portfolio" element={<PortfolioPage />} />
+        {/* Main Dashboard */}
+        <Route path="/dashboard" element={<DashboardPage />} />
 
-      {/* Explore */}
-      <Route path="/explore" element={<ExplorePage />} />
+        {/* Dedicated Portfolio */}
+        <Route path="/portfolio" element={<PortfolioPage />} />
 
-      {/* Forecast Details */}
-      <Route
-        path="/explore/forecast/:id"
-        element={<ForecastDetailsPage />}
-      />
+        {/* Explore */}
+        <Route path="/explore" element={<ExplorePage />} />
 
-      {/* Crypto */}
-      <Route path="/explore/crypto" element={<CryptoPage />} />
+        {/* Forecast Details */}
+        <Route
+          path="/explore/forecast/:id"
+          element={<ForecastDetailsPage />}
+        />
 
-      {/* Other Categories */}
-      <Route
-        path="/explore/:categorySlug"
-        element={<ExplorePage />}
-      />
-    </Routes>
+        {/* Crypto */}
+        <Route path="/explore/crypto" element={<CryptoPage />} />
+
+        {/* Other Categories */}
+        <Route
+          path="/explore/:categorySlug"
+          element={<ExplorePage />}
+        />
+      </Routes>
+    </>
   )
 }
 
