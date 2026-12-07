@@ -1,58 +1,53 @@
 
 import { motion } from 'motion/react'
-import { ArrowRight, Sparkles, ShieldCheck } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import arcLogo from '../../assets/arc.png'
 
 function FinalCTA() {
   return (
     <section className="px-5 pb-20 pt-8 sm:px-8">
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.25 }}
         transition={{ duration: 0.55 }}
-        className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-[var(--accent-border)] bg-[var(--accent-bg)] px-6 py-14 text-center sm:px-12 sm:py-16"
+        className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#020D25] px-6 py-14 text-center sm:px-12 sm:py-16"
       >
-        {/* Decorative elements */}
-        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border border-[var(--accent-border)] opacity-40" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full border border-[var(--accent-border)] opacity-30" />
-
-        <div className="relative mx-auto max-w-2xl">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--bg)]/50 px-3 py-1.5 text-xs font-medium text-[var(--accent)]">
-            <Sparkles size={13} />
-            Your insight matters
-          </div>
-
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[var(--text-h)] sm:text-4xl">
-            The future is uncertain.
-            <span className="block">Your reputation doesn't have to be.</span>
-          </h2>
-
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--text)] sm:text-base">
-            Discover meaningful questions, share your perspective, and build
-            a track record around the things you get right.
+        <div className="mx-auto max-w-2xl">
+          <p className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
+            PredictAM
           </p>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              to="/explore"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-sm font-semibold text-[#080D0B] transition hover:brightness-110"
-            >
-              Explore forecasts
-              <ArrowRight size={16} />
-            </Link>
+          <h2 className="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
+            The future is uncertain.
+            <span className="mt-2 block text-white/65">
+              Your reputation doesn't have to be.
+            </span>
+          </h2>
 
-            <Link
-              to="/#how-it-works"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)]/50 px-6 text-sm font-medium text-[var(--text-h)] transition hover:border-[var(--accent-border)]"
-            >
-              See how it works
-            </Link>
-          </div>
+          <p className="mx-auto mt-6 max-w-lg text-sm leading-7 text-white/65 sm:text-base">
+            Every forecast is an opportunity to share your perspective,
+            demonstrate your knowledge, and build a track record that speaks
+            for itself.
+          </p>
 
-          <div className="mt-7 flex items-center justify-center gap-2 text-xs text-[var(--text)]">
-            <ShieldCheck size={15} className="text-[var(--accent)]" />
-            Built around transparency and verifiable reputation
+          {/* Arc image space */}
+          <div className="mx-auto mt-10 flex flex-col items-center justify-center gap-3">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/15 bg-white/10 p-3">
+              <img
+                src={arcLogo}
+                alt="Arc logo"
+                className="h-full w-full object-contain"
+              />
+            </div>
+
+            <div className="text-center">
+              <p className="text-sm font-semibold text-white">
+                Built on Arc
+              </p>
+              <p className="mt-1 text-xs text-white/45">
+                Powered by Arc Network
+              </p>
+            </div>
           </div>
         </div>
       </motion.div>

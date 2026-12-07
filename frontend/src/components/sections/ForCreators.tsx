@@ -117,26 +117,69 @@ function ForCreators() {
                   </span>
                 </div>
 
-                <div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] p-5 sm:p-6">
-                  <div className="flex items-center gap-2">
-                    <Sparkles size={14} className="text-[var(--accent)]" />
-                    <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text)]">
-                      Your next big question
-                    </span>
+                {/* Bitcoin forecast card */}
+                <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--code-bg)]">
+                  <div className="relative h-[155px] overflow-hidden bg-[#F7931A] sm:h-[175px]">
+                    <img
+                      src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png"
+                      alt="Bitcoin cryptocurrency"
+                      className="absolute inset-0 h-full w-full object-cover opacity-35"
+                      onError={(event) => {
+                        event.currentTarget.style.display = 'none'
+                      }}
+                    />
+
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#1D1308]/80 via-[#3A210B]/30 to-transparent" />
+
+                    <div className="relative flex h-full flex-col justify-between p-5">
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white">
+                          <span className="text-xl font-extrabold text-[#F7931A]">
+                            ₿
+                          </span>
+                        </div>
+
+                        <div>
+                          <p className="text-xs font-bold text-white">
+                            Bitcoin
+                          </p>
+                          <p className="text-[9px] font-medium text-white/75">
+                            BTC · Cryptocurrency
+                          </p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <span className="rounded-full border border-white/30 bg-black/20 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">
+                          Crypto forecast
+                        </span>
+                        <p className="mt-2 text-xs font-semibold text-white/80">
+                          Bitcoin price outlook
+                        </p>
+                      </div>
+                    </div>
                   </div>
 
-                  <p className="mt-4 text-base font-bold leading-7 text-[var(--text-h)] sm:text-lg">
-                    Will AI agents become mainstream in everyday business by
-                    2027?
-                  </p>
+                  <div className="p-5 sm:p-6">
+                    <div className="flex items-center gap-2">
+                      <Sparkles size={14} className="text-[var(--accent)]" />
+                      <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text)]">
+                        Your next big question
+                      </span>
+                    </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-4">
-                    <span className="text-[9px] text-[var(--text)]">
-                      Clear questions lead to better forecasts
-                    </span>
-                    <span className="text-[10px] font-semibold text-[var(--accent)]">
-                      84 / 140
-                    </span>
+                    <p className="mt-4 text-base font-bold leading-7 text-[var(--text-h)] sm:text-lg">
+                      Will Bitcoin reach $150,000 before January 1, 2028?
+                    </p>
+
+                    <div className="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-4">
+                      <span className="text-[9px] text-[var(--text)]">
+                        Clear questions lead to better forecasts
+                      </span>
+                      <span className="text-[10px] font-semibold text-[var(--accent)]">
+                        84 / 140
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -150,7 +193,7 @@ function ForCreators() {
                       </span>
                     </div>
                     <p className="mt-3 text-xs font-bold text-[var(--text-h)]">
-                      Technology
+                      Crypto
                     </p>
                   </div>
 
@@ -175,8 +218,9 @@ function ForCreators() {
 
                   <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--code-bg)] p-4">
                     <p className="text-[11px] leading-6 text-[var(--text)]">
-                      Specify the evidence and reliable sources that will
-                      determine the final outcome of this question.
+                      The forecast resolves YES if the BTC/USD price reaches
+                      or exceeds $150,000 on a recognized price index before
+                      January 1, 2028. Otherwise, it resolves NO.
                     </p>
                   </div>
                 </div>
