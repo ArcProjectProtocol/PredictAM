@@ -8,6 +8,8 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 
+import logo from '../../assets/logo3.png'
+
 interface SignInModalProps {
   isOpen: boolean
   onClose: () => void
@@ -15,6 +17,9 @@ interface SignInModalProps {
   onEmailSignIn: () => void
   onWalletSignIn: () => void
 }
+
+const arcButton =
+  'bg-[linear-gradient(180deg,#020D25_0%,#052449_48%,#082F52_75%,#3F6D8F_100%)] text-white'
 
 function SignInModal({
   isOpen,
@@ -51,7 +56,7 @@ function SignInModal({
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) onClose()
           }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 px-4 py-6 backdrop-blur-[5px]"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#020D25]/65 px-4 py-6 backdrop-blur-[5px]"
         >
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.96 }}
@@ -64,39 +69,37 @@ function SignInModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="signin-title"
-            className="relative w-full max-w-[440px] overflow-hidden rounded-[28px] border border-white/[0.07] bg-[#191E26] px-6 py-9 shadow-[0_25px_100px_rgba(0,0,0,0.55)] sm:px-10 sm:py-11"
+            className="relative w-full max-w-[440px] overflow-hidden rounded-[28px] border border-[#E7E4DC] bg-[#FFFEFA] px-6 py-9 shadow-[0_25px_100px_rgba(2,13,37,0.22)] sm:px-10 sm:py-11"
           >
             {/* Close button */}
             <button
               type="button"
               onClick={onClose}
               aria-label="Close sign in modal"
-              className="absolute right-6 top-6 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#A5B5AE] transition hover:bg-white/[0.06] hover:text-white"
+              className="absolute right-6 top-6 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#526174] transition hover:bg-[#F0EEE7] hover:text-[#052449]"
             >
               <X size={20} />
             </button>
 
             {/* Brand logo */}
             <div className="flex flex-col items-center">
-              <div className="flex h-[62px] w-[62px] items-center justify-center rounded-[18px] bg-[#00D6A0] shadow-[0_8px_30px_rgba(0,214,160,0.16)]">
-                <span className="text-[35px] font-black tracking-[-3px] text-[#080D0B]">
-                  P
-                </span>
+              <div className="flex h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-[20px]">
+                <img
+                  src={logo}
+                  alt="PredictAM logo"
+                  className="h-full w-full object-contain"
+                />
               </div>
-
-              <p className="mt-3 text-[17px] font-bold tracking-[-0.7px] text-white">
-                Predict<span className="text-[#00D6A0]">AM</span>
-              </p>
 
               <h2
                 id="signin-title"
-                className="mt-5 text-center text-[23px] font-bold tracking-[-0.8px] text-white sm:text-[25px]"
+                className="mt-5 text-center text-[23px] font-bold tracking-[-0.8px] text-[#020D25] sm:text-[25px]"
               >
-                Sign in to start trading
+                Sign in to PredictAM
               </h2>
 
-              <p className="mt-2 max-w-[290px] text-center text-[12px] leading-5 text-[#929D98]">
-                Access prediction markets, manage your positions and follow
+              <p className="mt-2 max-w-[290px] text-center text-[12px] leading-5 text-[#687587]">
+                Access forecasts, manage your activity and follow
                 the outcomes that matter.
               </p>
             </div>
@@ -107,7 +110,7 @@ function SignInModal({
               <button
                 type="button"
                 onClick={onGoogleSignIn}
-                className="flex h-[50px] cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#F5F6F7] px-4 text-[13px] font-bold text-[#20252B] transition hover:bg-white active:scale-[0.99]"
+                className="flex h-[50px] cursor-pointer items-center justify-center gap-3 rounded-xl border border-[#E7E4DC] bg-white px-4 text-[13px] font-bold text-[#20252B] transition hover:bg-[#F8FAFC] active:scale-[0.99]"
               >
                 <svg
                   viewBox="0 0 48 48"
@@ -143,7 +146,7 @@ function SignInModal({
               <button
                 type="button"
                 onClick={onEmailSignIn}
-                className="flex h-[50px] cursor-pointer items-center justify-center gap-3 rounded-xl border border-white/[0.09] bg-white/[0.025] px-4 text-[13px] font-semibold text-white transition hover:border-[#00D6A0]/40 hover:bg-[#00D6A0]/[0.06] active:scale-[0.99]"
+                className="flex h-[50px] cursor-pointer items-center justify-center gap-3 rounded-xl border border-[#D8D5CC] bg-[#F5F3ED] px-4 text-[13px] font-semibold text-[#052449] transition hover:border-[#3F6D8F]/50 hover:bg-[#F0EEE7] active:scale-[0.99]"
               >
                 <Mail size={18} />
                 Continue with Email
@@ -153,7 +156,7 @@ function SignInModal({
               <button
                 type="button"
                 onClick={onWalletSignIn}
-                className="flex h-[50px] cursor-pointer items-center justify-center gap-3 rounded-xl border border-white/[0.09] bg-white/[0.025] px-4 text-[13px] font-semibold text-white transition hover:border-[#00D6A0]/40 hover:bg-[#00D6A0]/[0.06] active:scale-[0.99]"
+                className={`flex h-[50px] cursor-pointer items-center justify-center gap-3 rounded-xl px-4 text-[13px] font-semibold shadow-[0_4px_12px_rgba(2,13,37,0.12)] transition hover:opacity-90 active:scale-[0.99] ${arcButton}`}
               >
                 <Wallet size={18} />
                 Connect Wallet / Social
@@ -162,25 +165,25 @@ function SignInModal({
 
             {/* Security note */}
             <div className="mt-7 flex items-center justify-center gap-2">
-              <ShieldCheck size={14} className="text-[#00D6A0]" />
-              <p className="text-[10px] font-medium text-[#929D98]">
+              <ShieldCheck size={14} className="text-[#052449]" />
+              <p className="text-[10px] font-medium text-[#687587]">
                 Your account and activity are protected
               </p>
             </div>
 
             {/* Legal */}
-            <p className="mx-auto mt-5 max-w-[310px] text-center text-[10px] leading-[18px] text-[#929D98]">
+            <p className="mx-auto mt-5 max-w-[310px] text-center text-[10px] leading-[18px] text-[#687587]">
               By continuing, you agree to PredictAM's{' '}
               <a
                 href="/terms"
-                className="font-semibold text-[#C2CBC6] underline underline-offset-2 transition hover:text-[#00D6A0]"
+                className="font-semibold text-[#052449] underline underline-offset-2 transition hover:text-[#3F6D8F]"
               >
                 Terms of Service
               </a>{' '}
               and{' '}
               <a
                 href="/privacy"
-                className="font-semibold text-[#C2CBC6] underline underline-offset-2 transition hover:text-[#00D6A0]"
+                className="font-semibold text-[#052449] underline underline-offset-2 transition hover:text-[#3F6D8F]"
               >
                 Privacy Policy
               </a>

@@ -1,3 +1,4 @@
+
 import Navbar from '../components/layout/Navbar'
 import Hero from '../components/sections/Hero'
 import ExploreForecasts from '../components/sections/ExploreForecasts'
@@ -15,7 +16,7 @@ function HomePage() {
       <main>
         <Hero />
 
-        <div id="explore" className="scroll-mt-[76px]">
+        <div id="explore-forecasts" className="scroll-mt-[90px]">
           <ExploreForecasts />
         </div>
 
@@ -23,9 +24,7 @@ function HomePage() {
 
         <BuiltOnArc />
 
-        <div id="for-creators" className="scroll-mt-[76px]">
-          <ForCreators />
-        </div>
+        <ForCreators />
 
         <FinalCTA />
       </main>
