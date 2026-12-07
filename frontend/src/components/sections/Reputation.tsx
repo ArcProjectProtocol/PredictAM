@@ -6,28 +6,44 @@ import {
   ShieldCheck,
   TrendingUp,
   CheckCircle2,
-  BarChart3,
   ArrowUpRight,
+  Target,
+  History,
 } from 'lucide-react'
 
-const reputationFeatures = [
+const features = [
   {
-    icon: BarChart3,
-    title: 'Accuracy over time',
-    description:
-      'Build a track record through resolved forecasts and see how your predictions perform over time.',
+    icon: Target,
+    title: 'Track your accuracy',
+    description: 'See how your forecasts perform as outcomes are resolved.',
   },
   {
-    icon: Fingerprint,
-    title: 'A record that matters',
-    description:
-      'Create a consistent forecasting history that helps others understand your experience and reliability.',
+    icon: History,
+    title: 'Build your history',
+    description: 'Every forecast contributes to your public track record.',
   },
   {
     icon: ShieldCheck,
-    title: 'Evidence-backed outcomes',
-    description:
-      'Support forecast resolutions with transparent evidence and clear outcome records.',
+    title: 'Earn credibility',
+    description: 'Let your consistency and evidence speak for themselves.',
+  },
+]
+
+const activities = [
+  {
+    title: 'Technology forecast',
+    status: 'Correct',
+    correct: true,
+  },
+  {
+    title: 'Science forecast',
+    status: 'Pending',
+    correct: false,
+  },
+  {
+    title: 'AI forecast',
+    status: 'Correct',
+    correct: true,
   },
 ]
 
@@ -35,56 +51,56 @@ function Reputation() {
   return (
     <section
       id="reputation"
-      className="relative overflow-hidden px-5 py-20 sm:px-8 sm:py-24 lg:px-14"
+      className="relative overflow-hidden px-5 py-16 sm:px-8 sm:py-20 lg:px-14"
     >
-      <div className="pointer-events-none absolute -left-40 top-20 h-[350px] w-[350px] rounded-full bg-[var(--accent)]/[0.04] blur-[130px]" />
+      <div className="pointer-events-none absolute -left-40 top-10 h-[350px] w-[350px] rounded-full bg-[var(--accent)]/[0.04] blur-[130px]" />
 
       <div className="relative mx-auto max-w-[1440px]">
-        <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
-          {/* Left content */}
+        <div className="grid items-center gap-12 lg:grid-cols-[1fr_0.9fr] lg:gap-20">
+          {/* LEFT CONTENT */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.5 }}
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-4 py-2 text-[10px] font-semibold uppercase tracking-[1.5px] text-[var(--text)]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-3.5 py-2">
               <Award size={13} className="text-[var(--accent)]" />
-              Reputation matters
-            </span>
-
-            <h2 className="mt-6 max-w-[600px] text-3xl font-semibold leading-tight tracking-[-1.5px] text-[var(--text-h)] sm:text-4xl lg:text-5xl">
-              Don't just make predictions.
-              <span className="text-[var(--accent)]">
-                {' '}Build a reputation.
+              <span className="text-[10px] font-semibold uppercase tracking-[1.4px] text-[var(--text)]">
+                Your reputation, earned
               </span>
+            </div>
+
+            <h2 className="mt-6 max-w-[540px] text-3xl font-semibold leading-[1.15] tracking-[-1.5px] text-[var(--text-h)] sm:text-4xl lg:text-[46px]">
+              Let your track record
+              <span className="text-[var(--accent)]"> speak for itself.</span>
             </h2>
 
-            <p className="mt-5 max-w-[520px] text-sm leading-7 text-[var(--text)] sm:text-base">
-              Every forecast is an opportunity to demonstrate your insight.
-              PredictAM helps turn your forecasting history into a track
-              record others can evaluate.
+            <p className="mt-4 max-w-[440px] text-sm leading-7 text-[var(--text)]">
+              Every forecast adds to your history. Build credibility through
+              accuracy, consistency, and evidence-backed outcomes.
             </p>
 
-            <div className="mt-9 space-y-6">
-              {reputationFeatures.map((feature, index) => {
+            {/* FEATURES */}
+            <div className="mt-9 grid gap-5 sm:grid-cols-3 lg:grid-cols-1">
+              {features.map((feature, index) => {
                 const Icon = feature.icon
 
                 return (
                   <motion.div
                     key={feature.title}
-                    initial={{ opacity: 0, x: -15 }}
-                    whileInView={{ opacity: 1, x: 0 }}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{
-                      duration: 0.45,
-                      delay: index * 0.1,
+                      duration: 0.4,
+                      delay: index * 0.08,
                     }}
-                    className="flex gap-4"
+                    className="flex items-start gap-3"
                   >
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-bg)]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-bg)]">
                       <Icon
-                        size={19}
+                        size={18}
                         className="text-[var(--accent)]"
                       />
                     </div>
@@ -94,7 +110,7 @@ function Reputation() {
                         {feature.title}
                       </h3>
 
-                      <p className="mt-1 max-w-[420px] text-xs leading-6 text-[var(--text)] sm:text-sm">
+                      <p className="mt-1 max-w-[300px] text-xs leading-5 text-[var(--text)]">
                         {feature.description}
                       </p>
                     </div>
@@ -104,39 +120,39 @@ function Reputation() {
             </div>
           </motion.div>
 
-          {/* Reputation preview */}
+          {/* RIGHT: PROFILE PREVIEW */}
           <motion.div
-            initial={{ opacity: 0, y: 25 }}
+            initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.65, delay: 0.15 }}
-            className="relative mx-auto w-full max-w-[490px]"
+            transition={{ duration: 0.55, delay: 0.1 }}
+            className="relative mx-auto w-full max-w-[460px]"
           >
-            <div className="absolute -inset-5 rounded-[32px] bg-[var(--accent)]/[0.045] blur-2xl" />
+            <div className="absolute -inset-4 rounded-[32px] bg-[var(--accent)]/[0.05] blur-2xl" />
 
-            <div className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--social-bg)] p-5 shadow-[var(--shadow)] sm:p-7">
-              {/* Header */}
+            <div className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--social-bg)] p-5 shadow-[var(--shadow)] sm:p-6">
+              {/* PROFILE HEADER */}
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-[var(--text)]">
-                    Forecaster profile
+                  <p className="text-[10px] font-semibold uppercase tracking-[1.4px] text-[var(--text)]">
+                    Reputation profile
                   </p>
-                  <h3 className="mt-1 text-lg font-semibold text-[var(--text-h)]">
-                    Reputation overview
+                  <h3 className="mt-1 text-base font-semibold text-[var(--text-h)]">
+                    Forecaster overview
                   </h3>
                 </div>
 
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-bg)]">
                   <Fingerprint
-                    size={20}
+                    size={19}
                     className="text-[var(--accent)]"
                   />
                 </div>
               </div>
 
-              {/* Profile */}
-              <div className="mt-7 flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] text-base font-bold text-[var(--accent)]">
+              {/* USER */}
+              <div className="mt-6 flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-bg)] text-sm font-bold text-[var(--accent)]">
                   FO
                 </div>
 
@@ -145,63 +161,76 @@ function Reputation() {
                     Future Observer
                   </h4>
                   <p className="mt-0.5 text-[10px] text-[var(--text)]">
-                    Sample forecaster profile
+                    Sample forecaster
                   </p>
                 </div>
 
-                <div className="ml-auto flex items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-2.5 py-1">
+                <div className="ml-auto flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-2.5 py-1.5">
                   <ShieldCheck
                     size={12}
                     className="text-[var(--accent)]"
                   />
                   <span className="text-[9px] font-semibold text-[var(--text)]">
-                    Profile
+                    Verified record
                   </span>
                 </div>
               </div>
 
-              {/* Stats */}
-              <div className="mt-7 grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--code-bg)] p-4">
-                  <div className="flex items-center gap-2 text-[var(--text)]">
-                    <TrendingUp size={14} className="text-[var(--accent)]" />
-                    <span className="text-[10px]">Forecasts made</span>
+              {/* STATS */}
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] p-4">
+                  <div className="flex items-center gap-2">
+                    <TrendingUp
+                      size={14}
+                      className="text-[var(--accent)]"
+                    />
+                    <span className="text-[10px] text-[var(--text)]">
+                      Forecasts
+                    </span>
                   </div>
 
-                  <p className="mt-3 text-2xl font-semibold text-[var(--text-h)]">
+                  <p className="mt-2 text-2xl font-semibold text-[var(--text-h)]">
                     128
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--code-bg)] p-4">
-                  <div className="flex items-center gap-2 text-[var(--text)]">
-                    <CheckCircle2 size={14} className="text-[var(--accent)]" />
-                    <span className="text-[10px]">Resolved forecasts</span>
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] p-4">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2
+                      size={14}
+                      className="text-[var(--accent)]"
+                    />
+                    <span className="text-[10px] text-[var(--text)]">
+                      Resolved
+                    </span>
                   </div>
 
-                  <p className="mt-3 text-2xl font-semibold text-[var(--text-h)]">
+                  <p className="mt-2 text-2xl font-semibold text-[var(--text-h)]">
                     96
                   </p>
                 </div>
               </div>
 
-              {/* Accuracy preview */}
-              <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--code-bg)] p-4">
-                <div className="flex items-center justify-between">
+              {/* ACCURACY */}
+              <div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--code-bg)] p-4">
+                <div className="flex items-end justify-between">
                   <div>
                     <p className="text-[10px] text-[var(--text)]">
                       Illustrative accuracy
                     </p>
-                    <p className="mt-1 text-2xl font-semibold text-[var(--text-h)]">
+                    <p className="mt-1 text-3xl font-semibold tracking-tight text-[var(--text-h)]">
                       78%
                     </p>
                   </div>
 
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-bg)]">
+                  <div className="mb-1 flex items-center gap-1 rounded-full bg-[var(--accent-bg)] px-2.5 py-1">
                     <TrendingUp
-                      size={18}
+                      size={12}
                       className="text-[var(--accent)]"
                     />
+                    <span className="text-[10px] font-semibold text-[var(--accent)]">
+                      Accuracy
+                    </span>
                   </div>
                 </div>
 
@@ -211,51 +240,47 @@ function Reputation() {
                     style={{ width: '78%' }}
                   />
                 </div>
-
-                <p className="mt-2 text-[9px] text-[var(--text)]">
-                  Example metric for the landing page preview
-                </p>
               </div>
 
-              {/* Activity */}
-              <div className="mt-5">
+              {/* RECENT ACTIVITY */}
+              <div className="mt-6">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-[var(--text-h)]">
-                    Recent activity
-                  </p>
+                  <h4 className="text-xs font-semibold text-[var(--text-h)]">
+                    Recent forecasts
+                  </h4>
 
                   <span className="text-[9px] text-[var(--text)]">
-                    Sample data
+                    Sample activity
                   </span>
                 </div>
 
                 <div className="mt-3 space-y-3">
-                  {[
-                    {
-                      title: 'Technology forecast resolved',
-                      status: 'Correct',
-                    },
-                    {
-                      title: 'Science forecast submitted',
-                      status: 'Pending',
-                    },
-                    {
-                      title: 'AI forecast resolved',
-                      status: 'Correct',
-                    },
-                  ].map((activity) => (
+                  {activities.map((activity) => (
                     <div
                       key={activity.title}
-                      className="flex items-center justify-between gap-3 border-b border-[var(--border)] pb-3 last:border-0 last:pb-0"
+                      className="flex items-center justify-between gap-3"
                     >
-                      <div className="flex items-center gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                        <p className="text-[10px] text-[var(--text)]">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            activity.correct
+                              ? 'bg-[var(--accent)]'
+                              : 'bg-gray-400'
+                          }`}
+                        />
+
+                        <span className="text-[11px] text-[var(--text)]">
                           {activity.title}
-                        </p>
+                        </span>
                       </div>
 
-                      <span className="shrink-0 text-[9px] font-semibold text-[var(--text)]">
+                      <span
+                        className={`text-[10px] font-semibold ${
+                          activity.correct
+                            ? 'text-[var(--accent)]'
+                            : 'text-[var(--text)]'
+                        }`}
+                      >
                         {activity.status}
                       </span>
                     </div>
@@ -263,13 +288,16 @@ function Reputation() {
                 </div>
               </div>
 
-              {/* Footer */}
+              {/* BOTTOM NOTE */}
               <div className="mt-6 flex items-center justify-between rounded-xl border border-[var(--accent-border)] bg-[var(--accent-bg)] p-3">
                 <div className="flex items-center gap-2">
-                  <Award size={16} className="text-[var(--accent)]" />
-                  <p className="text-[10px] font-medium text-[var(--text)]">
-                    Reputation is built over time
-                  </p>
+                  <Award
+                    size={15}
+                    className="text-[var(--accent)]"
+                  />
+                  <span className="text-[10px] font-medium text-[var(--text)]">
+                    Built one forecast at a time
+                  </span>
                 </div>
 
                 <ArrowUpRight
@@ -279,11 +307,9 @@ function Reputation() {
               </div>
             </div>
 
-            <div className="relative mt-3 text-center">
-              <p className="text-[9px] text-[var(--text)]">
-                Illustrative profile preview — not live user data.
-              </p>
-            </div>
+            <p className="mt-3 text-center text-[9px] text-[var(--text)]">
+              Illustrative profile preview — not live user data.
+            </p>
           </motion.div>
         </div>
       </div>

@@ -6,8 +6,9 @@ import ForecastDetailsPage from './pages/ForecastDetailsPage'
 import CryptoPage from './pages/CryptoPage'
 import DashboardPage from './pages/DashboardPage'
 import PortfolioPage from './pages/PortfolioPage'
-
 import HowItWorksModal from './components/onboarding/HowItWorksModal'
+import LeaderboardPage from './pages/LeaderboardPage'
+import CreatePage from './pages/CreatePage'
 
 function App() {
   return (
@@ -34,6 +35,13 @@ function App() {
 
         {/* Crypto */}
         <Route path="/explore/crypto" element={<CryptoPage />} />
+
+        {/* CREATE PAGE */}
+        <Route path="/create" element={<CreatePage />} />
+
+
+        {/* Leaderboard */}
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
 
         {/* Other Categories */}
         <Route

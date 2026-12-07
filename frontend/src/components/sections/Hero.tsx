@@ -19,10 +19,6 @@ const BITCOIN_LOGO = 'https://cdn.simpleicons.org/bitcoin/F7931A'
 const UP_COLOR = '#00A87D'
 const DOWN_COLOR = '#EF4444'
 
-const ARC_NAVY = '#020D25'
-const ARC_BLUE = '#052449'
-const ARC_MID = '#082F52'
-const ARC_LIGHT = '#3F6D8F'
 
 const mvpTargets = [
   { value: '500+', label: 'Forecasts' },

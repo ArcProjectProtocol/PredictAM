@@ -53,7 +53,6 @@ const cryptoOptions = [
 
 const YES_COLOR = '#00A87D'
 const NO_COLOR = '#EF4444'
-const ARC_NAVY = '#052449'
 
 function ExploreForecasts() {
   const navigate = useNavigate()
@@ -105,7 +104,10 @@ function ExploreForecasts() {
   }
 
   return (
-    <section className="relative overflow-hidden  py-16 sm:py-20">
+  <section
+  id="explore-forecasts"
+  className="relative overflow-hidden bg-white py-16 font-sans sm:py-20"
+>
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
 
         {/* SECTION HEADING */}
@@ -116,7 +118,7 @@ function ExploreForecasts() {
                 <Flame size={14} className="text-[#052449]" />
               </span>
 
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#052449]">
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#052449]">
                 Discover forecasts
               </span>
             </div>
@@ -133,7 +135,7 @@ function ExploreForecasts() {
 
           <Link
             to="/explore"
-            className="group inline-flex w-fit items-center gap-2 rounded-xl border border-[#D8D5CC] bg-[#F5F1E8] px-4 py-2.5 text-sm font-medium text-gray-800 transition hover:border-[#052449]/30 hover:bg-[#E7E2D7]"
+            className="group inline-flex w-fit items-center gap-2 rounded-xl border border-[#D8D5CC] bg-white px-4 py-2.5 text-sm font-medium text-gray-800 transition hover:border-[#052449]/30 hover:bg-[#052449] hover:text-white"
           >
             Explore all
             <ArrowUpRight
@@ -154,10 +156,10 @@ function ExploreForecasts() {
                 key={category.name}
                 type="button"
                 onClick={() => setActiveCategory(category.name)}
-                className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
+                className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-all duration-200 ${
                   isActive
-                    ? 'border-[#052449]/20 bg-[#052449] text-white'
-                    : 'border-[#D8D5CC] bg-[#F5F1E8] text-gray-500 hover:border-[#052449]/30 hover:bg-[#E7E2D7] hover:text-gray-900'
+                    ? 'border-[#052449] bg-[#052449] text-white'
+                    : 'border-[#D8D5CC] bg-white text-gray-600 hover:border-[#052449] hover:bg-[#052449] hover:text-white'
                 }`}
               >
                 <Icon size={14} />
@@ -197,13 +199,13 @@ function ExploreForecasts() {
                     duration: 0.35,
                     delay: (index % 4) * 0.045,
                   }}
-                  className="group relative flex min-w-0 flex-col rounded-2xl border border-[#D8D5CC] bg-[#F5F1E8] p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#052449]/30 hover:shadow-lg hover:shadow-[#020D25]/[0.07]"
+                  className="group relative flex min-w-0 flex-col rounded-2xl border border-[#D8D5CC] bg-white p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#052449]/30 hover:shadow-lg hover:shadow-[#020D25]/[0.07]"
                 >
                   {/* CARD TOP */}
                   <div className="flex items-start gap-3">
                     <Link
                       to={`/explore/forecast/${forecast.id}`}
-                      className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-[#E7E2D7] bg-[#E7E2D7]"
+                      className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-gray-100 bg-gray-50"
                     >
                       <img
                         src={forecast.image}
@@ -214,12 +216,12 @@ function ExploreForecasts() {
 
                     <div className="min-w-0 flex-1">
                       <div className="mb-1.5 flex items-center gap-2">
-                        <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-[#052449]">
+                        <span className="truncate text-[10px] font-bold uppercase tracking-wider text-[#052449]">
                           {forecast.category}
                         </span>
 
                         {index === 0 && (
-                          <span className="flex shrink-0 items-center gap-1 rounded-md bg-orange-50 px-1.5 py-0.5 text-[9px] font-semibold text-orange-600">
+                          <span className="flex shrink-0 items-center gap-1 rounded-md bg-orange-50 px-1.5 py-0.5 text-[9px] font-bold text-orange-600">
                             <Flame size={10} />
                             HOT
                           </span>
@@ -244,7 +246,7 @@ function ExploreForecasts() {
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition ${
                         isSaved
                           ? 'border-[#052449]/20 bg-[#052449]/[0.08] text-[#052449]'
-                          : 'border-transparent text-gray-400 hover:border-[#D8D5CC] hover:bg-[#E7E2D7] hover:text-gray-700'
+                          : 'border-transparent text-gray-400 hover:border-gray-200 hover:bg-gray-50 hover:text-gray-700'
                       }`}
                     >
                       <Bookmark
@@ -268,7 +270,7 @@ function ExploreForecasts() {
                     </div>
 
                     {/* SENTIMENT BAR */}
-                    <div className="mb-2 flex h-1.5 overflow-hidden rounded-full bg-[#E7E2D7]">
+                    <div className="mb-2 flex h-1.5 overflow-hidden rounded-full bg-gray-100">
                       <div
                         className="rounded-full transition-all"
                         style={{
@@ -338,7 +340,7 @@ function ExploreForecasts() {
                                 option.symbol,
                               )
                             }
-                            className="flex items-center gap-2 rounded-lg border border-[#D8D5CC] bg-[#EDE9DF] px-2.5 py-2 text-left transition hover:border-[#052449]/30 hover:bg-[#E7E2D7]"
+                            className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-2 text-left transition hover:border-[#052449]/30 hover:bg-gray-100"
                           >
                             <span
                               className={`flex h-6 w-6 items-center justify-center rounded-md ${option.bg}`}
@@ -361,7 +363,7 @@ function ExploreForecasts() {
                   )}
 
                   {/* CARD FOOTER */}
-                  <div className="mt-3 flex items-center justify-between border-t border-[#E7E2D7] pt-3">
+                  <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3">
                     <div className="flex items-center gap-3">
                       <span className="flex items-center gap-1 text-[10px] text-gray-400">
                         <Users size={12} />
@@ -387,7 +389,7 @@ function ExploreForecasts() {
             })}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-[#D8D5CC] bg-[#F5F1E8] py-14 text-center">
+          <div className="rounded-2xl border border-dashed border-gray-200 bg-white py-14 text-center">
             <Sparkles size={22} className="mx-auto mb-3 text-gray-400" />
 
             <p className="text-sm font-medium text-gray-900">
