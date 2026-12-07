@@ -3,29 +3,26 @@
 
 /* =========================================
    PREDICTAM — GLOBAL DESIGN SYSTEM
+   MILK WHITE + ARC NAVY
+   Text colors are controlled separately.
    ========================================= */
 
 :root {
   /* Main surfaces */
   --bg: #FFFFFF;
-  --surface: #FFFFFF;
-  --surface-secondary: #F8F9FA;
-  --surface-hover: #F4F6F5;
-
-  /* Text */
-  --text: #68736C;
-  --text-h: #202923;
-  --text-muted: #89928B;
+--surface: #FFFFFF;
+--surface-secondary: #F8F8F8;
+--surface-hover: #F1F1F1;
 
   /* Borders */
-  --border: #EAEAEA;
-  --border-strong: #D8DEDA;
+  --border: #E7E4DC;
+  --border-strong: #D8D5CC;
 
-  /* PredictAM brand */
-  --accent: #00A87D;
-  --accent-hover: #008F6A;
-  --accent-bg: rgba(0, 168, 125, 0.10);
-  --accent-border: rgba(0, 168, 125, 0.30);
+  /* PredictAM brand — Arc navy */
+  --accent: #052449;
+  --accent-hover: #082F52;
+  --accent-bg: rgba(5, 36, 73, 0.08);
+  --accent-border: rgba(5, 36, 73, 0.22);
 
   /* Forecast outcomes */
   --yes: #00A87D;
@@ -43,7 +40,7 @@
   --arc-bottom: #3F6D8F;
 
   --arc-bg: #020D25;
-  --arc-surface: #082449;
+  --arc-surface: #082F52;
 
   --arc-gradient: linear-gradient(
     180deg,
@@ -55,34 +52,35 @@
 
   /* Buttons */
   --button-bg: var(--arc-gradient);
-  --button-text: #FFFFFF;
   --button-hover-opacity: 0.92;
 
   /* Other UI */
-  --social-bg: rgba(32, 41, 35, 0.04);
-  --overlay: rgba(16, 20, 17, 0.55);
+  --social-bg: rgba(2, 13, 37, 0.04);
+  --overlay: rgba(2, 13, 37, 0.55);
 
   /* Shadows */
   --shadow:
-    rgba(32, 41, 35, 0.05) 0 10px 15px -3px,
-    rgba(32, 41, 35, 0.04) 0 4px 6px -2px;
+    rgba(2, 13, 37, 0.05) 0 10px 15px -3px,
+    rgba(2, 13, 37, 0.04) 0 4px 6px -2px;
 
   --shadow-md:
-    rgba(32, 41, 35, 0.07) 0 16px 32px -8px,
-    rgba(32, 41, 35, 0.04) 0 6px 12px -4px;
+    rgba(2, 13, 37, 0.07) 0 16px 32px -8px,
+    rgba(2, 13, 37, 0.04) 0 6px 12px -4px;
 
   --shadow-lg:
-    rgba(32, 41, 35, 0.10) 0 24px 48px -12px,
-    rgba(32, 41, 35, 0.05) 0 10px 20px -8px;
+    rgba(2, 13, 37, 0.10) 0 24px 48px -12px,
+    rgba(2, 13, 37, 0.05) 0 10px 20px -8px;
 
   /* Typography */
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  
+/* TYPOGRAPHY */
+--sans: 'Plus Jakarta Sans', sans-serif;
+--heading: 'Plus Jakarta Sans', sans-serif;
+--mono: 'JetBrains Mono', monospace;
 
   font: 16px/145% var(--sans);
   letter-spacing: 0.18px;
-  color: var(--text);
+
   background: var(--bg);
 
   font-synthesis: none;
@@ -124,6 +122,7 @@ body {
 
 /* =========================================
    TYPOGRAPHY
+   Text colors are intentionally not assigned.
    ========================================= */
 
 h1,
@@ -134,7 +133,6 @@ h5,
 h6 {
   font-family: var(--heading);
   font-weight: 500;
-  color: var(--text-h);
 }
 
 h1 {
@@ -169,7 +167,6 @@ p {
 }
 
 a {
-  color: inherit;
   text-decoration: none;
 }
 
@@ -200,7 +197,6 @@ code,
   font-family: var(--mono);
   display: inline-flex;
   border-radius: 4px;
-  color: var(--text-h);
 }
 
 code {
@@ -216,7 +212,6 @@ code {
 
 ::selection {
   background: var(--accent);
-  color: #FFFFFF;
 }
 
 /* =========================================
@@ -249,10 +244,6 @@ code {
    PREDICTAM BRAND UTILITIES
    ========================================= */
 
-.text-accent {
-  color: var(--accent);
-}
-
 .bg-accent {
   background: var(--accent);
 }
@@ -267,6 +258,7 @@ code {
 
 /* =========================================
    FORECAST OUTCOMES
+   Green YES / Red NO
    ========================================= */
 
 .text-yes {
@@ -281,6 +273,10 @@ code {
   background: var(--yes-bg);
 }
 
+.border-yes {
+  border-color: var(--yes-border);
+}
+
 .text-no {
   color: var(--no);
 }
@@ -291,6 +287,10 @@ code {
 
 .bg-no-soft {
   background: var(--no-bg);
+}
+
+.border-no {
+  border-color: var(--no-border);
 }
 
 /* =========================================
@@ -310,7 +310,6 @@ code {
   border-radius: 10px;
 
   background: var(--arc-gradient);
-  color: #FFFFFF;
 
   font-weight: 600;
   cursor: pointer;
@@ -343,10 +342,10 @@ code {
 
 /* =========================================
    ARC-INSPIRED SECTIONS
+   Backgrounds only — text colors are yours.
    ========================================= */
 
 .arc-section {
-  color: #FFFFFF;
   background: var(--arc-gradient);
 }
 
@@ -356,24 +355,7 @@ code {
 }
 
 .arc-gradient {
-  color: #FFFFFF;
   background: var(--arc-gradient);
-}
-
-.arc-section h1,
-.arc-section h2,
-.arc-section h3,
-.arc-section h4,
-.arc-gradient h1,
-.arc-gradient h2,
-.arc-gradient h3,
-.arc-gradient h4 {
-  color: #FFFFFF;
-}
-
-.arc-section p,
-.arc-gradient p {
-  color: rgba(255, 255, 255, 0.78);
 }
 
 /* =========================================

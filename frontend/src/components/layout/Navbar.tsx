@@ -7,6 +7,7 @@ import {
   Bell,
   ChevronDown,
   Compass,
+  Home,
   LayoutDashboard,
   Menu,
   Plus,
@@ -21,6 +22,11 @@ import logo from '../../assets/logo1.png'
 import SignInModal from '../auth/SignInModal'
 
 const navigation = [
+  {
+    label: 'Home',
+    href: '/',
+    icon: Home,
+  },
   {
     label: 'Explore',
     href: '/explore',
@@ -90,9 +96,8 @@ function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-50 w-full border-b border-[#E7EBF0] bg-white/95 backdrop-blur-xl">
-
         {/* MAIN NAVBAR */}
-        <nav className="mx-auto flex h-[60px] md:h-[76px] max-w-[1600px] items-center gap-5 px-5 sm:px-8 xl:px-12">
+        <nav className="mx-auto flex h-[60px] items-center gap-5 px-5 sm:px-8 md:h-[76px] xl:px-12 max-w-[1600px]">
 
           {/* LOGO */}
           <Link
@@ -101,8 +106,7 @@ function Navbar() {
             className="flex shrink-0 items-center gap-2.5"
             aria-label="PredictAM home"
           >
-            {/* Reserved logo image space */}
-            <div className="flex size-10 md:h-20 md:w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl">
+            <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl md:h-20 md:w-20">
               <img
                 src={logo}
                 alt="PredictAM"
@@ -120,6 +124,7 @@ function Navbar() {
                 <NavLink
                   key={item.label}
                   to={item.href}
+                  end={item.href === '/'}
                   className={({ isActive }) =>
                     `flex shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-[12px] font-semibold transition-all duration-200 ${
                       isActive
@@ -166,7 +171,7 @@ function Navbar() {
           {/* RIGHT ACTIONS */}
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
 
-            {/* Notifications */}
+            {/* NOTIFICATIONS */}
             <button
               type="button"
               onClick={openSignIn}
@@ -178,7 +183,7 @@ function Navbar() {
               <span className="absolute right-[9px] top-[8px] h-2 w-2 rounded-full border-2 border-white bg-[#3F6D8F]" />
             </button>
 
-            {/* Profile */}
+            {/* PROFILE */}
             <div className="relative hidden sm:block">
               <button
                 type="button"
@@ -276,7 +281,7 @@ function Navbar() {
           <div className="absolute left-0 right-0 top-full z-50 border-b border-[#E7EBF0] bg-white px-5 pb-6 pt-4 shadow-[0_18px_35px_rgba(2,13,37,0.09)] lg:hidden">
             <div className="mx-auto flex max-w-xl flex-col">
 
-              {/* Mobile search */}
+              {/* MOBILE SEARCH */}
               <form
                 onSubmit={handleSearch}
                 className="mb-5 flex h-11 items-center gap-3 rounded-xl border border-[#E7EBF0] bg-[#F8FAFC] px-4 focus-within:border-[#3F6D8F]"
@@ -301,7 +306,7 @@ function Navbar() {
                 </button>
               </form>
 
-              {/* Navigation links */}
+              {/* NAVIGATION LINKS */}
               <div className="mb-3 px-2 text-[10px] font-bold uppercase tracking-[1.8px] text-[#94A0AE]">
                 Navigation
               </div>
@@ -314,6 +319,7 @@ function Navbar() {
                     <NavLink
                       key={item.label}
                       to={item.href}
+                      end={item.href === '/'}
                       onClick={closeMobileMenu}
                       className={({ isActive }) =>
                         `flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-semibold transition ${
@@ -334,7 +340,7 @@ function Navbar() {
                 })}
               </div>
 
-              {/* Account links */}
+              {/* ACCOUNT LINKS */}
               <div className="my-4 border-t border-[#EAEFF4]" />
 
               <button
@@ -355,7 +361,7 @@ function Navbar() {
                 My profile
               </button>
 
-              {/* Mobile authentication */}
+              {/* MOBILE AUTHENTICATION */}
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <button
                   type="button"
