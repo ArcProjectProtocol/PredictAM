@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Clock3,
   Users,
   Sparkles,
@@ -63,99 +64,133 @@ export default function FeaturedForecastSlider() {
 
   return (
     <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card-bg)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-4 sm:px-5">
-        <div className="flex items-center gap-2">
-          <Sparkles size={16} className="text-[var(--accent)]" />
-          <h3 className="text-sm font-bold text-[var(--text-h)]">
-            More Featured Forecasts
-          </h3>
+
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2">
+          <Sparkles size={16} className="shrink-0 text-[var(--accent)]" />
+
+          <div>
+            <h3 className="text-sm font-bold text-[var(--text-h)]">
+              More Featured Forecasts
+            </h3>
+            <p className="mt-0.5 text-[10px] text-[var(--text)]">
+              Discover forecasts worth following
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="mr-2 text-xs text-[var(--text)]">
-            {activeIndex + 1} / {featuredForecasts.length}
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="mr-1 text-[10px] font-medium tabular-nums text-[var(--text)]">
+            {String(activeIndex + 1).padStart(2, '0')} / {String(featuredForecasts.length).padStart(2, '0')}
           </span>
 
           <button
             type="button"
             onClick={goToPrevious}
             aria-label="Previous featured forecast"
-            className="rounded-lg border border-[var(--border)] p-2 text-[var(--text)] transition hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text)] transition hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]"
           >
-            <ArrowLeft size={15} />
+            <ArrowLeft size={14} />
           </button>
 
           <button
             type="button"
             onClick={goToNext}
             aria-label="Next featured forecast"
-            className="rounded-lg border border-[var(--border)] p-2 text-[var(--text)] transition hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text)] transition hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]"
           >
-            <ArrowRight size={15} />
+            <ArrowRight size={14} />
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-5">
+      {/* Forecast */}
+      <div className="grid grid-cols-1 gap-4 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_180px] sm:items-center sm:px-5">
+
         <div className="min-w-0">
-          <span className="inline-flex rounded-md bg-[var(--social-bg)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text)]">
-            {activeForecast.category}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-md bg-[var(--social-bg)] px-2 py-1 text-[10px] font-semibold text-[var(--text)]">
+              {activeForecast.category}
+            </span>
+
+            <span className="flex items-center gap-1 text-[10px] font-medium text-[var(--accent)]">
+              <Sparkles size={11} />
+              Featured
+            </span>
+          </div>
 
           <Link
             to={`/explore/forecast/${activeForecast.id}`}
-            className="mt-3 block max-w-2xl text-base font-bold leading-6 text-[var(--text-h)] transition hover:text-[var(--accent)] sm:text-lg"
+            className="mt-2.5 block text-sm font-bold leading-6 text-[var(--text-h)] transition hover:text-[var(--accent)] sm:text-base"
           >
             {activeForecast.question}
           </Link>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--text)]">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[var(--text)]">
             <span className="flex items-center gap-1.5">
-              <Users size={14} />
+              <Users size={13} />
               {activeForecast.participants} participants
             </span>
 
             <span className="flex items-center gap-1.5">
-              <Clock3 size={14} />
+              <Clock3 size={13} />
               {activeForecast.deadline}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 sm:min-w-[150px] sm:flex-col sm:items-end">
-          <div>
-            <span className="text-[10px] text-[var(--text)]">
+        {/* Sentiment */}
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-medium text-[var(--text)]">
               YES sentiment
             </span>
-            <div className="mt-1 text-2xl font-bold text-[#00D6A0]">
+
+            <span className="text-lg font-bold tabular-nums text-[#00A87D]">
               {activeForecast.sentiment}%
-            </div>
+            </span>
+          </div>
+
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--social-bg)]">
+            <div
+              className="h-full rounded-full bg-[#00A87D] transition-all duration-300"
+              style={{ width: `${activeForecast.sentiment}%` }}
+            />
           </div>
 
           <Link
             to={`/explore/forecast/${activeForecast.id}`}
-            className="text-xs font-semibold text-[var(--accent)] transition hover:opacity-80"
+            className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-2.5 text-[10px] font-semibold text-[var(--accent)] transition hover:opacity-75"
           >
-            View analysis →
+            View forecast
+            <ArrowUpRight size={13} />
           </Link>
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-2 border-t border-[var(--border)] px-4 py-3">
-        {featuredForecasts.map((forecast, index) => (
-          <button
-            key={forecast.id}
-            type="button"
-            onClick={() => setActiveIndex(index)}
-            aria-label={`Show featured forecast ${index + 1}`}
-            aria-current={activeIndex === index ? 'true' : undefined}
-            className={`h-1.5 rounded-full transition-all ${
-              activeIndex === index
-                ? 'w-7 bg-[var(--accent)]'
-                : 'w-1.5 bg-[var(--border)] hover:bg-[var(--text)]'
-            }`}
-          />
-        ))}
+      {/* Slider indicators */}
+      <div className="flex items-center justify-between border-t border-[var(--border)] px-4 py-3 sm:px-5">
+        <span className="text-[10px] text-[var(--text)]">
+          {activeIndex + 1} of {featuredForecasts.length} forecasts
+        </span>
+
+        <div className="flex items-center gap-1.5">
+          {featuredForecasts.map((forecast, index) => (
+            <button
+              key={forecast.id}
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              aria-label={`Show featured forecast ${index + 1}`}
+              aria-current={activeIndex === index ? 'true' : undefined}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                activeIndex === index
+                  ? 'w-6 bg-[var(--accent)]'
+                  : 'w-1.5 bg-[var(--border)] hover:bg-[var(--text)]'
+              }`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   )
