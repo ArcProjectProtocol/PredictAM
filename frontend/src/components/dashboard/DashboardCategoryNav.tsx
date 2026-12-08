@@ -26,7 +26,6 @@ const categories = [
   { name: 'World', icon: Globe2, slug: 'world' },
 ]
 
-const NAVY = '#052449'
 const LIVE_RED = '#EF4444'
 
 export default function DashboardCategoryNav() {
