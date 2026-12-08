@@ -16,7 +16,11 @@ import {
   forecastCategories,
 } from '../../data/forecasts'
 
-type SortOption = 'Trending' | 'Most Participants' | 'Highest YES' | 'Lowest YES'
+type SortOption =
+  | 'Trending'
+  | 'Most Participants'
+  | 'Highest YES'
+  | 'Lowest YES'
 
 export default function DashboardMarketFeed() {
   const [activeCategory, setActiveCategory] = useState('All')
@@ -45,10 +49,13 @@ export default function DashboardMarketFeed() {
       switch (sortBy) {
         case 'Most Participants':
           return b.participants - a.participants
+
         case 'Highest YES':
           return b.yesPercentage - a.yesPercentage
+
         case 'Lowest YES':
           return a.yesPercentage - b.yesPercentage
+
         default:
           return b.participants - a.participants
       }
@@ -66,36 +73,36 @@ export default function DashboardMarketFeed() {
   return (
     <section className="min-w-0">
       {/* Section heading */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <Flame size={18} className="text-[var(--accent)]" />
+            <Flame size={17} className="text-[#052449]" />
 
-            <h2 className="text-xl font-bold tracking-tight text-[var(--text-h)] sm:text-2xl">
+            <h2 className="text-lg font-bold tracking-tight text-[var(--text-h)] sm:text-xl">
               All Forecasts
             </h2>
           </div>
 
-          <p className="mt-1 text-sm text-[var(--text)]">
+          <p className="mt-1 text-xs text-[var(--text)] sm:text-sm">
             Discover what the community is forecasting.
           </p>
         </div>
 
         <Link
           to="/explore"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--accent)] transition hover:opacity-80"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#052449] transition hover:opacity-70"
         >
           Explore all
-          <ArrowUpRight size={15} />
+          <ArrowUpRight size={14} />
         </Link>
       </div>
 
       {/* Search and sorting */}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
         <div className="relative min-w-0 flex-1">
           <Search
-            size={17}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text)]"
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text)]"
           />
 
           <input
@@ -103,14 +110,14 @@ export default function DashboardMarketFeed() {
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Search forecasts, topics or creators..."
-            className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--card-bg)] pl-10 pr-4 text-sm text-[var(--text-h)] outline-none transition placeholder:text-[var(--text)] focus:border-[var(--accent)]"
+            className="h-9 w-full rounded-lg border border-[var(--border)] bg-white pl-9 pr-3 text-xs text-[var(--text-h)] outline-none transition placeholder:text-[var(--text)] focus:border-[#052449]"
           />
         </div>
 
-        <div className="relative sm:w-56">
+        <div className="relative sm:w-52">
           <SlidersHorizontal
-            size={15}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text)]"
+            size={14}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text)]"
           />
 
           <select
@@ -118,7 +125,7 @@ export default function DashboardMarketFeed() {
             onChange={(event) =>
               setSortBy(event.target.value as SortOption)
             }
-            className="h-11 w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--card-bg)] pl-10 pr-4 text-sm text-[var(--text-h)] outline-none transition focus:border-[var(--accent)]"
+            className="h-9 w-full appearance-none rounded-lg border border-[var(--border)] bg-white pl-9 pr-3 text-xs text-[var(--text-h)] outline-none transition focus:border-[#052449]"
           >
             <option value="Trending">Trending</option>
             <option value="Most Participants">Most Participants</option>
@@ -129,7 +136,7 @@ export default function DashboardMarketFeed() {
       </div>
 
       {/* Category navigation */}
-      <div className="mt-5 flex gap-2 overflow-x-auto pb-2">
+      <div className="mt-3 flex gap-1.5 overflow-x-auto pb-2">
         {forecastCategories.map((category) => {
           const isActive = activeCategory === category
 
@@ -138,10 +145,10 @@ export default function DashboardMarketFeed() {
               key={category}
               type="button"
               onClick={() => setActiveCategory(category)}
-              className={`shrink-0 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-lg border px-3 py-1.5 text-[10px] font-semibold transition sm:text-xs ${
                 isActive
-                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[#06130E]'
-                  : 'border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:border-[var(--text)] hover:text-[var(--text-h)]'
+                  ? 'border-[#052449] bg-[#052449] text-white'
+                  : 'border-[var(--border)] bg-white text-[var(--text)] hover:border-[#052449] hover:text-[var(--text-h)]'
               }`}
             >
               {category}
@@ -151,8 +158,8 @@ export default function DashboardMarketFeed() {
       </div>
 
       {/* Feed count */}
-      <div className="mt-5 flex items-center justify-between border-b border-[var(--border)] pb-3">
-        <span className="text-xs text-[var(--text)]">
+      <div className="mt-3 flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+        <span className="text-[11px] text-[var(--text)]">
           Showing{' '}
           <span className="font-semibold text-[var(--text-h)]">
             {filteredForecasts.length}
@@ -165,20 +172,20 @@ export default function DashboardMarketFeed() {
         </span>
       </div>
 
-      {/* Forecast cards */}
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+      {/* Compact four-column forecast grid */}
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {filteredForecasts.map((forecast, index) => {
           const isSaved = savedForecasts.includes(forecast.id)
 
           return (
             <article
               key={forecast.id}
-              className="group min-w-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] transition duration-200 hover:border-[var(--accent)]/50"
+              className="group min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-white transition duration-200 hover:border-[#052449]/40 hover:shadow-sm"
             >
               {/* Forecast image */}
               <Link
                 to={`/explore/forecast/${forecast.id}`}
-                className="relative block h-40 overflow-hidden bg-[var(--code-bg)]"
+                className="relative block h-28 overflow-hidden bg-[#F8F8F8]"
               >
                 <img
                   src={forecast.image}
@@ -187,27 +194,27 @@ export default function DashboardMarketFeed() {
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent" />
 
-                <span className="absolute bottom-3 left-3 rounded-md border border-white/15 bg-black/50 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-sm">
+                <span className="absolute bottom-2 left-2 rounded-md border border-white/15 bg-black/50 px-2 py-0.5 text-[9px] font-semibold text-white backdrop-blur-sm">
                   {forecast.category}
                 </span>
 
                 {index === 0 && (
-                  <span className="absolute right-3 top-3 rounded-md border border-[var(--accent)]/30 bg-black/60 px-2 py-1 text-[10px] font-semibold text-[var(--accent)] backdrop-blur-sm">
+                  <span className="absolute right-2 top-2 rounded-md border border-white/20 bg-[#052449]/90 px-2 py-0.5 text-[9px] font-semibold text-white backdrop-blur-sm">
                     Featured
                   </span>
                 )}
               </Link>
 
-              <div className="p-4 sm:p-5">
-                {/* Card header */}
-                <div className="flex items-start justify-between gap-3">
+              <div className="p-3">
+                {/* Question and bookmark */}
+                <div className="flex items-start justify-between gap-1.5">
                   <Link
                     to={`/explore/forecast/${forecast.id}`}
                     className="min-w-0 flex-1"
                   >
-                    <h3 className="text-sm font-bold leading-6 text-[var(--text-h)] transition group-hover:text-[var(--accent)] sm:text-base">
+                    <h3 className="line-clamp-2 min-h-[2.5rem] text-xs font-bold leading-5 text-[var(--text-h)] transition group-hover:text-[#052449]">
                       {forecast.question}
                     </h3>
                   </Link>
@@ -219,45 +226,45 @@ export default function DashboardMarketFeed() {
                       isSaved ? 'Remove saved forecast' : 'Save forecast'
                     }
                     aria-pressed={isSaved}
-                    className={`shrink-0 rounded-lg p-2 transition ${
+                    className={`shrink-0 rounded-md p-1 transition ${
                       isSaved
-                        ? 'bg-[var(--accent)]/10 text-[var(--accent)]'
-                        : 'text-[var(--text)] hover:bg-[var(--social-bg)] hover:text-[var(--text-h)]'
+                        ? 'bg-[#00A87D]/10 text-[#00A87D]'
+                        : 'text-[var(--text)] hover:bg-[#F1F1F1] hover:text-[var(--text-h)]'
                     }`}
                   >
                     <Bookmark
-                      size={17}
+                      size={14}
                       fill={isSaved ? 'currentColor' : 'none'}
                     />
                   </button>
                 </div>
 
-                {/* Sentiment */}
-                <div className="mt-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text)]">
-                      Community sentiment
+                {/* YES and NO sentiment */}
+                <div className="mt-3">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[9px] font-semibold uppercase tracking-wide text-[var(--text)]">
+                      Sentiment
                     </span>
 
-                    <span className="text-xs font-bold text-[#00D6A0]">
+                    <span className="text-[10px] font-bold tabular-nums text-[#00A87D]">
                       {forecast.yesPercentage}% YES
                     </span>
                   </div>
 
-                  <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-[var(--social-bg)]">
+                  <div className="mt-1.5 flex h-1.5 overflow-hidden rounded-full bg-[#F1F1F1]">
                     <div
-                      className="h-full bg-[#00D6A0]"
+                      className="h-full bg-[#00A87D] transition-all"
                       style={{ width: `${forecast.yesPercentage}%` }}
                     />
 
                     <div
-                      className="h-full bg-[#EF4444]"
+                      className="h-full bg-[#EF4444] transition-all"
                       style={{ width: `${forecast.noPercentage}%` }}
                     />
                   </div>
 
-                  <div className="mt-2 flex items-center justify-between text-[10px]">
-                    <span className="font-semibold text-[#00D6A0]">
+                  <div className="mt-1.5 flex items-center justify-between text-[9px]">
+                    <span className="font-semibold text-[#00A87D]">
                       YES {forecast.yesPercentage}%
                     </span>
 
@@ -267,32 +274,34 @@ export default function DashboardMarketFeed() {
                   </div>
                 </div>
 
-                {/* Forecast metadata */}
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
-                  <div className="flex flex-wrap items-center gap-3 text-[10px] text-[var(--text)]">
-                    <span className="flex items-center gap-1">
-                      <Users size={12} />
+                {/* Metadata */}
+                <div className="mt-3 flex items-center justify-between gap-1 border-t border-[var(--border)] pt-2.5">
+                  <span className="flex min-w-0 items-center gap-1 text-[9px] text-[var(--text)]">
+                    <Users size={11} className="shrink-0" />
+                    <span className="truncate">
                       {forecast.participants.toLocaleString()}
                     </span>
+                  </span>
 
-                    <span className="flex items-center gap-1">
-                      <Clock3 size={12} />
+                  <span className="flex min-w-0 items-center gap-1 text-[9px] text-[var(--text)]">
+                    <Clock3 size={11} className="shrink-0" />
+                    <span className="truncate">
                       {forecast.deadline}
                     </span>
-                  </div>
-
-                  <span className="max-w-[120px] truncate text-[10px] text-[var(--text)]">
-                    by {forecast.creator}
                   </span>
                 </div>
 
-                {/* Analysis link */}
+                <div className="mt-2 truncate text-[9px] text-[var(--text)]">
+                  by {forecast.creator}
+                </div>
+
+                {/* View forecast */}
                 <Link
                   to={`/explore/forecast/${forecast.id}`}
-                  className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] py-2.5 text-xs font-semibold text-[var(--text-h)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)]/10 hover:text-[var(--accent)]"
+                  className="mt-3 flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] py-2 text-[10px] font-semibold text-[var(--text-h)] transition hover:border-[#052449] hover:bg-[#052449] hover:text-white"
                 >
-                  View analysis
-                  <ArrowUpRight size={14} />
+                  View forecast
+                  <ArrowUpRight size={12} />
                 </Link>
               </div>
             </article>
@@ -302,13 +311,13 @@ export default function DashboardMarketFeed() {
 
       {/* Empty state */}
       {filteredForecasts.length === 0 && (
-        <div className="mt-5 rounded-2xl border border-dashed border-[var(--border)] px-5 py-14 text-center">
+        <div className="mt-5 rounded-xl border border-dashed border-[var(--border)] px-5 py-12 text-center">
           <Search
-            size={25}
+            size={24}
             className="mx-auto text-[var(--text)]"
           />
 
-          <h3 className="mt-4 text-sm font-bold text-[var(--text-h)]">
+          <h3 className="mt-3 text-sm font-bold text-[var(--text-h)]">
             No forecasts found
           </h3>
 
@@ -322,14 +331,14 @@ export default function DashboardMarketFeed() {
               setSearchQuery('')
               setActiveCategory('All')
             }}
-            className="mt-4 text-xs font-semibold text-[var(--accent)] hover:opacity-80"
+            className="mt-3 text-xs font-semibold text-[#052449] hover:opacity-70"
           >
             Clear filters
           </button>
         </div>
       )}
 
-      <p className="mt-5 text-center text-[10px] leading-5 text-[var(--text)]">
+      <p className="mt-4 text-center text-[10px] leading-5 text-[var(--text)]">
         Forecast percentages represent community sentiment and are not
         guaranteed outcomes.
       </p>

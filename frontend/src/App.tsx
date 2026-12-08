@@ -1,55 +1,46 @@
+
 import { Routes, Route } from 'react-router-dom'
 
 import HomePage from './pages/HomePage'
+import EducationHomePage from './pages/EducationHomePage'
+import HowItWorksPage from './pages/HowItWorksPage'
+import GuidesPage from './pages/GuidesPage'
+
 import ExplorePage from './pages/ExplorePage'
 import ForecastDetailsPage from './pages/ForecastDetailsPage'
 import CryptoPage from './pages/CryptoPage'
 import DashboardPage from './pages/DashboardPage'
 import PortfolioPage from './pages/PortfolioPage'
-import HowItWorksModal from './components/onboarding/HowItWorksModal'
 import LeaderboardPage from './pages/LeaderboardPage'
 import CreatePage from './pages/CreatePage'
 
 function App() {
   return (
-    <>
-      <HowItWorksModal />
+    <Routes>
+      {/* Educational website */}
+      <Route path="/" element={<EducationHomePage />} />
+      <Route path="/how-it-works" element={<HowItWorksPage />} />
+      <Route path="/guides" element={<GuidesPage />} />
 
-      <Routes>
-        <Route path="/" element={<HomePage />} />
+      {/* Main PredictAM application */}
+      <Route path="/app" element={<HomePage />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/portfolio" element={<PortfolioPage />} />
+      <Route path="/explore" element={<ExplorePage />} />
+      <Route
+        path="/explore/forecast/:id"
+        element={<ForecastDetailsPage />}
+      />
+      <Route path="/explore/crypto" element={<CryptoPage />} />
+      <Route path="/create" element={<CreatePage />} />
+      <Route path="/leaderboard" element={<LeaderboardPage />} />
 
-        {/* Main Dashboard */}
-        <Route path="/dashboard" element={<DashboardPage />} />
-
-        {/* Dedicated Portfolio */}
-        <Route path="/portfolio" element={<PortfolioPage />} />
-
-        {/* Explore */}
-        <Route path="/explore" element={<ExplorePage />} />
-
-        {/* Forecast Details */}
-        <Route
-          path="/explore/forecast/:id"
-          element={<ForecastDetailsPage />}
-        />
-
-        {/* Crypto */}
-        <Route path="/explore/crypto" element={<CryptoPage />} />
-
-        {/* CREATE PAGE */}
-        <Route path="/create" element={<CreatePage />} />
-
-
-        {/* Leaderboard */}
-        <Route path="/leaderboard" element={<LeaderboardPage />} />
-
-        {/* Other Categories */}
-        <Route
-          path="/explore/:categorySlug"
-          element={<ExplorePage />}
-        />
-      </Routes>
-    </>
+      {/* Other categories */}
+      <Route
+        path="/explore/:categorySlug"
+        element={<ExplorePage />}
+      />
+    </Routes>
   )
 }
 

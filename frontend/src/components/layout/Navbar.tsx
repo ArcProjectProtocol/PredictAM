@@ -29,7 +29,7 @@ import SignInModal from '../auth/SignInModal'
 const navigation = [
   {
     label: 'Home',
-    href: '/',
+    href: '/app',
     icon: Home,
   },
   {
@@ -44,7 +44,7 @@ const navigation = [
   },
   {
     label: 'Creators',
-    href: '/#for-creators',
+    href: '/app#for-creators',
     icon: Users,
   },
   {
@@ -93,13 +93,13 @@ function Navbar() {
     setIsSignInOpen(false)
   }
 
-  // Always return to the top of the homepage.
+  // Return to the top of the actual PredictAM app homepage.
   const handleHomeClick = () => {
     closeMenus()
     setPendingExploreScroll(false)
     setPendingCreatorsScroll(false)
 
-    if (location.pathname === '/') {
+    if (location.pathname === '/app') {
       window.scrollTo({
         top: 0,
         behavior: 'smooth',
@@ -110,10 +110,10 @@ function Navbar() {
     }
 
     setPendingHomeScroll(true)
-    navigate('/')
+    navigate('/app')
   }
 
-  // Scroll to a homepage section.
+  // Scroll to a section on the app homepage.
   const scrollToSection = useCallback((sectionId: string) => {
     const section = document.getElementById(sectionId)
 
@@ -131,39 +131,39 @@ function Navbar() {
     return true
   }, [])
 
-  // Handle Explore from any page.
+  // Handle Explore from any app page.
   const handleExploreClick = () => {
     closeMenus()
     setPendingHomeScroll(false)
     setPendingCreatorsScroll(false)
 
-    if (location.pathname === '/') {
+    if (location.pathname === '/app') {
       setPendingExploreScroll(false)
       scrollToSection('explore-forecasts')
     } else {
       setPendingExploreScroll(true)
-      navigate('/')
+      navigate('/app')
     }
   }
 
-  // Handle Creators from any page.
+  // Handle Creators from any app page.
   const handleCreatorsClick = () => {
     closeMenus()
     setPendingHomeScroll(false)
     setPendingExploreScroll(false)
 
-    if (location.pathname === '/') {
+    if (location.pathname === '/app') {
       setPendingCreatorsScroll(false)
       scrollToSection('for-creators')
     } else {
       setPendingCreatorsScroll(true)
-      navigate('/')
+      navigate('/app')
     }
   }
 
   // Scroll to the homepage top after navigation.
   useEffect(() => {
-    if (!pendingHomeScroll || location.pathname !== '/') return
+    if (!pendingHomeScroll || location.pathname !== '/app') return
 
     const timeout = window.setTimeout(() => {
       window.scrollTo({
@@ -180,7 +180,7 @@ function Navbar() {
 
   // Scroll to Explore after returning to the homepage.
   useEffect(() => {
-    if (!pendingExploreScroll || location.pathname !== '/') return
+    if (!pendingExploreScroll || location.pathname !== '/app') return
 
     const timeout = window.setTimeout(() => {
       if (scrollToSection('explore-forecasts')) {
@@ -193,7 +193,7 @@ function Navbar() {
 
   // Scroll to Creators after returning to the homepage.
   useEffect(() => {
-    if (!pendingCreatorsScroll || location.pathname !== '/') return
+    if (!pendingCreatorsScroll || location.pathname !== '/app') return
 
     const timeout = window.setTimeout(() => {
       if (scrollToSection('for-creators')) {
@@ -204,9 +204,9 @@ function Navbar() {
     return () => window.clearTimeout(timeout)
   }, [pendingCreatorsScroll, location.pathname, scrollToSection])
 
-  // Update active navigation item while scrolling.
+  // Update the active navigation item while scrolling.
   useEffect(() => {
-    if (location.pathname !== '/') {
+    if (location.pathname !== '/app') {
       setActiveSection('')
       return
     }
@@ -277,19 +277,140 @@ function Navbar() {
         : 'text-[#526174] hover:bg-[#052449] hover:text-white'
     }`
 
+  const renderNavigation = (isMobile = false) => (
+    <div className={isMobile ? 'flex flex-col gap-1' : 'hidden flex-1 items-center justify-center gap-0.5 xl:flex'}>
+      {navigation.map((item) => {
+        const Icon = item.icon
+
+        if (item.label === 'Explore') {
+          const isActive =
+            location.pathname === '/app' &&
+            activeSection === 'Explore'
+
+          return (
+            <button
+              key={item.label}
+              type="button"
+              onClick={handleExploreClick}
+              aria-current={isActive ? 'location' : undefined}
+              className={
+                isMobile
+                  ? `flex items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm font-bold transition ${
+                      isActive
+                        ? 'bg-[#052449] text-white'
+                        : 'text-[#526174] hover:bg-[#052449] hover:text-white'
+                    }`
+                  : getNavigationClass(isActive)
+              }
+            >
+              <span className="flex items-center gap-3">
+                <Icon size={isMobile ? 18 : 15} strokeWidth={2} />
+                {item.label}
+              </span>
+              {isMobile && <ArrowUpRight size={15} />}
+            </button>
+          )
+        }
+
+        if (item.label === 'Home') {
+          const isActive =
+            location.pathname === '/app' &&
+            activeSection === 'Home'
+
+          return (
+            <button
+              key={item.label}
+              type="button"
+              onClick={handleHomeClick}
+              aria-current={isActive ? 'page' : undefined}
+              className={
+                isMobile
+                  ? `flex items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm font-bold transition ${
+                      isActive
+                        ? 'bg-[#052449] text-white'
+                        : 'text-[#526174] hover:bg-[#052449] hover:text-white'
+                    }`
+                  : getNavigationClass(isActive)
+              }
+            >
+              <span className="flex items-center gap-3">
+                <Icon size={isMobile ? 18 : 15} strokeWidth={2} />
+                {item.label}
+              </span>
+              {isMobile && <ArrowUpRight size={15} />}
+            </button>
+          )
+        }
+
+        if (item.label === 'Creators') {
+          const isActive =
+            location.pathname === '/app' &&
+            activeSection === 'Creators'
+
+          return (
+            <button
+              key={item.label}
+              type="button"
+              onClick={handleCreatorsClick}
+              aria-current={isActive ? 'location' : undefined}
+              className={
+                isMobile
+                  ? `flex items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm font-bold transition ${
+                      isActive
+                        ? 'bg-[#052449] text-white'
+                        : 'text-[#526174] hover:bg-[#052449] hover:text-white'
+                    }`
+                  : getNavigationClass(isActive)
+              }
+            >
+              <span className="flex items-center gap-3">
+                <Icon size={isMobile ? 18 : 15} strokeWidth={2} />
+                {item.label}
+              </span>
+              {isMobile && <ArrowUpRight size={15} />}
+            </button>
+          )
+        }
+
+        return (
+          <NavLink
+            key={item.label}
+            to={item.href}
+            onClick={isMobile ? closeMobileMenu : undefined}
+            className={({ isActive }) =>
+              isMobile
+                ? `flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-bold transition ${
+                    isActive
+                      ? 'bg-[#052449] text-white'
+                      : 'text-[#526174] hover:bg-[#052449] hover:text-white'
+                  }`
+                : getNavigationClass(isActive)
+            }
+          >
+            <span className="flex items-center gap-3">
+              <Icon size={isMobile ? 18 : 15} strokeWidth={2} />
+              {item.label}
+            </span>
+            {isMobile && <ArrowUpRight size={15} />}
+          </NavLink>
+        )
+      })}
+    </div>
+  )
+
   return (
     <>
       <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 font-sans backdrop-blur-xl">
         <nav className="mx-auto flex h-[60px] max-w-[1600px] items-center gap-5 px-5 sm:px-8 md:h-[76px] xl:px-12">
           {/* LOGO */}
           <Link
-            to="/"
+            to="/app"
             onClick={(event) => {
               event.preventDefault()
               handleHomeClick()
             }}
             className="relative z-10 flex shrink-0 cursor-pointer items-center gap-2.5"
-            aria-label="Go to PredictAM homepage"
+            aria-label="Go to PredictAM app homepage"
           >
             <div className="flex size-25 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl md:size-30">
               <img
@@ -302,81 +423,7 @@ function Navbar() {
           </Link>
 
           {/* DESKTOP NAVIGATION */}
-          <div className="hidden flex-1 items-center justify-center gap-0.5 xl:flex">
-            {navigation.map((item) => {
-              const Icon = item.icon
-
-              if (item.label === 'Explore') {
-                const isActive =
-                  location.pathname === '/' &&
-                  activeSection === 'Explore'
-
-                return (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={handleExploreClick}
-                    aria-current={isActive ? 'location' : undefined}
-                    className={getNavigationClass(isActive)}
-                  >
-                    <Icon size={15} strokeWidth={2} />
-                    {item.label}
-                  </button>
-                )
-              }
-
-              if (item.label === 'Home') {
-                const isActive =
-                  location.pathname === '/' &&
-                  activeSection === 'Home'
-
-                return (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={handleHomeClick}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={getNavigationClass(isActive)}
-                  >
-                    <Icon size={15} strokeWidth={2} />
-                    {item.label}
-                  </button>
-                )
-              }
-
-              if (item.label === 'Creators') {
-                const isActive =
-                  location.pathname === '/' &&
-                  activeSection === 'Creators'
-
-                return (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={handleCreatorsClick}
-                    aria-current={isActive ? 'location' : undefined}
-                    className={getNavigationClass(isActive)}
-                  >
-                    <Icon size={15} strokeWidth={2} />
-                    {item.label}
-                  </button>
-                )
-              }
-
-              return (
-                <NavLink
-                  key={item.label}
-                  to={item.href}
-                  className={({ isActive }) =>
-                    getNavigationClass(isActive)
-                  }
-                >
-                  <Icon size={15} strokeWidth={2} />
-                  {item.label}
-                </NavLink>
-              )
-            })}
-          </div>
+          {renderNavigation()}
 
           {/* DESKTOP SEARCH */}
           <form
@@ -450,7 +497,10 @@ function Navbar() {
 
                   <button
                     type="button"
-                    onClick={openSignIn}
+                    onClick={() => {
+                      closeMenus()
+                      navigate('/dashboard')
+                    }}
                     className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-[#34445A] transition hover:bg-[#052449] hover:text-white"
                   >
                     <LayoutDashboard size={16} />
@@ -543,114 +593,7 @@ function Navbar() {
                 Navigation
               </div>
 
-              <div className="flex flex-col gap-1">
-                {navigation.map((item) => {
-                  const Icon = item.icon
-
-                  if (item.label === 'Explore') {
-                    const isActive =
-                      location.pathname === '/' &&
-                      activeSection === 'Explore'
-
-                    return (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={handleExploreClick}
-                        aria-current={isActive ? 'location' : undefined}
-                        className={`flex items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm font-bold transition ${
-                          isActive
-                            ? 'bg-[#052449] text-white'
-                            : 'text-[#526174] hover:bg-[#052449] hover:text-white'
-                        }`}
-                      >
-                        <span className="flex items-center gap-3">
-                          <Icon size={18} />
-                          {item.label}
-                        </span>
-
-                        <ArrowUpRight size={15} />
-                      </button>
-                    )
-                  }
-
-                  if (item.label === 'Home') {
-                    const isActive =
-                      location.pathname === '/' &&
-                      activeSection === 'Home'
-
-                    return (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={handleHomeClick}
-                        aria-current={isActive ? 'page' : undefined}
-                        className={`flex items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm font-bold transition ${
-                          isActive
-                            ? 'bg-[#052449] text-white'
-                            : 'text-[#526174] hover:bg-[#052449] hover:text-white'
-                        }`}
-                      >
-                        <span className="flex items-center gap-3">
-                          <Icon size={18} />
-                          {item.label}
-                        </span>
-
-                        <ArrowUpRight size={15} />
-                      </button>
-                    )
-                  }
-
-                  if (item.label === 'Creators') {
-                    const isActive =
-                      location.pathname === '/' &&
-                      activeSection === 'Creators'
-
-                    return (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={handleCreatorsClick}
-                        aria-current={isActive ? 'location' : undefined}
-                        className={`flex items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm font-bold transition ${
-                          isActive
-                            ? 'bg-[#052449] text-white'
-                            : 'text-[#526174] hover:bg-[#052449] hover:text-white'
-                        }`}
-                      >
-                        <span className="flex items-center gap-3">
-                          <Icon size={18} />
-                          {item.label}
-                        </span>
-
-                        <ArrowUpRight size={15} />
-                      </button>
-                    )
-                  }
-
-                  return (
-                    <NavLink
-                      key={item.label}
-                      to={item.href}
-                      onClick={closeMobileMenu}
-                      className={({ isActive }) =>
-                        `flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-bold transition ${
-                          isActive
-                            ? 'bg-[#052449] text-white'
-                            : 'text-[#526174] hover:bg-[#052449] hover:text-white'
-                        }`
-                      }
-                    >
-                      <span className="flex items-center gap-3">
-                        <Icon size={18} />
-                        {item.label}
-                      </span>
-
-                      <ArrowUpRight size={15} />
-                    </NavLink>
-                  )
-                })}
-              </div>
+              {renderNavigation(true)}
 
               {/* ACCOUNT LINKS */}
               <div className="my-4 border-t border-gray-100" />

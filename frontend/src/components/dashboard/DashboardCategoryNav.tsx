@@ -26,6 +26,8 @@ const categories = [
   { name: 'World', icon: Globe2, slug: 'world' },
 ]
 
+const LIVE_RED = '#EF4444'
+
 export default function DashboardCategoryNav() {
   const location = useLocation()
 
@@ -33,45 +35,53 @@ export default function DashboardCategoryNav() {
     new URLSearchParams(location.search).get('category') || 'trending'
 
   return (
-    <div className="border-b border-[var(--border)] bg-[var(--bg)]">
-      <div className="mx-auto flex w-full max-w-[1600px] items-center overflow-x-auto px-4 sm:px-6 lg:px-8">
-        <nav className="flex min-w-max items-center gap-5 sm:gap-6">
+    <div className="border-b border-[var(--border)] bg-white">
+      <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
+        <nav className="-mb-px flex min-w-0 items-center gap-5 overflow-x-auto scrollbar-hide sm:gap-7">
           {categories.map((category) => {
             const Icon = category.icon
             const isActive = activeCategory === category.slug
+            const isLive = category.slug === 'live'
 
             return (
               <Link
                 key={category.slug}
                 to={`/dashboard?category=${category.slug}`}
-                className={`group relative flex h-12 shrink-0 cursor-pointer items-center gap-2 text-[12px] font-semibold transition-colors sm:text-[13px] ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`group relative flex h-12 shrink-0 items-center gap-2 text-xs font-semibold transition-colors sm:text-[13px] ${
                   isActive
-                    ? 'text-[var(--text-h)]'
-                    : 'text-[var(--text)] hover:text-[var(--text-h)]'
+                    ? 'text-[#052449]'
+                    : 'text-[var(--text)] hover:text-[#052449]'
                 }`}
               >
                 <Icon
                   size={15}
                   strokeWidth={2}
-                  className={
+                  className={`shrink-0 transition-colors ${
                     isActive
-                      ? 'text-[var(--accent)]'
-                      : 'text-[var(--text)] transition-colors group-hover:text-[var(--text-h)]'
-                  }
+                      ? 'text-[#052449]'
+                      : 'text-[var(--text)] group-hover:text-[#052449]'
+                  }`}
                 />
 
-                {category.name}
+                <span>{category.name}</span>
 
-                {category.slug === 'live' && (
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
+                {isLive && (
+                  <span className="relative ml-0.5 flex h-2 w-2">
+                    <span
+                      className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60"
+                      style={{ backgroundColor: LIVE_RED }}
+                    />
+                    <span
+                      className="relative inline-flex h-2 w-2 rounded-full"
+                      style={{ backgroundColor: LIVE_RED }}
+                    />
                   </span>
                 )}
 
                 <span
-                  className={`absolute bottom-0 left-0 h-[2px] w-full rounded-full ${
-                    isActive ? 'bg-[var(--accent)]' : 'bg-transparent'
+                  className={`absolute bottom-0 left-0 h-[2px] w-full rounded-full transition-colors ${
+                    isActive ? 'bg-[#052449]' : 'bg-transparent'
                   }`}
                 />
               </Link>
