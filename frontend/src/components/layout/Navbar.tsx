@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
@@ -15,7 +14,6 @@ import {
   Home,
   LayoutDashboard,
   Menu,
-  Plus,
   Search,
   Trophy,
   UserRound,
@@ -38,9 +36,9 @@ const navigation = [
     icon: Compass,
   },
   {
-    label: 'Create',
+    label: 'Apply for creator',
     href: '/create',
-    icon: Plus,
+    icon: UserRound,
   },
   {
     label: 'Creators',
@@ -278,7 +276,13 @@ function Navbar() {
     }`
 
   const renderNavigation = (isMobile = false) => (
-    <div className={isMobile ? 'flex flex-col gap-1' : 'hidden flex-1 items-center justify-center gap-0.5 xl:flex'}>
+    <div
+      className={
+        isMobile
+          ? 'flex flex-col gap-1'
+          : 'hidden flex-1 items-center justify-center gap-0.5 xl:flex'
+      }
+    >
       {navigation.map((item) => {
         const Icon = item.icon
 
