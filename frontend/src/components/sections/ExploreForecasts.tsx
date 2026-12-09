@@ -68,7 +68,7 @@ function ExploreForecasts() {
             (forecast) => forecast.category === activeCategory,
           )
 
-    return matchingForecasts.slice(0, 12)
+    return matchingForecasts.slice(0, 4)
   }, [activeCategory])
 
   const toggleSaved = (id: string) => {

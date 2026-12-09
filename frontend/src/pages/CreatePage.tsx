@@ -1,24 +1,21 @@
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   Check,
   CheckCircle2,
   ChevronDown,
   CircleHelp,
   FileText,
-  ImagePlus,
+  Globe,
   Info,
-  Plus,
-  Save,
+  Send,
   ShieldCheck,
   Sparkles,
-  Trash2,
-  X,
+  User,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
@@ -37,178 +34,119 @@ const categories = [
   'Other',
 ]
 
-type Outcome = {
-  id: number
-  name: string
+type ApplicationForm = {
+  fullName: string
+  email: string
+  username: string
+  experience: string
+  primaryCategory: string
+  additionalCategories: string[]
+  profileUrl: string
+  forecastIdea: string
+  motivation: string
+  guidelinesAccepted: boolean
 }
 
-type ForecastForm = {
-  title: string
-  question: string
-  category: string
-  resolutionDate: string
-  sourceUrl: string
-  description: string
-  bannerUrl: string
-  methodology: string
-  evidenceRequired: boolean
-  tags: string[]
+const initialForm: ApplicationForm = {
+  fullName: '',
+  email: '',
+  username: '',
+  experience: '',
+  primaryCategory: '',
+  additionalCategories: [],
+  profileUrl: '',
+  forecastIdea: '',
+  motivation: '',
+  guidelinesAccepted: false,
 }
-
-const initialForm: ForecastForm = {
-  title: '',
-  question: '',
-  category: '',
-  resolutionDate: '',
-  sourceUrl: '',
-  description: '',
-  bannerUrl: '',
-  methodology: '',
-  evidenceRequired: true,
-  tags: [],
-}
-
-const initialOutcomes: Outcome[] = [
-  { id: 1, name: 'Yes' },
-  { id: 2, name: 'No' },
-]
 
 function CreatePage() {
-  const [form, setForm] = useState<ForecastForm>(initialForm)
-  const [outcomes, setOutcomes] = useState<Outcome[]>(initialOutcomes)
-  const [tagInput, setTagInput] = useState('')
-  const [activeStep, setActiveStep] = useState<'draft' | 'preview' | 'published'>('draft')
+  const [form, setForm] = useState<ApplicationForm>(initialForm)
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [savedDraft, setSavedDraft] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
 
-  const updateField = <K extends keyof ForecastForm>(
+  const updateField = <K extends keyof ApplicationForm>(
     field: K,
-    value: ForecastForm[K],
+    value: ApplicationForm[K],
   ) => {
-    setForm((previous) => ({ ...previous, [field]: value }))
-    setErrors((previous) => ({ ...previous, [field]: '' }))
-    setSavedDraft(false)
-  }
-
-  const completedFields = useMemo(() => {
-    const fields = [
-      form.title.trim().length > 0,
-      form.question.trim().length > 0,
-      form.category.length > 0,
-      form.resolutionDate.length > 0,
-      form.sourceUrl.trim().length > 0,
-      outcomes.every((outcome) => outcome.name.trim().length > 0),
-    ]
-
-    return fields.filter(Boolean).length
-  }, [form, outcomes])
-
-  const progress = Math.round((completedFields / 6) * 100)
-
-  const addOutcome = () => {
-    if (outcomes.length >= 8) return
-
-    setOutcomes((previous) => [
+    setForm((previous) => ({
       ...previous,
-      {
-        id: Date.now(),
-        name: '',
-      },
-    ])
+      [field]: value,
+    }))
+
+    setErrors((previous) => ({
+      ...previous,
+      [field]: '',
+    }))
   }
 
-  const removeOutcome = (id: number) => {
-    if (outcomes.length <= 2) return
+  const toggleCategory = (category: string) => {
+    setForm((previous) => {
+      const exists = previous.additionalCategories.includes(category)
 
-    setOutcomes((previous) =>
-      previous.filter((outcome) => outcome.id !== id),
-    )
-  }
-
-  const updateOutcome = (id: number, name: string) => {
-    setOutcomes((previous) =>
-      previous.map((outcome) =>
-        outcome.id === id ? { ...outcome, name } : outcome,
-      ),
-    )
-    setSavedDraft(false)
-  }
-
-  const addTag = () => {
-    const tag = tagInput.trim().replace(/^#/, '')
-
-    if (!tag || form.tags.length >= 10) return
-
-    if (
-      form.tags.some(
-        (existing) => existing.toLowerCase() === tag.toLowerCase(),
-      )
-    ) {
-      setTagInput('')
-      return
-    }
-
-    updateField('tags', [...form.tags, tag])
-    setTagInput('')
-  }
-
-  const removeTag = (tag: string) => {
-    updateField(
-      'tags',
-      form.tags.filter((item) => item !== tag),
-    )
+      return {
+        ...previous,
+        additionalCategories: exists
+          ? previous.additionalCategories.filter((item) => item !== category)
+          : [...previous.additionalCategories, category],
+      }
+    })
   }
 
   const validateForm = () => {
     const nextErrors: Record<string, string> = {}
 
-    if (!form.title.trim()) {
-      nextErrors.title = 'Add a clear title for your forecast.'
-    } else if (form.title.length > 140) {
-      nextErrors.title = 'The title cannot exceed 140 characters.'
+    if (!form.fullName.trim()) {
+      nextErrors.fullName = 'Enter your full name.'
     }
 
-    if (!form.question.trim()) {
-      nextErrors.question = 'Write the question people will forecast.'
-    } else if (form.question.length > 2000) {
-      nextErrors.question = 'The question cannot exceed 2,000 characters.'
+    if (!form.email.trim()) {
+      nextErrors.email = 'Enter your email address.'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      nextErrors.email = 'Enter a valid email address.'
     }
 
-    if (!form.category) {
-      nextErrors.category = 'Choose a category.'
+    if (!form.username.trim()) {
+      nextErrors.username = 'Enter your PredictAM username.'
     }
 
-    if (!form.resolutionDate) {
-      nextErrors.resolutionDate = 'Choose a resolution date.'
-    } else if (
-      new Date(form.resolutionDate).getTime() <= Date.now()
-    ) {
-      nextErrors.resolutionDate = 'Choose a future resolution date.'
+    if (!form.experience) {
+      nextErrors.experience = 'Select your experience level.'
     }
 
-    if (!form.sourceUrl.trim()) {
-      nextErrors.sourceUrl = 'Add a reliable source for resolving this forecast.'
-    } else {
+    if (!form.primaryCategory) {
+      nextErrors.primaryCategory = 'Choose your main forecasting category.'
+    }
+
+    if (!form.forecastIdea.trim()) {
+      nextErrors.forecastIdea = 'Share an example of a forecast you would create.'
+    } else if (form.forecastIdea.trim().length < 20) {
+      nextErrors.forecastIdea =
+        'Please provide a little more detail about your forecast idea.'
+    }
+
+    if (!form.motivation.trim()) {
+      nextErrors.motivation = 'Tell us why you want to become a creator.'
+    } else if (form.motivation.trim().length < 30) {
+      nextErrors.motivation =
+        'Please provide a little more detail.'
+    }
+
+    if (!form.guidelinesAccepted) {
+      nextErrors.guidelinesAccepted =
+        'You must agree to the creator guidelines before applying.'
+    }
+
+    if (form.profileUrl.trim()) {
       try {
-        const url = new URL(form.sourceUrl)
+        const url = new URL(form.profileUrl)
+
         if (!['http:', 'https:'].includes(url.protocol)) {
-          nextErrors.sourceUrl = 'Enter a valid HTTP or HTTPS URL.'
+          nextErrors.profileUrl = 'Enter a valid profile URL.'
         }
       } catch {
-        nextErrors.sourceUrl = 'Enter a valid source URL.'
+        nextErrors.profileUrl = 'Enter a valid profile URL.'
       }
-    }
-
-    if (outcomes.length < 2 || outcomes.length > 8) {
-      nextErrors.outcomes = 'A forecast needs between 2 and 8 outcomes.'
-    } else if (outcomes.some((outcome) => !outcome.name.trim())) {
-      nextErrors.outcomes = 'Give every outcome a name.'
-    } else if (
-      new Set(
-        outcomes.map((outcome) => outcome.name.trim().toLowerCase()),
-      ).size !== outcomes.length
-    ) {
-      nextErrors.outcomes = 'Each outcome must have a different name.'
     }
 
     setErrors(nextErrors)
@@ -216,11 +154,7 @@ function CreatePage() {
     return Object.keys(nextErrors).length === 0
   }
 
-  const handleSaveDraft = () => {
-    setSavedDraft(true)
-  }
-
-  const handlePreview = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     if (!validateForm()) {
@@ -228,24 +162,16 @@ function CreatePage() {
       return
     }
 
-    setActiveStep('preview')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const handlePublish = () => {
-    // Frontend-only preview state.
-    // Connect this action to the backend when publishing is implemented.
-    setActiveStep('published')
+    // Frontend-only confirmation.
+    // Connect this submission to the creator application API when available.
+    setSubmitted(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const resetForm = () => {
     setForm(initialForm)
-    setOutcomes(initialOutcomes)
     setErrors({})
-    setTagInput('')
-    setSavedDraft(false)
-    setActiveStep('draft')
+    setSubmitted(false)
   }
 
   const inputClass =
@@ -259,269 +185,180 @@ function CreatePage() {
   const sectionClass =
     'rounded-2xl border border-[#E7EBF0] bg-white p-5 sm:p-7'
 
-  const stepItems = [
-    { id: 'draft', label: 'Draft', number: '01' },
-    { id: 'preview', label: 'Preview', number: '02' },
-    { id: 'published', label: 'Published', number: '03' },
-  ] as const
-
   return (
     <main className="min-h-screen bg-[#F8F9FB] font-sans text-[#101B30]">
       <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-7 sm:px-7 lg:px-10">
 
-        {/* PAGE HEADER */}
-        <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <Link
-              to="/"
-              className="mb-5 inline-flex items-center gap-2 text-xs font-bold text-[#718096] transition hover:text-[#052449]"
-            >
-              <ArrowLeft size={15} />
-              Back to home
-            </Link>
-
-            <div className="flex items-center gap-2">
-              <div
-                className="flex size-9 items-center justify-center rounded-xl text-white"
-                style={{ background: ARC_GRADIENT }}
-              >
-                <FileText size={17} />
-              </div>
-
-              <span className="text-xs font-bold uppercase tracking-[1.8px] text-[#718096]">
-                Creator Studio
-              </span>
-            </div>
-
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#101B30] sm:text-3xl">
-              Create a forecast
-            </h1>
-
-            <p className="mt-2 max-w-xl text-sm leading-6 text-[#718096]">
-              Turn a question into a forecast. Give the community a clear
-              question, reliable sources, and a transparent resolution process.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
-              <p className="text-xs font-bold text-[#26364B]">
-                Forecast progress
-              </p>
-              <p className="mt-1 text-xs text-[#8793A3]">
-                {completedFields} of 6 required sections
-              </p>
-            </div>
-
-            <div className="relative flex size-14 items-center justify-center">
-              <svg viewBox="0 0 44 44" className="size-14 -rotate-90">
-                <circle
-                  cx="22"
-                  cy="22"
-                  r="18"
-                  fill="none"
-                  stroke="#E7EBF0"
-                  strokeWidth="4"
-                />
-                <circle
-                  cx="22"
-                  cy="22"
-                  r="18"
-                  fill="none"
-                  stroke="#052449"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  strokeDasharray={`${(progress / 100) * 113.1} 113.1`}
-                />
-              </svg>
-              <span className="absolute text-[11px] font-extrabold text-[#052449]">
-                {progress}%
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* CREATION STEPS */}
-        <div className="mb-8 rounded-2xl border border-[#E7EBF0] bg-white p-4 sm:p-5">
-          <div className="mx-auto flex max-w-2xl items-center justify-between">
-            {stepItems.map((step, index) => {
-              const isComplete =
-                step.id === 'draft'
-                  ? activeStep !== 'draft'
-                  : step.id === 'preview'
-                    ? activeStep === 'published'
-                    : false
-
-              const isActive = activeStep === step.id
-
-              return (
-                <div key={step.id} className="flex flex-1 items-center">
-                  <div className="flex items-center gap-2.5 sm:gap-3">
-                    <div
-                      className={`flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold transition ${
-                        isActive || isComplete
-                          ? 'text-white'
-                          : 'border border-[#E2E7ED] bg-white text-[#9AA5B3]'
-                      }`}
-                      style={
-                        isActive || isComplete
-                          ? { background: ARC_GRADIENT }
-                          : undefined
-                      }
-                    >
-                      {isComplete ? <Check size={15} /> : step.number}
-                    </div>
-
-                    <span
-                      className={`hidden text-xs font-bold sm:block ${
-                        isActive || isComplete
-                          ? 'text-[#052449]'
-                          : 'text-[#9AA5B3]'
-                      }`}
-                    >
-                      {step.label}
-                    </span>
-                  </div>
-
-                  {index !== stepItems.length - 1 && (
-                    <div
-                      className={`mx-3 h-px flex-1 sm:mx-5 ${
-                        isComplete ? 'bg-[#052449]' : 'bg-[#E7EBF0]'
-                      }`}
-                    />
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-
-        <AnimatePresence mode="wait">
-
-          {/* DRAFT FORM */}
-          {activeStep === 'draft' && (
+        {!submitted ? (
+          <AnimatePresence mode="wait">
             <motion.div
-              key="draft"
+              key="application"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
-              className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]"
             >
-              <form onSubmit={handlePreview} className="space-y-6">
+              {/* PAGE HEADER */}
+              <div className="mb-8">
+                <Link
+                  to="/app"
+                  className="mb-5 inline-flex items-center gap-2 text-xs font-bold text-[#718096] transition hover:text-[#052449]"
+                >
+                  <ArrowLeft size={15} />
+                  Back to home
+                </Link>
 
-                {/* BASIC INFORMATION */}
-                <section className={sectionClass}>
-                  <div className="mb-6 flex items-start justify-between gap-4">
-                    <div>
+                <div className="flex items-center gap-2">
+                  <div
+                    className="flex size-9 items-center justify-center rounded-xl text-white"
+                    style={{ background: ARC_GRADIENT }}
+                  >
+                    <Sparkles size={17} />
+                  </div>
+
+                  <span className="text-xs font-bold uppercase tracking-[1.8px] text-[#718096]">
+                    Creator Programme
+                  </span>
+                </div>
+
+                <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#101B30] sm:text-3xl">
+                  Apply for Creator Access
+                </h1>
+
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#718096]">
+                  Have meaningful questions you want the community to explore?
+                  Apply to become a PredictAM creator. Once your application is
+                  reviewed and approved, you'll be able to create and publish
+                  forecasts.
+                </p>
+              </div>
+
+              {/* APPLICATION NOTICE */}
+              <div className="mb-8 flex items-start gap-3 rounded-2xl border border-[#DCE5EF] bg-white p-5">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#052449]/5 text-[#052449]">
+                  <ShieldCheck size={19} />
+                </div>
+
+                <div>
+                  <h2 className="text-sm font-extrabold text-[#26364B]">
+                    Creator access requires approval
+                  </h2>
+                  <p className="mt-1 text-xs leading-5 text-[#718096]">
+                    Every application is reviewed before Creator access is
+                    granted. Submitting this form does not automatically give
+                    you permission to create or publish forecasts.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+
+                {/* APPLICATION FORM */}
+                <form onSubmit={handleSubmit} className="space-y-6">
+
+                  {/* PERSONAL INFORMATION */}
+                  <section className={sectionClass}>
+                    <div className="mb-6">
                       <div className="mb-2 flex items-center gap-2">
                         <span className="flex size-7 items-center justify-center rounded-lg bg-[#052449]/5 text-[#052449]">
-                          <FileText size={15} />
+                          <User size={15} />
                         </span>
+
                         <span className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#8793A3]">
                           Step 01
                         </span>
                       </div>
 
                       <h2 className="text-lg font-extrabold text-[#101B30]">
-                        Basic information
+                        Personal information
                       </h2>
 
                       <p className="mt-1 text-xs leading-5 text-[#8793A3]">
-                        Start with a clear title and a question that can be resolved.
+                        Tell us a little about yourself.
                       </p>
-                    </div>
-
-                    <span className="rounded-full bg-[#F1F4F7] px-3 py-1.5 text-[10px] font-bold text-[#718096]">
-                      Required
-                    </span>
-                  </div>
-
-                  <div className="space-y-5">
-                    <div>
-                      <label htmlFor="forecast-title" className={labelClass}>
-                        Forecast title
-                      </label>
-
-                      <input
-                        id="forecast-title"
-                        value={form.title}
-                        onChange={(event) =>
-                          updateField('title', event.target.value)
-                        }
-                        maxLength={140}
-                        placeholder="e.g. Will Bitcoin reach $150,000 in 2027?"
-                        className={inputClass}
-                      />
-
-                      <div className="mt-1.5 flex justify-between gap-3">
-                        {errors.title ? (
-                          <span className={errorClass}>{errors.title}</span>
-                        ) : (
-                          <span className="text-xs text-[#9AA5B3]">
-                            Make it specific, clear, and easy to understand.
-                          </span>
-                        )}
-
-                        <span className="shrink-0 text-xs text-[#9AA5B3]">
-                          {form.title.length}/140
-                        </span>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label htmlFor="forecast-question" className={labelClass}>
-                        Forecast question
-                      </label>
-
-                      <textarea
-                        id="forecast-question"
-                        value={form.question}
-                        onChange={(event) =>
-                          updateField('question', event.target.value)
-                        }
-                        maxLength={2000}
-                        rows={4}
-                        placeholder="Write the exact question that participants will forecast..."
-                        className={`${inputClass} resize-y`}
-                      />
-
-                      <div className="mt-1.5 flex justify-between gap-3">
-                        {errors.question ? (
-                          <span className={errorClass}>{errors.question}</span>
-                        ) : (
-                          <span className="text-xs text-[#9AA5B3]">
-                            Avoid vague wording or multiple interpretations.
-                          </span>
-                        )}
-
-                        <span className="shrink-0 text-xs text-[#9AA5B3]">
-                          {form.question.length}/2000
-                        </span>
-                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="forecast-category" className={labelClass}>
-                          Category
+                        <label htmlFor="full-name" className={labelClass}>
+                          Full name
+                        </label>
+
+                        <input
+                          id="full-name"
+                          value={form.fullName}
+                          onChange={(event) =>
+                            updateField('fullName', event.target.value)
+                          }
+                          placeholder="Your full name"
+                          className={inputClass}
+                        />
+
+                        {errors.fullName && (
+                          <p className={errorClass}>{errors.fullName}</p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label htmlFor="email" className={labelClass}>
+                          Email address
+                        </label>
+
+                        <input
+                          id="email"
+                          type="email"
+                          value={form.email}
+                          onChange={(event) =>
+                            updateField('email', event.target.value)
+                          }
+                          placeholder="you@example.com"
+                          className={inputClass}
+                        />
+
+                        {errors.email && (
+                          <p className={errorClass}>{errors.email}</p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label htmlFor="username" className={labelClass}>
+                          PredictAM username
+                        </label>
+
+                        <input
+                          id="username"
+                          value={form.username}
+                          onChange={(event) =>
+                            updateField('username', event.target.value)
+                          }
+                          placeholder="@username"
+                          className={inputClass}
+                        />
+
+                        {errors.username && (
+                          <p className={errorClass}>{errors.username}</p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label htmlFor="experience" className={labelClass}>
+                          Forecasting experience
                         </label>
 
                         <div className="relative">
                           <select
-                            id="forecast-category"
-                            value={form.category}
+                            id="experience"
+                            value={form.experience}
                             onChange={(event) =>
-                              updateField('category', event.target.value)
+                              updateField('experience', event.target.value)
                             }
                             className={`${inputClass} appearance-none pr-10`}
                           >
-                            <option value="">Select a category</option>
-                            {categories.map((category) => (
-                              <option key={category} value={category}>
-                                {category}
-                              </option>
-                            ))}
+                            <option value="">Select your experience</option>
+                            <option value="Beginner">Beginner</option>
+                            <option value="Some experience">Some experience</option>
+                            <option value="Experienced">Experienced</option>
+                            <option value="Professional">Professional</option>
                           </select>
 
                           <ChevronDown
@@ -530,649 +367,417 @@ function CreatePage() {
                           />
                         </div>
 
-                        {errors.category && (
-                          <p className={errorClass}>{errors.category}</p>
-                        )}
-                      </div>
-
-                      <div>
-                        <label htmlFor="resolution-date" className={labelClass}>
-                          Resolution date
-                        </label>
-
-                        <input
-                          id="resolution-date"
-                          type="date"
-                          value={form.resolutionDate}
-                          min={new Date(Date.now() + 86400000)
-                            .toISOString()
-                            .split('T')[0]}
-                          onChange={(event) =>
-                            updateField('resolutionDate', event.target.value)
-                          }
-                          className={inputClass}
-                        />
-
-                        {errors.resolutionDate && (
-                          <p className={errorClass}>{errors.resolutionDate}</p>
+                        {errors.experience && (
+                          <p className={errorClass}>{errors.experience}</p>
                         )}
                       </div>
                     </div>
-                  </div>
-                </section>
+                  </section>
 
-                {/* OUTCOMES */}
-                <section className={sectionClass}>
-                  <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                    <div>
+                  {/* CREATOR INTEREST */}
+                  <section className={sectionClass}>
+                    <div className="mb-6">
                       <div className="mb-2 flex items-center gap-2">
                         <span className="flex size-7 items-center justify-center rounded-lg bg-[#052449]/5 text-[#052449]">
-                          <CheckCircle2 size={15} />
+                          <Sparkles size={15} />
                         </span>
+
                         <span className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#8793A3]">
                           Step 02
                         </span>
                       </div>
 
                       <h2 className="text-lg font-extrabold text-[#101B30]">
-                        Forecast outcomes
+                        Your creator interests
                       </h2>
 
                       <p className="mt-1 text-xs leading-5 text-[#8793A3]">
-                        Define the possible outcomes participants can choose from.
+                        Tell us which subjects you would like to cover.
                       </p>
                     </div>
 
-                    <span className="rounded-full bg-[#F1F4F7] px-3 py-1.5 text-[10px] font-bold text-[#718096]">
-                      {outcomes.length}/8 outcomes
-                    </span>
-                  </div>
-
-                  <div className="space-y-3">
-                    {outcomes.map((outcome, index) => (
-                      <div
-                        key={outcome.id}
-                        className="flex items-center gap-3"
-                      >
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#F4F6F8] text-xs font-extrabold text-[#718096]">
-                          {String(index + 1).padStart(2, '0')}
-                        </div>
-
-                        <input
-                          value={outcome.name}
-                          onChange={(event) =>
-                            updateOutcome(outcome.id, event.target.value)
-                          }
-                          placeholder={`Outcome ${index + 1}`}
-                          aria-label={`Outcome ${index + 1}`}
-                          className={inputClass}
-                        />
-
-                        <button
-                          type="button"
-                          onClick={() => removeOutcome(outcome.id)}
-                          disabled={outcomes.length <= 2}
-                          aria-label={`Remove outcome ${index + 1}`}
-                          className="flex size-10 shrink-0 items-center justify-center rounded-xl text-[#9AA5B3] transition hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-
-                  {errors.outcomes && (
-                    <p className={errorClass}>{errors.outcomes}</p>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={addOutcome}
-                    disabled={outcomes.length >= 8}
-                    className="mt-4 inline-flex items-center gap-2 rounded-xl border border-dashed border-[#CBD4DF] px-4 py-3 text-xs font-bold text-[#052449] transition hover:border-[#052449] hover:bg-[#052449]/5 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Plus size={15} />
-                    Add another outcome
-                  </button>
-
-                  <div className="mt-5 flex gap-2 rounded-xl bg-[#F5F7F9] p-3.5">
-                    <Info size={16} className="mt-0.5 shrink-0 text-[#718096]" />
-                    <p className="text-xs leading-5 text-[#718096]">
-                      Use distinct outcomes that cover the possible resolutions.
-                      Avoid overlapping or ambiguous options.
-                    </p>
-                  </div>
-                </section>
-
-                {/* RESOLUTION */}
-                <section className={sectionClass}>
-                  <div className="mb-6">
-                    <div className="mb-2 flex items-center gap-2">
-                      <span className="flex size-7 items-center justify-center rounded-lg bg-[#052449]/5 text-[#052449]">
-                        <ShieldCheck size={15} />
-                      </span>
-                      <span className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#8793A3]">
-                        Step 03
-                      </span>
-                    </div>
-
-                    <h2 className="text-lg font-extrabold text-[#101B30]">
-                      Resolution and evidence
-                    </h2>
-
-                    <p className="mt-1 text-xs leading-5 text-[#8793A3]">
-                      Explain how the final outcome will be determined.
-                    </p>
-                  </div>
-
-                  <div className="space-y-5">
                     <div>
-                      <label htmlFor="source-url" className={labelClass}>
-                        Primary resolution source
+                      <label htmlFor="primary-category" className={labelClass}>
+                        Primary forecasting category
                       </label>
 
-                      <input
-                        id="source-url"
-                        type="url"
-                        value={form.sourceUrl}
-                        onChange={(event) =>
-                          updateField('sourceUrl', event.target.value)
-                        }
-                        placeholder="https://example.com/official-data"
-                        className={inputClass}
-                      />
+                      <div className="relative">
+                        <select
+                          id="primary-category"
+                          value={form.primaryCategory}
+                          onChange={(event) =>
+                            updateField('primaryCategory', event.target.value)
+                          }
+                          className={`${inputClass} appearance-none pr-10`}
+                        >
+                          <option value="">Choose your main category</option>
 
-                      {errors.sourceUrl ? (
-                        <p className={errorClass}>{errors.sourceUrl}</p>
-                      ) : (
-                        <p className="mt-1.5 text-xs text-[#9AA5B3]">
-                          Use an official website, reliable publication, or verifiable data source.
-                        </p>
+                          {categories.map((category) => (
+                            <option key={category} value={category}>
+                              {category}
+                            </option>
+                          ))}
+                        </select>
+
+                        <ChevronDown
+                          size={16}
+                          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#8793A3]"
+                        />
+                      </div>
+
+                      {errors.primaryCategory && (
+                        <p className={errorClass}>{errors.primaryCategory}</p>
                       )}
                     </div>
 
-                    <div>
-                      <label htmlFor="methodology" className={labelClass}>
-                        Resolution methodology
-                      </label>
-
-                      <textarea
-                        id="methodology"
-                        value={form.methodology}
-                        onChange={(event) =>
-                          updateField('methodology', event.target.value)
-                        }
-                        rows={4}
-                        placeholder="Describe exactly what evidence determines each outcome, including edge cases..."
-                        className={`${inputClass} resize-y`}
-                      />
-
-                      <p className="mt-1.5 text-xs text-[#9AA5B3]">
-                        Be precise about dates, thresholds, time zones, and edge cases.
-                      </p>
-                    </div>
-
-                    <div className="flex items-start justify-between gap-4 rounded-xl border border-[#E7EBF0] p-4">
-                      <div className="flex gap-3">
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#052449]/5 text-[#052449]">
-                          <ShieldCheck size={17} />
-                        </div>
-
-                        <div>
-                          <p className="text-sm font-bold text-[#26364B]">
-                            Require supporting evidence
-                          </p>
-                          <p className="mt-1 text-xs leading-5 text-[#8793A3]">
-                            Require evidence to support the final resolution.
-                          </p>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={form.evidenceRequired}
-                        onClick={() =>
-                          updateField(
-                            'evidenceRequired',
-                            !form.evidenceRequired,
-                          )
-                        }
-                        className={`relative mt-1 h-6 w-11 shrink-0 rounded-full transition ${
-                          form.evidenceRequired
-                            ? 'bg-[#052449]'
-                            : 'bg-[#D5DCE5]'
-                        }`}
-                      >
-                        <span
-                          className={`absolute top-1 size-4 rounded-full bg-white shadow-sm transition ${
-                            form.evidenceRequired ? 'left-6' : 'left-1'
-                          }`}
-                        />
-                      </button>
-                    </div>
-                  </div>
-                </section>
-
-                {/* SUPPORTING INFORMATION */}
-                <section className={sectionClass}>
-                  <div className="mb-6">
-                    <div className="mb-2 flex items-center gap-2">
-                      <span className="flex size-7 items-center justify-center rounded-lg bg-[#052449]/5 text-[#052449]">
-                        <Sparkles size={15} />
-                      </span>
-                      <span className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#8793A3]">
-                        Step 04
-                      </span>
-                    </div>
-
-                    <h2 className="text-lg font-extrabold text-[#101B30]">
-                      Supporting information
-                    </h2>
-
-                    <p className="mt-1 text-xs leading-5 text-[#8793A3]">
-                      Give participants more context before they make a forecast.
-                    </p>
-                  </div>
-
-                  <div className="space-y-5">
-                    <div>
-                      <label htmlFor="description" className={labelClass}>
-                        Description
+                    <div className="mt-5">
+                      <label className={labelClass}>
+                        Other categories you are interested in
                         <span className="ml-2 font-medium text-[#9AA5B3]">
                           Optional
                         </span>
                       </label>
 
-                      <textarea
-                        id="description"
-                        value={form.description}
-                        onChange={(event) =>
-                          updateField('description', event.target.value)
-                        }
-                        rows={5}
-                        placeholder="Add background information, relevant context, and anything participants should know..."
-                        className={`${inputClass} resize-y`}
-                      />
+                      <div className="flex flex-wrap gap-2">
+                        {categories
+                          .filter((category) => category !== form.primaryCategory)
+                          .map((category) => {
+                            const selected =
+                              form.additionalCategories.includes(category)
+
+                            return (
+                              <button
+                                key={category}
+                                type="button"
+                                onClick={() => toggleCategory(category)}
+                                className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                                  selected
+                                    ? 'border-[#052449] bg-[#052449]/5 text-[#052449]'
+                                    : 'border-[#E2E7ED] bg-white text-[#718096] hover:border-[#9AAABD]'
+                                }`}
+                              >
+                                {selected && (
+                                  <Check size={12} className="mr-1 inline" />
+                                )}
+                                {category}
+                              </button>
+                            )
+                          })}
+                      </div>
                     </div>
 
-                    <div>
-                      <label htmlFor="banner-url" className={labelClass}>
-                        Banner image URL
+                    <div className="mt-5">
+                      <label htmlFor="profile-url" className={labelClass}>
+                        Website or social profile
                         <span className="ml-2 font-medium text-[#9AA5B3]">
                           Optional
                         </span>
                       </label>
 
                       <div className="relative">
-                        <ImagePlus
+                        <Globe
                           size={16}
                           className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9AA5B3]"
                         />
+
                         <input
-                          id="banner-url"
+                          id="profile-url"
                           type="url"
-                          value={form.bannerUrl}
+                          value={form.profileUrl}
                           onChange={(event) =>
-                            updateField('bannerUrl', event.target.value)
+                            updateField('profileUrl', event.target.value)
                           }
-                          placeholder="https://example.com/image.jpg"
+                          placeholder="https://yourwebsite.com"
                           className={`${inputClass} pl-11`}
                         />
                       </div>
 
-                      <p className="mt-1.5 text-xs text-[#9AA5B3]">
-                        Add a publicly accessible image URL for your forecast cover.
-                      </p>
-                    </div>
-
-                    <div>
-                      <label htmlFor="forecast-tags" className={labelClass}>
-                        Tags
-                        <span className="ml-2 font-medium text-[#9AA5B3]">
-                          Up to 10
-                        </span>
-                      </label>
-
-                      <div className="flex gap-2">
-                        <input
-                          id="forecast-tags"
-                          value={tagInput}
-                          onChange={(event) =>
-                            setTagInput(event.target.value)
-                          }
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter') {
-                              event.preventDefault()
-                              addTag()
-                            }
-                          }}
-                          placeholder="Add a topic tag..."
-                          disabled={form.tags.length >= 10}
-                          className={inputClass}
-                        />
-
-                        <button
-                          type="button"
-                          onClick={addTag}
-                          disabled={
-                            !tagInput.trim() || form.tags.length >= 10
-                          }
-                          className="flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-                          style={{ background: ARC_GRADIENT }}
-                        >
-                          <Plus size={15} />
-                          Add
-                        </button>
-                      </div>
-
-                      {form.tags.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {form.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="inline-flex items-center gap-2 rounded-full bg-[#F0F3F7] px-3 py-2 text-xs font-bold text-[#526174]"
-                            >
-                              #{tag}
-                              <button
-                                type="button"
-                                onClick={() => removeTag(tag)}
-                                aria-label={`Remove ${tag} tag`}
-                                className="text-[#8793A3] transition hover:text-red-500"
-                              >
-                                <X size={13} />
-                              </button>
-                            </span>
-                          ))}
-                        </div>
+                      {errors.profileUrl && (
+                        <p className={errorClass}>{errors.profileUrl}</p>
                       )}
                     </div>
-                  </div>
-                </section>
+                  </section>
 
-                {/* FORM ACTIONS */}
-                <div className="flex flex-col-reverse justify-between gap-3 sm:flex-row sm:items-center">
-                  <button
-                    type="button"
-                    onClick={handleSaveDraft}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#E0E6ED] bg-white px-5 text-sm font-bold text-[#526174] transition hover:border-[#052449] hover:text-[#052449]"
-                  >
-                    {savedDraft ? <Check size={16} /> : <Save size={16} />}
-                    {savedDraft ? 'Draft saved locally' : 'Save draft'}
-                  </button>
-
-                  <button
-                    type="submit"
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold text-white shadow-[0_5px_15px_rgba(2,13,37,0.13)] transition hover:-translate-y-0.5 hover:shadow-lg"
-                    style={{ background: ARC_GRADIENT }}
-                  >
-                    Preview forecast
-                    <ArrowRight size={16} />
-                  </button>
-                </div>
-              </form>
-
-              {/* RIGHT SIDEBAR */}
-              <aside className="space-y-5 xl:sticky xl:top-28">
-                <div className="overflow-hidden rounded-2xl border border-[#E7EBF0] bg-white">
-                  <div
-                    className="p-5 text-white"
-                    style={{ background: ARC_GRADIENT }}
-                  >
-                    <div className="mb-3 flex size-9 items-center justify-center rounded-xl bg-white/10">
-                      <Sparkles size={18} />
-                    </div>
-
-                    <h3 className="text-base font-extrabold">
-                      Create with clarity
-                    </h3>
-
-                    <p className="mt-2 text-xs leading-5 text-white/70">
-                      Strong forecasts are specific, measurable, and easy to resolve.
-                    </p>
-                  </div>
-
-                  <div className="space-y-4 p-5">
-                    {[
-                      'Ask one clear question',
-                      'Define distinct outcomes',
-                      'Choose a reliable source',
-                      'Explain the resolution rules',
-                    ].map((item, index) => (
-                      <div key={item} className="flex items-center gap-3">
-                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#F1F4F7] text-[10px] font-extrabold text-[#718096]">
-                          0{index + 1}
+                  {/* CREATOR PROPOSAL */}
+                  <section className={sectionClass}>
+                    <div className="mb-6">
+                      <div className="mb-2 flex items-center gap-2">
+                        <span className="flex size-7 items-center justify-center rounded-lg bg-[#052449]/5 text-[#052449]">
+                          <FileText size={15} />
                         </span>
-                        <span className="text-xs font-semibold text-[#526174]">
-                          {item}
+
+                        <span className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#8793A3]">
+                          Step 03
                         </span>
                       </div>
-                    ))}
-                  </div>
-                </div>
 
-                <div className="rounded-2xl border border-[#E7EBF0] bg-white p-5">
-                  <div className="flex items-center gap-2">
-                    <CircleHelp size={17} className="text-[#052449]" />
-                    <h3 className="text-sm font-extrabold text-[#26364B]">
-                      Creator guidelines
-                    </h3>
-                  </div>
+                      <h2 className="text-lg font-extrabold text-[#101B30]">
+                        Your creator proposal
+                      </h2>
 
-                  <ul className="mt-4 space-y-3 text-xs leading-5 text-[#718096]">
-                    <li>• Keep questions neutral and unambiguous.</li>
-                    <li>• Use sources that anyone can independently verify.</li>
-                    <li>• Avoid changing the meaning after participants have responded.</li>
-                    <li>• Explain how unexpected situations will be handled.</li>
-                  </ul>
-
-                  <div className="mt-5 border-t border-[#EDF0F3] pt-4">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#9AA5B3]">
-                      Built on Arc
-                    </p>
-                    <p className="mt-1 text-xs leading-5 text-[#718096]">
-                      PredictAM is designed around transparent forecasts and creator reputation.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 rounded-2xl border border-[#E7EBF0] bg-[#F1F4F7] p-4">
-                  <Info size={16} className="mt-0.5 shrink-0 text-[#718096]" />
-                  <p className="text-[11px] leading-5 text-[#718096]">
-                    Your work stays in this page until the publishing backend is connected.
-                    Saving a draft here does not submit anything on-chain.
-                  </p>
-                </div>
-              </aside>
-            </motion.div>
-          )}
-
-          {/* PREVIEW */}
-          {activeStep === 'preview' && (
-            <motion.div
-              key="preview"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="mx-auto max-w-3xl"
-            >
-              <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div>
-                  <h2 className="text-xl font-extrabold text-[#101B30]">
-                    Review your forecast
-                  </h2>
-                  <p className="mt-1 text-sm text-[#8793A3]">
-                    This is how your forecast will appear before publishing.
-                  </p>
-                </div>
-
-                <span className="w-fit rounded-full bg-[#F1F4F7] px-3 py-1.5 text-xs font-bold text-[#526174]">
-                  Preview mode
-                </span>
-              </div>
-
-              <div className="overflow-hidden rounded-2xl border border-[#E7EBF0] bg-white shadow-sm">
-                {form.bannerUrl && (
-                  <img
-                    src={form.bannerUrl}
-                    alt=""
-                    className="h-48 w-full object-cover"
-                    onError={(event) => {
-                      event.currentTarget.style.display = 'none'
-                    }}
-                  />
-                )}
-
-                <div className="p-6 sm:p-8">
-                  <div className="mb-5 flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[#F1F4F7] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#526174]">
-                      {form.category}
-                    </span>
-
-                    <span className="rounded-full bg-[#F1F4F7] px-3 py-1.5 text-[10px] font-bold text-[#718096]">
-                      Draft preview
-                    </span>
-                  </div>
-
-                  <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-[#101B30] sm:text-3xl">
-                    {form.title}
-                  </h1>
-
-                  <p className="mt-4 text-sm leading-7 text-[#526174]">
-                    {form.question}
-                  </p>
-
-                  {form.description && (
-                    <div className="mt-6 rounded-xl bg-[#F8F9FB] p-4">
-                      <h3 className="text-xs font-extrabold text-[#26364B]">
-                        About this forecast
-                      </h3>
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#718096]">
-                        {form.description}
+                      <p className="mt-1 text-xs leading-5 text-[#8793A3]">
+                        Help us understand the forecasts you want to bring to PredictAM.
                       </p>
                     </div>
-                  )}
 
-                  <div className="mt-7">
-                    <h3 className="mb-3 text-sm font-extrabold text-[#26364B]">
-                      Available outcomes
-                    </h3>
+                    <div className="space-y-5">
+                      <div>
+                        <label htmlFor="forecast-idea" className={labelClass}>
+                          Example forecast idea
+                        </label>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      {outcomes.map((outcome, index) => (
-                        <div
-                          key={outcome.id}
-                          className="flex items-center gap-3 rounded-xl border border-[#E7EBF0] p-4"
-                        >
-                          <span className="flex size-8 items-center justify-center rounded-lg bg-[#F1F4F7] text-xs font-extrabold text-[#718096]">
-                            {index + 1}
+                        <textarea
+                          id="forecast-idea"
+                          value={form.forecastIdea}
+                          onChange={(event) =>
+                            updateField('forecastIdea', event.target.value)
+                          }
+                          rows={4}
+                          maxLength={1500}
+                          placeholder="Example: Will Bitcoin reach $150,000 before the end of 2027? Explain how you would define and resolve this forecast..."
+                          className={`${inputClass} resize-y`}
+                        />
+
+                        <div className="mt-1.5 flex justify-between gap-3">
+                          {errors.forecastIdea ? (
+                            <span className={errorClass}>
+                              {errors.forecastIdea}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-[#9AA5B3]">
+                              Give us an idea of the questions you would publish.
+                            </span>
+                          )}
+
+                          <span className="shrink-0 text-xs text-[#9AA5B3]">
+                            {form.forecastIdea.length}/1500
                           </span>
-                          <span className="text-sm font-bold text-[#26364B]">
-                            {outcome.name}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="motivation" className={labelClass}>
+                          Why do you want to become a creator?
+                        </label>
+
+                        <textarea
+                          id="motivation"
+                          value={form.motivation}
+                          onChange={(event) =>
+                            updateField('motivation', event.target.value)
+                          }
+                          rows={5}
+                          maxLength={2000}
+                          placeholder="Tell us about your interests, knowledge, experience, and what you hope to contribute to the PredictAM community..."
+                          className={`${inputClass} resize-y`}
+                        />
+
+                        <div className="mt-1.5 flex justify-between gap-3">
+                          {errors.motivation ? (
+                            <span className={errorClass}>
+                              {errors.motivation}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-[#9AA5B3]">
+                              Explain what makes you a good fit for the Creator Programme.
+                            </span>
+                          )}
+
+                          <span className="shrink-0 text-xs text-[#9AA5B3]">
+                            {form.motivation.length}/2000
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* GUIDELINES */}
+                  <section className={sectionClass}>
+                    <div className="mb-5 flex items-center gap-2">
+                      <ShieldCheck size={18} className="text-[#052449]" />
+
+                      <h2 className="text-base font-extrabold text-[#101B30]">
+                        Creator guidelines
+                      </h2>
+                    </div>
+
+                    <div className="space-y-3 rounded-xl bg-[#F8F9FB] p-4">
+                      {[
+                        'Create clear, neutral, and unambiguous forecast questions.',
+                        'Use reliable sources that participants can independently verify.',
+                        'Define transparent resolution criteria before publishing.',
+                        'Treat participants fairly and avoid misleading information.',
+                      ].map((item) => (
+                        <div key={item} className="flex items-start gap-2.5">
+                          <CheckCircle2
+                            size={15}
+                            className="mt-0.5 shrink-0 text-[#052449]"
+                          />
+
+                          <p className="text-xs leading-5 text-[#718096]">
+                            {item}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <label className="mt-5 flex cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={form.guidelinesAccepted}
+                        onChange={(event) =>
+                          updateField(
+                            'guidelinesAccepted',
+                            event.target.checked,
+                          )
+                        }
+                        className="mt-1 size-4 shrink-0 accent-[#052449]"
+                      />
+
+                      <span className="text-xs leading-5 text-[#526174]">
+                        I have read and agree to follow the PredictAM Creator
+                        Guidelines. I understand that submitting an application
+                        does not guarantee Creator access.
+                      </span>
+                    </label>
+
+                    {errors.guidelinesAccepted && (
+                      <p className={errorClass}>
+                        {errors.guidelinesAccepted}
+                      </p>
+                    )}
+                  </section>
+
+                  {/* SUBMIT */}
+                  <div className="flex flex-col-reverse justify-between gap-3 sm:flex-row sm:items-center">
+                    <Link
+                      to="/"
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#E0E6ED] bg-white px-5 text-sm font-bold text-[#526174] transition hover:border-[#052449] hover:text-[#052449]"
+                    >
+                      <ArrowLeft size={16} />
+                      Back to home
+                    </Link>
+
+                    <button
+                      type="submit"
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold text-white shadow-[0_5px_15px_rgba(2,13,37,0.13)] transition hover:-translate-y-0.5 hover:shadow-lg"
+                      style={{ background: ARC_GRADIENT }}
+                    >
+                      Submit application
+                      <Send size={15} />
+                    </button>
+                  </div>
+                </form>
+
+                {/* RIGHT SIDEBAR */}
+                <aside className="space-y-5 xl:sticky xl:top-28">
+                  <div className="overflow-hidden rounded-2xl border border-[#E7EBF0] bg-white">
+                    <div
+                      className="p-5 text-white"
+                      style={{ background: ARC_GRADIENT }}
+                    >
+                      <div className="mb-3 flex size-9 items-center justify-center rounded-xl bg-white/10">
+                        <Sparkles size={18} />
+                      </div>
+
+                      <h3 className="text-base font-extrabold">
+                        Bring your perspective to PredictAM
+                      </h3>
+
+                      <p className="mt-2 text-xs leading-5 text-white/70">
+                        Help the community explore important questions,
+                        understand different perspectives, and follow what
+                        happens next.
+                      </p>
+                    </div>
+
+                    <div className="space-y-4 p-5">
+                      {[
+                        'Share meaningful questions',
+                        'Bring expertise to your topics',
+                        'Define clear resolution criteria',
+                        'Build your creator reputation',
+                      ].map((item, index) => (
+                        <div key={item} className="flex items-center gap-3">
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#F1F4F7] text-[10px] font-extrabold text-[#718096]">
+                            0{index + 1}
+                          </span>
+
+                          <span className="text-xs font-semibold text-[#526174]">
+                            {item}
                           </span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="mt-7 grid gap-4 border-t border-[#EDF0F3] pt-6 sm:grid-cols-2">
-                    <div>
-                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#9AA5B3]">
-                        Resolution date
-                      </p>
-                      <p className="mt-2 text-sm font-bold text-[#26364B]">
-                        {new Date(
-                          `${form.resolutionDate}T00:00:00`,
-                        ).toLocaleDateString(undefined, {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                        })}
-                      </p>
-                    </div>
+                  <div className="rounded-2xl border border-[#E7EBF0] bg-white p-5">
+                    <div className="flex items-center gap-2">
+                      <CircleHelp size={17} className="text-[#052449]" />
 
-                    <div>
-                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#9AA5B3]">
-                        Evidence requirement
-                      </p>
-                      <p className="mt-2 text-sm font-bold text-[#26364B]">
-                        {form.evidenceRequired ? 'Required' : 'Not required'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {form.methodology && (
-                    <div className="mt-6 border-t border-[#EDF0F3] pt-6">
                       <h3 className="text-sm font-extrabold text-[#26364B]">
-                        Resolution methodology
+                        What happens next?
                       </h3>
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#718096]">
-                        {form.methodology}
-                      </p>
                     </div>
-                  )}
 
-                  <div className="mt-6 border-t border-[#EDF0F3] pt-6">
-                    <h3 className="text-xs font-extrabold text-[#26364B]">
-                      Primary source
-                    </h3>
-                    <a
-                      href={form.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-2 inline-flex items-center gap-2 break-all text-sm font-semibold text-[#3F6D8F] hover:underline"
-                    >
-                      {form.sourceUrl}
-                      <ArrowUpRight size={14} className="shrink-0" />
-                    </a>
-                  </div>
+                    <div className="mt-5 space-y-5">
+                      {[
+                        {
+                          number: '01',
+                          title: 'Submit your application',
+                          description: 'Tell us about yourself and your creator interests.',
+                        },
+                        {
+                          number: '02',
+                          title: 'Application review',
+                          description: 'The PredictAM team reviews your application.',
+                        },
+                        {
+                          number: '03',
+                          title: 'Access decision',
+                          description: 'You receive an update about your application.',
+                        },
+                        {
+                          number: '04',
+                          title: 'Start creating',
+                          description: 'Approved creators receive access to publish forecasts.',
+                        },
+                      ].map((step) => (
+                        <div key={step.number} className="flex gap-3">
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#F1F4F7] text-[10px] font-extrabold text-[#718096]">
+                            {step.number}
+                          </span>
 
-                  {form.tags.length > 0 && (
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {form.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full bg-[#F1F4F7] px-3 py-1.5 text-xs font-bold text-[#526174]"
-                        >
-                          #{tag}
-                        </span>
+                          <div>
+                            <p className="text-xs font-bold text-[#26364B]">
+                              {step.title}
+                            </p>
+
+                            <p className="mt-1 text-[11px] leading-5 text-[#8793A3]">
+                              {step.description}
+                            </p>
+                          </div>
+                        </div>
                       ))}
                     </div>
-                  )}
-                </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 rounded-2xl border border-[#E7EBF0] bg-[#F1F4F7] p-4">
+                    <Info size={16} className="mt-0.5 shrink-0 text-[#718096]" />
+
+                    <p className="text-[11px] leading-5 text-[#718096]">
+                      Creator access is subject to review and approval.
+                      Applying does not automatically enable forecast creation.
+                    </p>
+                  </div>
+                </aside>
               </div>
-
-              <div className="mt-6 flex flex-col-reverse justify-between gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() => setActiveStep('draft')}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#E0E6ED] bg-white px-5 text-sm font-bold text-[#526174] transition hover:border-[#052449] hover:text-[#052449]"
-                >
-                  <ArrowLeft size={16} />
-                  Edit forecast
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handlePublish}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold text-white transition hover:-translate-y-0.5"
-                  style={{ background: ARC_GRADIENT }}
-                >
-                  Continue to publish
-                  <ArrowRight size={16} />
-                </button>
-              </div>
-
-              <p className="mt-4 text-center text-xs leading-5 text-[#9AA5B3]">
-                Publishing is currently a frontend preview. No forecast will be submitted to the network.
-              </p>
             </motion.div>
-          )}
-
-          {/* PUBLISHED PLACEHOLDER */}
-          {activeStep === 'published' && (
+          </AnimatePresence>
+        ) : (
+          <AnimatePresence mode="wait">
             <motion.div
-              key="published"
+              key="confirmation"
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
@@ -1186,37 +791,67 @@ function CreatePage() {
               </div>
 
               <span className="mt-6 inline-flex rounded-full bg-[#F1F4F7] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#526174]">
-                Preview complete
+                Application form completed
               </span>
 
               <h2 className="mt-4 text-2xl font-extrabold text-[#101B30]">
-                Your forecast is ready
+                Your application is ready
               </h2>
 
               <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#718096]">
-                Your forecast has passed the local preview flow. Publishing
-                will become available when the backend and on-chain integration
-                are connected.
+                Thank you for your interest in becoming a PredictAM creator.
+                Your application has passed the frontend validation flow.
+                Once the application backend is connected, it can be submitted
+                for review.
               </p>
 
-              <div className="mt-7 rounded-xl bg-[#F8F9FB] p-4 text-left">
+              <div className="mt-7 rounded-xl bg-[#F8F9FB] p-5 text-left">
                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#9AA5B3]">
-                  Forecast title
+                  Applicant
                 </p>
+
                 <p className="mt-2 text-sm font-bold text-[#26364B]">
-                  {form.title}
+                  {form.fullName}
+                </p>
+
+                <p className="mt-1 text-xs text-[#718096]">
+                  {form.email}
+                </p>
+
+                <div className="my-4 border-t border-[#E7EBF0]" />
+
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#9AA5B3]">
+                  Primary category
+                </p>
+
+                <p className="mt-2 text-sm font-bold text-[#26364B]">
+                  {form.primaryCategory}
+                </p>
+
+                <div className="my-4 border-t border-[#E7EBF0]" />
+
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#9AA5B3]">
+                  Application status
+                </p>
+
+                <p className="mt-2 text-sm font-bold text-[#526174]">
+                  Awaiting submission and review
                 </p>
               </div>
 
+              <p className="mt-5 text-xs leading-5 text-[#9AA5B3]">
+                Creator access is only granted after the PredictAM team
+                reviews and approves an application.
+              </p>
+
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() => setActiveStep('preview')}
+                <Link
+                  to="/"
                   className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-[#E0E6ED] text-sm font-bold text-[#526174] transition hover:border-[#052449] hover:text-[#052449]"
                 >
                   <ArrowLeft size={15} />
-                  Back to preview
-                </button>
+                  Back to home
+                </Link>
 
                 <button
                   type="button"
@@ -1224,13 +859,13 @@ function CreatePage() {
                   className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold text-white transition hover:opacity-90"
                   style={{ background: ARC_GRADIENT }}
                 >
-                  <Plus size={16} />
-                  Create another
+                  Start another application
+                  <ArrowRight size={15} />
                 </button>
               </div>
             </motion.div>
-          )}
-        </AnimatePresence>
+          </AnimatePresence>
+        )}
       </div>
     </main>
   )
